@@ -1,0 +1,109 @@
+.start {
+    background-image: url('../../assets/img/start/startBackGround.svg');
+    height: 100vh;
+    width: 100%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    /*position: relative;*/
+    position: fixed;
+    z-index: 1000;
+}
+
+@keyframes moveRight {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(20px); /* Расстояние перемещения вправо */
+    }
+}
+
+@keyframes moveLeft {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(-20px); /* Расстояние перемещения вправо */
+    }
+}
+
+.moon img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    position: relative;
+    top: 31px;
+    left: 80px;
+    z-index: 1;
+    animation: moveRight 4s ease-in-out infinite; /* Применение анимации */
+}
+
+.cloudOne img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    position: absolute;
+    right: 70px;
+    top: 180px;
+    z-index: 1;
+    animation: moveLeft 6s ease-in-out infinite;
+}
+
+.cloudTwo img {
+    width: auto;
+    height: 80px;
+    max-width: 100%;
+    max-height: 100%;
+    position: absolute;
+    animation: moveRight 5s ease-in-out infinite;
+    right: 50px;
+    bottom: 60px;
+    z-index: 1;
+}
+.header {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 130px;
+    position: fixed;
+    z-index: 2;
+    width: 80%;
+}
+
+.CommonText {
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Изменено с flex-end на center */
+    align-items: center; /* Добавлено для горизонтального центрирования */
+    height: 60vh; /* Изменено с фиксированной высоты на 100% высоты viewport */
+    width: 100%; /* Добавлено для растягивания на всю ширину */
+    position: fixed;
+    z-index: 2;
+    top: 0; /* Добавлено */
+    left: 0; /* Добавлено */
+}
+
+.CloudOne {
+    position: fixed;
+    z-index: 2;
+}
+
+.Button {
+    padding: 10px 20px;
+    background-color: #8E97FD;
+    color: #F6F1FB;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 300px;
+    border-radius: 30px;
+    height: 60px; /* Исправлено с 100ь на 60px (предполагаемая высота) */
+    font-size: 20px;
+    position: fixed;
+    z-index: 2;
+    bottom: 40px; /* Отступ от нижнего края */
+    left: 50%;
+    transform: translateX(-50%);
+}

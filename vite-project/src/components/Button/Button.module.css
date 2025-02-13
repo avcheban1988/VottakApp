@@ -1,0 +1,19 @@
+.button {
+    padding: 10px 20px;
+    background-color: #8E97FD;
+    color: #F6F1FB;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 300px;
+    border-radius: 30px;
+    height: 50px;
+    font-size: 20px;
+    display: block;
+    margin: 0 auto;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
