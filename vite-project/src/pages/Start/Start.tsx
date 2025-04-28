@@ -4,6 +4,7 @@ import cloud from '../../assets/img/start/cloud.svg';
 import Header from "../../components/Header/Header.tsx";
 import CommonText from "../../components/CommonText/CommonText.tsx";
 import Button from "../../components/Button/Button.tsx";
+import {Link} from "react-router-dom";
 
 
 const Start = () => {
@@ -27,10 +28,13 @@ const Start = () => {
                     children='Приложение которое знает'
                     className={style.CommonText}
                 />
-                <Button
-                    children='Хочу знать'
-                    className={style.Button}
-                />
+                <Link to={'/Auth'}>
+                    <Button
+                        children='Хочу знать'
+                        className={style.Button}
+                    />
+                </Link>
+
             </div>
         </div>
     )

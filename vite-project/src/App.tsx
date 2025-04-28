@@ -1,11 +1,37 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Start from "./pages/Start/Start";
-
+import Auth from "./pages/Auth/Auth.tsx";
+import Authorization from "./pages/Auth/Authorization/Authorization.tsx";
+import Registration from "./pages/Auth/Registration/Registration.tsx";
+import MainPage from "./pages/Main/MainPage.tsx";
+import ForgotPassword from "./pages/Auth/ForgotPassword/ForgotPassword.tsx";
 
 const router = createBrowserRouter([
     {
         path: '/',
         element: <Start />,
+    },
+    {
+        path: '/Auth',
+        element: <Auth />,
+        children: [
+            {
+                path: '/Auth/Authorization',
+                element: <Authorization />,
+            },
+            {
+                path: '/Auth/Registration',
+                element: <Registration />
+            }
+        ]
+    },
+    {
+        path: '/MainPage',
+        element: <MainPage />,
+    },
+    {
+        path: '/ForgotPassword',
+        element: <ForgotPassword />,
     }
 ]);
 

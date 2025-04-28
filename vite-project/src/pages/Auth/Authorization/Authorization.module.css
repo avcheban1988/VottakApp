@@ -1,0 +1,166 @@
+.authorization-form {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #03174C;
+    position: relative;
+    right: 10px;
+    padding: 20px;
+    flex-direction: column;
+}
+
+
+
+.passwordWrapper {
+    position: relative;
+}
+
+.showPasswordButton {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.eyeIcon {
+    background-color: #EBEAEC;
+    position: relative;
+    top: 5px;
+    width: 20px;
+    height: auto;
+    right: 5px;
+}
+
+.submitBtnPrimary {
+    margin: 20px auto 0;
+    width: 100%;
+}
+
+
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-top: 15px;
+}
+
+.label {
+    font-family: Montserrat, sans-serif;
+    color: #F6F1FB;
+}
+
+.input {
+    height: 36px;
+    border-radius: 20px;
+    margin-top: 5px;
+    padding: 0 15px;
+    font-size: 14px;
+    font-family: Montserrat, sans-serif;
+    text-align: center;
+    background-color: #EBEAEC;
+    width: 93%;
+}
+
+.inputInvalid {
+    border-color: red;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.2);
+    transition: box-shadow 0.3s ease;
+}
+
+.errorText {
+    color: red;
+    font-size: 14px;
+    margin-top: 4px;
+    transition: opacity 0.3s ease;
+    opacity: 1;
+    font-family: Montserrat, sans-serif;
+    padding: 5px 0 10px;
+}
+
+.hidden {
+    opacity: 0;
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.form-container {
+    width: 100%;
+    max-width: 500px;
+    padding: 20px;
+    background-color: #061b53;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    display: block;
+    margin: 70px auto;
+    position: relative;
+    right: 7px;
+}
+
+
+.submit-btn {
+    width: 100%;
+    margin-top: 20px;
+    font-size: 1rem;
+}
+
+/* 🔁 Адаптивность для авторизации */
+@media (max-width: 768px) {
+    .authorization-form {
+        padding: 10px;
+    }
+
+    form {
+        padding: 15px;
+    }
+
+    .label {
+        font-size: 0.95rem;
+    }
+
+    .input {
+        font-size: 1rem;
+        padding: 0 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-group {
+        margin-top: 12px;
+    }
+
+    .input {
+        font-size: 0.95rem;
+        padding: 0 10px;
+    }
+
+    .submit-btn {
+        font-size: 0.95rem;
+        padding: 10px;
+    }
+
+    .label {
+        font-size: 0.9rem;
+    }
+}
+
+
+.loginError {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.forgotPasswordLink {
+    color: #0066cc;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.forgotPasswordLink:hover {
+    text-decoration: underline;
+}

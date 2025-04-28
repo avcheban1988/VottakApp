@@ -1,0 +1,73 @@
+.Auth {
+    background-color: #03174C;
+    min-height: 100vh;
+}
+
+
+.cloud {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 5vh;
+}
+
+.choose {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.link {
+    text-decoration: none;
+    color: white;
+    font-family: Montserrat, sans-serif;
+    text-align: center;
+    font-size: 1.5rem;
+    margin-top: 2rem;
+    gap: 30px;
+}
+
+.line {
+    text-decoration: none;
+    color: white;
+    font-family: Montserrat, sans-serif;
+    text-align: center;
+    font-size: 1.5rem;
+    margin-top: 2rem;
+}
+
+.active {
+    text-decoration: underline;
+}
+
+/* Маленькие экраны: телефоны */
+@media (max-width: 768px) {
+    .choose {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .link,
+    .line {
+        font-size: 1.2rem;
+        margin-top: 1rem;
+    }
+
+    .cloud img {
+        width: 60%;
+        height: auto;
+    }
+}
+
+/* Очень маленькие экраны */
+@media (max-width: 480px) {
+    .link,
+    .line {
+        font-size: 1rem;
+    }
+
+    .cloud {
+        padding-top: 3vh;
+    }
+}
