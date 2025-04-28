@@ -1,22 +1,41 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-require('dotenv').config();
 const nodemailer = require('nodemailer');
+require('dotenv').config();
 
-const {checkConnection, pool} = require("./db.js");
+const { checkConnection, pool } = require("./db.js");
+
+// Выносим transporter наружу, чтобы не создавать его при каждом вызове
+const transporter = nodemailer.createTransport({
+    host: process.env.EMAIL_HOST,
+    port: Number(process.env.EMAIL_PORT),
+    secure: process.env.EMAIL_SECURE === 'true', // преобразуем строку в boolean
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
 
 const generateToken = (id, premium) => {
-    const payload = {id, premium};
-    return jwt.sign(payload, process.env.JWT_KEY, {expiresIn: '24h'});
+    const payload = { id, premium };
+    return jwt.sign(payload, process.env.JWT_KEY, { expiresIn: '24h' });
 }
 
-class authController {
+class AuthController {
+    constructor() {
+        // Привязываем контекст для всех методов
+        this.registration = this.registration.bind(this);
+        this.login = this.login.bind(this);
+        this.getUser = this.getUser.bind(this);
+        this.sendEmail = this.sendEmail.bind(this);
+    }
+
     async registration(req, res) {
         try {
-            const {username, password, email, birthdate, premium, gender} = req.body;
+            const { username, password, email, birthdate, premium, gender } = req.body;
 
             if (!username || !password || !email || !birthdate || !gender) {
-                return res.status(400).json({message: "Неверные данные для регистрации"});
+                return res.status(400).json({ message: "Неверные данные для регистрации" });
             }
 
             await checkConnection();
@@ -25,30 +44,39 @@ class authController {
             pool.query(checkQuery, [email], (error, results) => {
                 if (error) {
                     console.error(error);
-                    return res.status(500).json({message: "Ошибка базы данных"});
+                    return res.status(500).json({ message: "Ошибка базы данных" });
                 }
 
                 if (results.length > 0) {
-                    return res.status(400).json({message: "Пользователь с таким email уже зарегистрирован"});
+                    return res.status(400).json({ message: "Пользователь с таким email уже зарегистрирован" });
                 }
 
                 const hashPassword = bcrypt.hashSync(password, 3);
                 const insertQuery = 'INSERT INTO users SET ?';
 
                 pool.query(insertQuery, {
-                    username, password_hash: hashPassword, email, birthdate, premium: premium || false, gender
+                    username,
+                    password_hash: hashPassword,
+                    email,
+                    birthdate,
+                    premium: premium || false,
+                    gender
                 }, (error, results) => {
                     if (error) {
                         console.error(error);
-                        return res.status(500).json({message: "Ошибка создания пользователя"});
+                        return res.status(500).json({ message: "Ошибка создания пользователя" });
                     }
 
-                    // Теперь вызываем login сразу после успешной регистрации
                     const user = {
-                        id: results.insertId, email, username, premium: premium || false
+                        id: results.insertId,
+                        email,
+                        username,
+                        premium: premium || false
                     };
+
                     res.status(201).json({
-                        message: "Пользователь успешно зарегистрирован", user: {
+                        message: "Пользователь успешно зарегистрирован",
+                        user: {
                             id: user.id,
                             email: user.email,
                             premium: user.premium,
@@ -62,13 +90,13 @@ class authController {
 
         } catch (e) {
             console.error(e);
-            res.status(500).json({message: 'Ошибка регистрации'});
+            res.status(500).json({ message: 'Ошибка регистрации' });
         }
     }
 
     async login(req, res) {
         try {
-            const {email, password} = req.body;
+            const { email, password } = req.body;
 
             await checkConnection();
             const query = 'SELECT * FROM users WHERE email = ?';
@@ -76,24 +104,26 @@ class authController {
             pool.query(query, [email], (error, results) => {
                 if (error) {
                     console.error(error);
-                    return res.status(500).json({message: "Ошибка базы данных"});
+                    return res.status(500).json({ message: "Ошибка базы данных" });
                 }
 
                 if (results.length === 0) {
-                    return res.status(400).json({message: `Пользователь с email не найден`});
+                    return res.status(400).json({ message: "Пользователь с email не найден" });
                 }
 
                 const user = results[0];
                 const isPasswordValid = bcrypt.compareSync(password, user.password_hash);
 
                 if (!isPasswordValid) {
-                    return res.status(400).json({message: "Неверный пароль"});
+                    return res.status(400).json({ message: "Неверный пароль" });
                 }
 
                 const token = generateToken(user.id, user.premium);
 
                 res.status(200).json({
-                    message: "Авторизация успешна", token, user: {
+                    message: "Авторизация успешна",
+                    token,
+                    user: {
                         id: user.id,
                         email: user.email,
                         premium: user.premium,
@@ -106,7 +136,7 @@ class authController {
 
         } catch (e) {
             console.error(e);
-            res.status(500).json({message: 'Ошибка авторизации'});
+            res.status(500).json({ message: 'Ошибка авторизации' });
         }
     }
 
@@ -114,7 +144,6 @@ class authController {
         try {
             const { email } = req.body;
 
-            // Проверяем, что email был предоставлен
             if (!email) {
                 return res.status(400).json({ message: "Email не указан" });
             }
@@ -128,7 +157,6 @@ class authController {
                     return res.status(500).json({ message: "Ошибка базы данных" });
                 }
 
-                // Если пользователь не найден
                 if (results.length === 0) {
                     return res.status(404).json({
                         message: "Пользователь с таким email не найден",
@@ -136,11 +164,9 @@ class authController {
                     });
                 }
 
-                // Если пользователь найден
                 const user = results[0];
 
                 try {
-                    // Отправляем письмо
                     await this.sendEmail(user.email);
 
                     return res.status(200).json({
@@ -173,32 +199,29 @@ class authController {
         }
     }
 
-    // Метод для отправки письма
     async sendEmail(toEmail) {
-        // Создаем транспорт для отправки писем
-        const transporter = nodemailer.createTransport({
-            host: process.env.EMAIL_HOST,
-            port: process.env.EMAIL_PORT,
-            secure: true, // true для 465 порта, false для других портов
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            }
-        });
+        try {
+            // Проверяем соединение с почтовым сервером
+            await transporter.verify();
 
-        // Текст письма
-        const mailOptions = {
-            from: process.env.EMAIL_FROM,
-            to: toEmail,
-            subject: 'Ваш аккаунт найден',
-            text: `Мы нашли ваш аккаунт в нашей системе. Вот ссылка для дальнейших действий: https://example.com/reset-password`,
-            html: `<p>Мы нашли ваш аккаунт в нашей системе.</p>
-                   <p>Вот <a href="https://example.com/reset-password">ссылка</a> для дальнейших действий.</p>`
-        };
+            const mailOptions = {
+                from: `"Your App" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
+                to: toEmail,
+                subject: 'Ваш аккаунт найден',
+                text: 'Мы нашли ваш аккаунт в нашей системе. Вот ссылка для дальнейших действий: https://example.com/reset-password',
+                html: `<p>Мы нашли ваш аккаунт в нашей системе.</p>
+                       <p>Вот <a href="https://example.com/reset-password">ссылка</a> для дальнейших действий.</p>`
+            };
 
-        // Отправляем письмо
-        await transporter.sendMail(mailOptions);
+            const info = await transporter.sendMail(mailOptions);
+            console.log('Письмо отправлено:', info.messageId);
+            return info;
+        } catch (error) {
+            console.error('Ошибка отправки письма:', error);
+            throw error;
+        }
     }
 }
 
-module.exports = new authController();
+// Экспортируем экземпляр класса
+module.exports = new AuthController();
