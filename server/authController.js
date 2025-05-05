@@ -159,9 +159,11 @@ class AuthController {
 
     async getUser(req, res) {
         try {
+            console.log('Получен запрос getUser:', req.body);
             const {email} = req.body;
 
             if (!email) {
+                console.log('Email не указан');
                 return res.status(400).json({message: "Email не указан"});
             }
 

@@ -25,7 +25,7 @@ const ForgotPassword = () => {
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!validateEmail(email)) {
@@ -36,12 +36,32 @@ const ForgotPassword = () => {
         setIsLoading(true);
         setEmailError('');
 
-        // Имитация запроса к серверу
-        setTimeout(() => {
+        try {
+            const response = await fetch('http://localhost:7003/auth/getUser', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: email }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                // Обработка ошибок от сервера
+                throw new Error(data.message || 'Ошибка при запросе к серверу');
+            }
+
+            // Успешный ответ
             setIsLoading(false);
             setIsSubmitted(true);
             setEmail('');
-        }, 1500);
+            console.log('Письмо отправлено!', data);
+        } catch (error) {
+            setIsLoading(false);
+            setEmailError(error.message || 'Произошла ошибка при отправке запроса');
+            console.error('Ошибка:', error);
+        }
     };
 
     return (
