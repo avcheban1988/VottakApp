@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
 import styles from './ResetPassword.module.css';
+import cloud from '../../../assets/img/ResetPassword/bg.svg';
+import Button from "../../../components/Button/Button.tsx";
 
 const ResetPassword = () => {
     const [searchParams] = useSearchParams();
@@ -41,26 +43,31 @@ const ResetPassword = () => {
     };
 
     return (
-        <div className={styles.container}>
-            <form className={styles.form} onSubmit={handleSubmit}>
-                <h1>Сброс пароля</h1>
-                <p>Введите новый пароль</p>
-                <input
-                    type="password"
-                    placeholder="Новый пароль"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className={styles.input}
-                />
-                <button type="submit" className={styles.button}>Сбросить</button>
-                {message && <p className={styles.success}>{message}</p>}
-                {message && (
-                    <p className={styles.link}>
-                        <Link to="/Auth/Authorization">Вернуться к авторизации</Link>
-                    </p>
-                )}
-                {error && <p className={styles.error}>{error}</p>}
-            </form>
+        <div className={styles.ResetPassword}>
+            <div className={styles.container}>
+                <div className={styles.image}>
+                    <img src={cloud} alt='cloud'/>
+                </div>
+                <form className={styles.form} onSubmit={handleSubmit}>
+                    <h1>Сброс пароля</h1>
+                    <p>Введите новый пароль</p>
+                    <input
+                        type="password"
+                        placeholder="Новый пароль"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={styles.input}
+                    />
+                    <Button type="submit" className={styles.button}>Сбросить</Button>
+                    {message && <p className={styles.success}>{message}</p>}
+                    {message && (
+                        <p className={styles.link}>
+                            <Link to="/Auth/Authorization">Вернуться к авторизации</Link>
+                        </p>
+                    )}
+                    {error && <p className={styles.error}>{error}</p>}
+                </form>
+            </div>
         </div>
     );
 };
