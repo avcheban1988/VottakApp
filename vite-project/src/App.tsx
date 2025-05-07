@@ -5,6 +5,7 @@ import Authorization from "./pages/Auth/Authorization/Authorization.tsx";
 import Registration from "./pages/Auth/Registration/Registration.tsx";
 import MainPage from "./pages/Main/MainPage.tsx";
 import ForgotPassword from "./pages/Auth/ForgotPassword/ForgotPassword.tsx";
+import ResetPassword from "./pages/Auth/ResetPassword/ResetPassword.tsx";
 
 const router = createBrowserRouter([
     {
@@ -32,6 +33,10 @@ const router = createBrowserRouter([
     {
         path: '/ForgotPassword',
         element: <ForgotPassword />,
+    },
+    {
+        path: '/reset-password',
+        element: <ResetPassword />,
     }
 ]);
 

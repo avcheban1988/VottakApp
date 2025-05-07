@@ -229,7 +229,7 @@ class AuthController {
             const token = jwt.sign({id: userId}, process.env.JWT_KEY, {expiresIn: '15m'});
 
             // Здесь замените URL на тот, который у вас будет на фронте
-            const resetLink = `http://localhost:3000/reset-password?token=${token}`;
+            const resetLink = `http://localhost:5173/reset-password?token=${token}`;
 
             const mailOptions = {
                 from: `"Password Recovery" <${process.env.EMAIL_FROM}>`,
@@ -269,9 +269,11 @@ class AuthController {
             }
 
             const userId = decoded.id;
+            console.log('userId:', userId);
             const hashPassword = bcrypt.hashSync(newPassword, 3);
 
-            const updateQuery = 'UPDATE users SET password_hash = ? WHERE id = ?';
+            const updateQuery = 'UPDATE users SET password_hash = ? WHERE user_id = ?';
+
             await checkConnection();
 
             pool.query(updateQuery, [hashPassword, userId], (err, result) => {
