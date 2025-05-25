@@ -6,6 +6,9 @@ import Registration from "./pages/Auth/Registration/Registration.tsx";
 import MainPage from "./pages/Main/MainPage.tsx";
 import ForgotPassword from "./pages/Auth/ForgotPassword/ForgotPassword.tsx";
 import ResetPassword from "./pages/Auth/ResetPassword/ResetPassword.tsx";
+import Horoscope from "./pages/Main/Horoscope/Horoscope.tsx";
+import Dreams from "./pages/Main/Dreams/Dreams.tsx";
+import Taro from "./pages/Main/Taro/Taro.tsx";
 
 const router = createBrowserRouter([
     {
@@ -29,16 +32,20 @@ const router = createBrowserRouter([
     {
         path: '/MainPage',
         element: <MainPage/>,
-        // children: [
-        //     {
-        //         path: '/Auth/Authorization',
-        //         element: <Authorization/>,
-        //     },
-        //     {
-        //         path: '/Auth/Registration',
-        //         element: <Registration/>
-        //     }
-        // ]
+        children: [
+            {
+                path: '/MainPage/Horoscope',
+                element: <Horoscope/>,
+            },
+            {
+                path: '/MainPage/Dreams',
+                element: <Dreams/>
+            },
+            {
+                path: '/MainPage/Taro',
+                element: <Taro/>
+            }
+        ]
     },
     {
         path: '/ForgotPassword',

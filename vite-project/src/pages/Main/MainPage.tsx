@@ -5,6 +5,7 @@ import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
 import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
 import taroIcon from "../../assets/icons/MainPage/taro.svg";
 import image from "../../assets/img/MainPage/TopImage.svg"
+import {Link, Outlet} from "react-router-dom";
 
 const MainPage = () => {
     const userName = "Александр";
@@ -18,9 +19,9 @@ const MainPage = () => {
         return 'Доброй ночи';
     };
 
+
     const handleButtonClick = (buttonName: string) => {
         setActiveButton(prev => prev === buttonName ? null : buttonName);
-        console.log(buttonName);
     };
 
 
@@ -36,41 +37,48 @@ const MainPage = () => {
                     </h2>
 
                     <div className={styles.choosing}>
-                        <IconButton
-                            icon={horoscopeIcon}
-                            altText="Гороскоп"
-                            text="Гороскоп"
-                            onClick={() => handleButtonClick('horoscope')}
-                            size={70}
-                            textSize={14}
-                            onHover={() => changeDescription('Покажем гороскоп')}
-                            isActive={activeButton === 'horoscope'}
-                        />
-                        <IconButton
-                            icon={dreamsIcon}
-                            altText="Сонник"
-                            text="Сонник"
-                            onClick={() => handleButtonClick('dreams')}
-                            size={70}
-                            textSize={14}
-                            onHover={() => changeDescription('Объясним сон')}
-                            isActive={activeButton === 'dreams'}
-                        />
-                        <IconButton
-                            icon={taroIcon}
-                            altText="Таро"
-                            text="Карты Таро"
-                            onClick={() => handleButtonClick('taro')}
-                            size={70}
-                            textSize={14}
-                            onHover={() => changeDescription('Разложим карты Таро')}
-                            isActive={activeButton === 'taro'}
-                        />
+                        <Link to='/MainPage/horoscope'>
+                            <IconButton
+                                icon={horoscopeIcon}
+                                altText="Гороскоп"
+                                text="Гороскоп"
+                                onClick={() => handleButtonClick('horoscope')}
+                                size={70}
+                                textSize={14}
+                                isActive={activeButton === 'horoscope'}
+                            />
+                        </Link>
+                        <Link to='/MainPage/Dreams'>
+                            <IconButton
+                                icon={dreamsIcon}
+                                altText="Сонник"
+                                text="Сонник"
+                                onClick={() => handleButtonClick('dreams')}
+                                size={70}
+                                textSize={14}
+                                isActive={activeButton === 'dreams'}
+                            />
+                        </Link>
+                        <Link to='/MainPage/Taro'>
+                            <IconButton
+                                icon={taroIcon}
+                                altText="Таро"
+                                text="Карты Таро"
+                                onClick={() => handleButtonClick('taro')}
+                                size={70}
+                                textSize={14}
+                                isActive={activeButton === 'taro'}
+                            />
+                        </Link>
+
                     </div>
 
                 </div>
 
                 <div className={styles.bottomSection}>
+                    <div>
+                        <Outlet/>
+                    </div>
                 </div>
             </div>
         </div>
