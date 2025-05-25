@@ -1,57 +1,76 @@
-import styles from './Horoscope.module.css'
-import IconButton from "../../../components/IconButton/IconButton.tsx";
-
-import Oven from "../../../assets/icons/MainPage/Horoscope/1oven.png"
-import Telec from "../../../assets/icons/MainPage/Horoscope/2telec.png"
-import Blizneci from "../../../assets/icons/MainPage/Horoscope/3blizneci.png"
-import Rak from "../../../assets/icons/MainPage/Horoscope/4rak.png"
-import Lev from "../../../assets/icons/MainPage/Horoscope/5lev.png"
-import Deva from "../../../assets/icons/MainPage/Horoscope/6Deva.png"
-import Vesi from "../../../assets/icons/MainPage/Horoscope/7Vesi.png"
-import Scorpion from "../../../assets/icons/MainPage/Horoscope/8scorpion.png"
-import Strelec from "../../../assets/icons/MainPage/Horoscope/9strelec.png"
-import Kozerog from "../../../assets/icons/MainPage/Horoscope/10Kozerog.png"
-import Vodoley from "../../../assets/icons/MainPage/Horoscope/11Vodoley.png"
-import Fish from "../../../assets/icons/MainPage/Horoscope/12Fish.png"
-
+import { useState } from 'react';
+import styles from './Horoscope.module.css';
+import Question from "./Question/Question.tsx";
+import Loader from "../../Loader/Loader.tsx";
 
 const Horoscope = () => {
+    const [selectedSign, setSelectedSign] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [answer, setAnswer] = useState<string | null>(null);
 
+    const getHoroscope = async (id: string) => {
+        setSelectedSign(id);
+        setIsLoading(true);
 
-    const getHoroscope = (id: number) => {
-        console.log(id)
-    }
+        // Имитация запроса к серверу
+        try {
+            const response = await mockApiRequest(id);
+            setAnswer(response);
+        } catch (error) {
+            setAnswer(`Произошла ошибка при загрузке гороскопа ${error.message}`);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // Функция имитации API запроса
+    const mockApiRequest = (id: string): Promise<string> => {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                const predictions = [
+                    "Сегодня хороший день для начинаний",
+                    "Остерегайтесь неожиданных встреч",
+                    "Финансы требуют внимания",
+                    "Удача на вашей стороне",
+                    "Время для отдыха и релаксации",
+                    "Возможны важные известия",
+                    "День подходит для творчества",
+                    "Будьте осторожны в принятии решений",
+                    "Встреча изменит ваши планы",
+                    "Сосредоточьтесь на главном",
+                    "Неожиданный поворот событий",
+                    "Время действовать смело"
+                ];
+                resolve(`Гороскоп для знака ${id}: ${predictions[1]}`);
+            }, 1500); // Имитация задержки сети
+        });
+    };
 
     return (
         <div className={styles.horoscope}>
-            {/* Ряд 1 */}
-            <IconButton icon={Oven} altText="Овен" text="Овен" onClick={() => getHoroscope(1)} size={70} textSize={14}/>
-            <IconButton icon={Telec} altText="Телец" text="Телец" onClick={() => getHoroscope(2)} size={70}
-                        textSize={14}/>
-            <IconButton icon={Blizneci} altText="Близнецы" text="Близнецы" onClick={() => getHoroscope(3)} size={70}
-                        textSize={14}/>
+            {!selectedSign && !isLoading && !answer && (
+                <Question onSignSelect={getHoroscope} />
+            )}
 
-            {/* Ряд 2 */}
-            <IconButton icon={Rak} altText="Рак" text="Рак" onClick={() => getHoroscope(4)} size={70} textSize={14}/>
-            <IconButton icon={Lev} altText="Лев" text="Лев" onClick={() => getHoroscope(5)} size={70} textSize={14}/>
-            <IconButton icon={Deva} altText="Дева" text="Дева" onClick={() => getHoroscope(6)} size={70} textSize={14}/>
+            {isLoading && <Loader />}
 
-            {/* Ряд 3 */}
-            <IconButton icon={Vesi} altText="Весы" text="Весы" onClick={() => getHoroscope(7)} size={70} textSize={14}/>
-            <IconButton icon={Scorpion} altText="Скорпион" text="Скорпион" onClick={() => getHoroscope(8)} size={70}
-                        textSize={14}/>
-            <IconButton icon={Strelec} altText="Стрелец" text="Стрелец" onClick={() => getHoroscope(9)} size={70}
-                        textSize={14}/>
-
-            {/* Ряд 4 */}
-            <IconButton icon={Kozerog} altText="Козерог" text="Козерог" onClick={() => getHoroscope(10)} size={70}
-                        textSize={14}/>
-            <IconButton icon={Vodoley} altText="Водолей" text="Водолей" onClick={() => getHoroscope(11)} size={70}
-                        textSize={14}/>
-            <IconButton icon={Fish} altText="Рыбы" text="Рыбы" onClick={() => getHoroscope(12)} size={70}
-                        textSize={14}/>
+            {answer && (
+                <div className={styles.answer}>
+                    <h3>Гороскоп</h3>
+                    <p>{answer}</p>
+                    <button
+                        onClick={() => {
+                            setSelectedSign(null);
+                            setAnswer(null);
+                        }}
+                        className={styles.backButton}
+                    >
+                        Выбрать другой знак
+                    </button>
+                </div>
+            )}
         </div>
-    )
-}
+    );
+};
 
 export default Horoscope;

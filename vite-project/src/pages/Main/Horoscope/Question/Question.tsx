@@ -1,0 +1,133 @@
+import styles from './Question.module.css';
+import IconButton from "../../../../components/IconButton/IconButton.tsx";
+
+import Oven from "../../../../assets/icons/MainPage/Horoscope/1oven.png";
+import Telec from "../../../../assets/icons/MainPage/Horoscope/2telec.png";
+import Blizneci from "../../../../assets/icons/MainPage/Horoscope/3blizneci.png";
+import Rak from "../../../../assets/icons/MainPage/Horoscope/4rak.png";
+import Lev from "../../../../assets/icons/MainPage/Horoscope/5lev.png";
+import Deva from "../../../../assets/icons/MainPage/Horoscope/6Deva.png";
+import Vesi from "../../../../assets/icons/MainPage/Horoscope/7Vesi.png";
+import Scorpion from "../../../../assets/icons/MainPage/Horoscope/8scorpion.png";
+import Strelec from "../../../../assets/icons/MainPage/Horoscope/9strelec.png";
+import Kozerog from "../../../../assets/icons/MainPage/Horoscope/10Kozerog.png";
+import Vodoley from "../../../../assets/icons/MainPage/Horoscope/11Vodoley.png";
+import Fish from "../../../../assets/icons/MainPage/Horoscope/12Fish.png";
+
+interface QuestionProps {
+    onSignSelect: (id: string) => void;
+}
+
+const Question = ({ onSignSelect }: QuestionProps) => {
+    return (
+        <div className={styles.horoscopeSection}>
+            <div className={styles.horoscope}>
+                {/* Ряд 1 */}
+                <IconButton
+                    icon={Oven}
+                    altText="Овен"
+                    text="Овен"
+                    onClick={() => onSignSelect('aries')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Telec}
+                    altText="Телец"
+                    text="Телец"
+                    onClick={() => onSignSelect('taurus')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Blizneci}
+                    altText="Близнецы"
+                    text="Близнецы"
+                    onClick={() => onSignSelect('gemini')}
+                    size={70}
+                    textSize={14}
+                />
+
+                {/* Ряд 2 */}
+                <IconButton
+                    icon={Rak}
+                    altText="Рак"
+                    text="Рак"
+                    onClick={() => onSignSelect('cancer')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Lev}
+                    altText="Лев"
+                    text="Лев"
+                    onClick={() => onSignSelect('leo')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Deva}
+                    altText="Дева"
+                    text="Дева"
+                    onClick={() => onSignSelect('virgo')}
+                    size={70}
+                    textSize={14}
+                />
+
+                {/* Ряд 3 */}
+                <IconButton
+                    icon={Vesi}
+                    altText="Весы"
+                    text="Весы"
+                    onClick={() => onSignSelect('libra')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Scorpion}
+                    altText="Скорпион"
+                    text="Скорпион"
+                    onClick={() => onSignSelect('scorpio')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Strelec}
+                    altText="Стрелец"
+                    text="Стрелец"
+                    onClick={() => onSignSelect('sagittarius')}
+                    size={70}
+                    textSize={14}
+                />
+
+                {/* Ряд 4 */}
+                <IconButton
+                    icon={Kozerog}
+                    altText="Козерог"
+                    text="Козерог"
+                    onClick={() => onSignSelect('capricorn')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Vodoley}
+                    altText="Водолей"
+                    text="Водолей"
+                    onClick={() => onSignSelect('aquarius')}
+                    size={70}
+                    textSize={14}
+                />
+                <IconButton
+                    icon={Fish}
+                    altText="Рыбы"
+                    text="Рыбы"
+                    onClick={() => onSignSelect('pisces')}
+                    size={70}
+                    textSize={14}
+                />
+            </div>
+        </div>
+    );
+};
+
+export default Question;
