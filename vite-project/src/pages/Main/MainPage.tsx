@@ -4,10 +4,10 @@ import IconButton from "../../components/IconButton/IconButton.tsx";
 import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
 import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
 import taroIcon from "../../assets/icons/MainPage/taro.svg";
+import image from "../../assets/img/MainPage/TopImage.svg"
 
 const MainPage = () => {
     const userName = "Александр";
-    const [description, setDescription] = useState('');
     const [activeButton, setActiveButton] = useState<string | null>(null);
 
     const getTimeBasedGreeting = (): string => {
@@ -23,9 +23,13 @@ const MainPage = () => {
         console.log(buttonName);
     };
 
+
     return (
         <div className={styles.mainPage}>
             <div className='container'>
+                <div className={styles.image}>
+                    <img src={image} alt='image'/>
+                </div>
                 <div className={styles.topSection}>
                     <h2 className={styles.greeting}>
                         {getTimeBasedGreeting()}, {userName}!
@@ -37,7 +41,7 @@ const MainPage = () => {
                             altText="Гороскоп"
                             text="Гороскоп"
                             onClick={() => handleButtonClick('horoscope')}
-                            size={60}
+                            size={70}
                             textSize={14}
                             onHover={() => changeDescription('Покажем гороскоп')}
                             isActive={activeButton === 'horoscope'}
@@ -47,7 +51,7 @@ const MainPage = () => {
                             altText="Сонник"
                             text="Сонник"
                             onClick={() => handleButtonClick('dreams')}
-                            size={60}
+                            size={70}
                             textSize={14}
                             onHover={() => changeDescription('Объясним сон')}
                             isActive={activeButton === 'dreams'}
@@ -57,16 +61,13 @@ const MainPage = () => {
                             altText="Таро"
                             text="Карты Таро"
                             onClick={() => handleButtonClick('taro')}
-                            size={60}
+                            size={70}
                             textSize={14}
                             onHover={() => changeDescription('Разложим карты Таро')}
                             isActive={activeButton === 'taro'}
                         />
                     </div>
 
-                    <p className={styles.description}>
-                        {description}
-                    </p>
                 </div>
 
                 <div className={styles.bottomSection}>

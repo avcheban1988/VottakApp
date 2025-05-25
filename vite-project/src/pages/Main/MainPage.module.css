@@ -6,7 +6,15 @@
     background-color: #03174C;
 }
 
+
+.image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .topSection {
+    margin-top: -20vh;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -15,6 +23,7 @@
     color: white;
     font-family: Montserrat, sans-serif;
     padding: 20px;
+
 }
 
 .topSection h2 {
@@ -25,12 +34,6 @@
 
 }
 
-.description {
-    align-items: center;
-    color: white;
-    font-family: Montserrat, sans-serif;
-    padding: 20px;
-}
 
 .greeting {
     font-size: 2.5rem;
@@ -45,4 +48,6 @@
 
 .choosing {
     display: flex;
+    gap: 30px;
+    margin-top: 20px;
 }
