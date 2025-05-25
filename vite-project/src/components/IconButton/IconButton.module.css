@@ -38,9 +38,28 @@
 }
 
 .text {
-    color: #333;
     text-align: center;
     max-width: 100%;
     word-break: break-word;
     color: white;
+    margin-top: 5px;
+}
+
+/* Добавляем новые анимации */
+@keyframes quickSpin {
+    0% { transform: rotate(0deg) scale(1.05); }
+    100% { transform: rotate(360deg) scale(1.05); }
+}
+
+@keyframes slowSpin {
+    0% { transform: rotate(0deg) scale(1.05); }
+    100% { transform: rotate(360deg) scale(1.05); }
+}
+
+.active {
+    background-color: #3a3d80 !important;
+    animation:
+            quickSpin 0.5s ease-in-out 1,
+            slowSpin 4s linear 0.5s infinite !important;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
 }

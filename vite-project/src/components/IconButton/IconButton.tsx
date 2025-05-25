@@ -1,16 +1,17 @@
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import styles from './IconButton.module.css';
 
 interface IconButtonProps {
-    icon: string; // URL или путь к изображению
-    altText: string; // Альтернативный текст для иконки
-    text?: string; // Текст под иконкой (опционально)
-    onClick?: () => void; // Обработчик клика (опционально)
-    onHover?: () => void; // Обработчик наведения (опционально)
-    size?: number; // Размер кнопки в пикселях (опционально)
-    className?: string; // Дополнительные классы стилей (опционально)
-    disabled?: boolean; // Состояние disabled (опционально)
-    textSize?: number; // Размер текста в пикселях (опционально)
+    icon: string;
+    altText: string;
+    text?: string;
+    onClick?: () => void;
+    onHover?: () => void;
+    size?: number;
+    className?: string;
+    disabled?: boolean;
+    textSize?: number;
+    isActive?: boolean;
 }
 
 const IconButton: React.FC<IconButtonProps> = ({
@@ -24,23 +25,41 @@ const IconButton: React.FC<IconButtonProps> = ({
                                                    className = '',
                                                    disabled = false,
                                                    textSize = 12,
+                                                   isActive = false,
                                                }) => {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+
     const handleMouseEnter = () => {
         if (onHover && !disabled) {
             onHover();
         }
     };
 
+    // Эффект для сброса анимации при деактивации
+    useEffect(() => {
+        if (!isActive && buttonRef.current) {
+            buttonRef.current.style.animation = 'none';
+            // Трюк для перезапуска анимации при следующей активации
+            setTimeout(() => {
+                if (buttonRef.current) {
+                    buttonRef.current.style.animation = '';
+                }
+            }, 10);
+        }
+    }, [isActive]);
+
     return (
         <div className={`${styles.container} ${className}`}>
             <button
-                className={styles.iconButton}
+                ref={buttonRef}
+                className={`${styles.iconButton} ${isActive ? styles.active : ''}`}
                 onClick={onClick}
                 onMouseEnter={handleMouseEnter}
                 disabled={disabled}
                 style={{
                     width: `${size}px`,
                     height: `${size}px`,
+                    transform: isActive ? 'scale(1.05)' : 'none',
                 }}
                 aria-label={altText}
             >

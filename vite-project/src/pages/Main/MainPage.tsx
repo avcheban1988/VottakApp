@@ -6,28 +6,22 @@ import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
 import taroIcon from "../../assets/icons/MainPage/taro.svg";
 
 const MainPage = () => {
-
     const userName = "Александр";
+    const [description, setDescription] = useState('');
+    const [activeButton, setActiveButton] = useState<string | null>(null);
+
     const getTimeBasedGreeting = (): string => {
         const hours = new Date().getHours();
-
-        if (hours >= 5 && hours < 12) {
-            return 'Доброе утро';
-        } else if (hours >= 12 && hours < 18) {
-            return 'Добрый день';
-        } else if (hours >= 18 && hours < 23) {
-            return 'Добрый вечер';
-        } else {
-            return 'Доброй ночи';
-        }
+        if (hours >= 5 && hours < 12) return 'Доброе утро';
+        if (hours >= 12 && hours < 18) return 'Добрый день';
+        if (hours >= 18 && hours < 23) return 'Добрый вечер';
+        return 'Доброй ночи';
     };
 
-    const [description, setDescription] = useState('');
-
-    const changeDescription = (text: string) => {
-        setDescription(text);
-    }
-
+    const handleButtonClick = (buttonName: string) => {
+        setActiveButton(prev => prev === buttonName ? null : buttonName);
+        console.log(buttonName);
+    };
 
     return (
         <div className={styles.mainPage}>
@@ -42,42 +36,38 @@ const MainPage = () => {
                             icon={horoscopeIcon}
                             altText="Гороскоп"
                             text="Гороскоп"
-                            onClick={() => console.log('Гороскоп')}
+                            onClick={() => handleButtonClick('horoscope')}
                             size={60}
                             textSize={14}
-                            onHover={() => {
-                                changeDescription('Покажем гороскоп')
-                            }}
+                            onHover={() => changeDescription('Покажем гороскоп')}
+                            isActive={activeButton === 'horoscope'}
                         />
                         <IconButton
                             icon={dreamsIcon}
                             altText="Сонник"
                             text="Сонник"
-                            onClick={() => console.log('Сонник')}
+                            onClick={() => handleButtonClick('dreams')}
                             size={60}
                             textSize={14}
-                            onHover={() => {
-                                changeDescription('Объясним сон')
-                            }}
+                            onHover={() => changeDescription('Объясним сон')}
+                            isActive={activeButton === 'dreams'}
                         />
                         <IconButton
                             icon={taroIcon}
                             altText="Таро"
                             text="Карты Таро"
-                            onClick={() => console.log('Таро')}
+                            onClick={() => handleButtonClick('taro')}
                             size={60}
                             textSize={14}
-                            onHover={() => {
-                                changeDescription('Разложим карты Таро')
-                            }}
+                            onHover={() => changeDescription('Разложим карты Таро')}
+                            isActive={activeButton === 'taro'}
                         />
                     </div>
 
-                    <p>
+                    <p className={styles.description}>
                         {description}
                     </p>
                 </div>
-
 
                 <div className={styles.bottomSection}>
                 </div>
