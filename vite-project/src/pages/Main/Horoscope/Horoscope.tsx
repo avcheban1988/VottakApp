@@ -18,15 +18,38 @@ import Fish from "../../../assets/icons/MainPage/Horoscope/12Fish.png"
 const Horoscope = () => {
 
 
-    const getHoroscope = (id: string) => {
+    const getHoroscope = (id: number) => {
         console.log(id)
     }
 
     return (
         <div className={styles.horoscope}>
-            <IconButton
+            {/* Ряд 1 */}
+            <IconButton icon={Oven} altText="Овен" text="Овен" onClick={() => getHoroscope(1)} size={70} textSize={14}/>
+            <IconButton icon={Telec} altText="Телец" text="Телец" onClick={() => getHoroscope(2)} size={70}
+                        textSize={14}/>
+            <IconButton icon={Blizneci} altText="Близнецы" text="Близнецы" onClick={() => getHoroscope(3)} size={70}
+                        textSize={14}/>
 
-            />
+            {/* Ряд 2 */}
+            <IconButton icon={Rak} altText="Рак" text="Рак" onClick={() => getHoroscope(4)} size={70} textSize={14}/>
+            <IconButton icon={Lev} altText="Лев" text="Лев" onClick={() => getHoroscope(5)} size={70} textSize={14}/>
+            <IconButton icon={Deva} altText="Дева" text="Дева" onClick={() => getHoroscope(6)} size={70} textSize={14}/>
+
+            {/* Ряд 3 */}
+            <IconButton icon={Vesi} altText="Весы" text="Весы" onClick={() => getHoroscope(7)} size={70} textSize={14}/>
+            <IconButton icon={Scorpion} altText="Скорпион" text="Скорпион" onClick={() => getHoroscope(8)} size={70}
+                        textSize={14}/>
+            <IconButton icon={Strelec} altText="Стрелец" text="Стрелец" onClick={() => getHoroscope(9)} size={70}
+                        textSize={14}/>
+
+            {/* Ряд 4 */}
+            <IconButton icon={Kozerog} altText="Козерог" text="Козерог" onClick={() => getHoroscope(10)} size={70}
+                        textSize={14}/>
+            <IconButton icon={Vodoley} altText="Водолей" text="Водолей" onClick={() => getHoroscope(11)} size={70}
+                        textSize={14}/>
+            <IconButton icon={Fish} altText="Рыбы" text="Рыбы" onClick={() => getHoroscope(12)} size={70}
+                        textSize={14}/>
         </div>
     )
 }

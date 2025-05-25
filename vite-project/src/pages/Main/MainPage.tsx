@@ -57,6 +57,7 @@ const MainPage = () => {
                                 size={70}
                                 textSize={14}
                                 isActive={activeButton === 'dreams'}
+                                // disabled=true
                             />
                         </Link>
                         <Link to='/MainPage/Taro'>

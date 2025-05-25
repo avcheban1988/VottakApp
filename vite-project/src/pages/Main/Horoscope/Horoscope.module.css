@@ -1,0 +1,46 @@
+.horoscope {
+    color: white;
+    font-family: Montserrat, sans-serif;
+    background-color: #1f265e;
+    padding: 20px;
+    border-radius: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(80px, 1fr)); /* Всегда 3 колонки */
+    gap: 15px; /* Уменьшаем расстояние для мобильных */
+    justify-items: center;
+    justify-content: center;
+    margin: 0 -25px;
+}
+
+.horoscope > * {
+    transition: transform 0.3s ease;
+    width: 100%; /* Занимает всю ширину ячейки */
+    max-width: 100px; /* Максимальный размер иконки */
+}
+
+.horoscope > *:hover {
+    transform: scale(1.05);
+}
+
+.horoscope > * {
+    animation: fadeIn 0.5s ease-out forwards;
+    opacity: 0;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* Анимация для всех 12 элементов */
+.horoscope > *:nth-child(1) { animation-delay: 0.1s; }
+.horoscope > *:nth-child(2) { animation-delay: 0.2s; }
+.horoscope > *:nth-child(3) { animation-delay: 0.3s; }
+.horoscope > *:nth-child(4) { animation-delay: 0.4s; }
+.horoscope > *:nth-child(5) { animation-delay: 0.5s; }
+.horoscope > *:nth-child(6) { animation-delay: 0.6s; }
+.horoscope > *:nth-child(7) { animation-delay: 0.7s; }
+.horoscope > *:nth-child(8) { animation-delay: 0.8s; }
+.horoscope > *:nth-child(9) { animation-delay: 0.9s; }
+.horoscope > *:nth-child(10) { animation-delay: 1.0s; }
+.horoscope > *:nth-child(11) { animation-delay: 1.1s; }
+.horoscope > *:nth-child(12) { animation-delay: 1.2s; }
