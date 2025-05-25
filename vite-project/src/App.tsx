@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import {createBrowserRouter, RouterProvider} from "react-router-dom";
 import Start from "./pages/Start/Start";
 import Auth from "./pages/Auth/Auth.tsx";
 import Authorization from "./pages/Auth/Authorization/Authorization.tsx";
@@ -10,33 +10,43 @@ import ResetPassword from "./pages/Auth/ResetPassword/ResetPassword.tsx";
 const router = createBrowserRouter([
     {
         path: '/',
-        element: <Start />,
+        element: <Start/>,
     },
     {
         path: '/Auth',
-        element: <Auth />,
+        element: <Auth/>,
         children: [
             {
                 path: '/Auth/Authorization',
-                element: <Authorization />,
+                element: <Authorization/>,
             },
             {
                 path: '/Auth/Registration',
-                element: <Registration />
+                element: <Registration/>
             }
         ]
     },
     {
         path: '/MainPage',
-        element: <MainPage />,
+        element: <MainPage/>,
+        // children: [
+        //     {
+        //         path: '/Auth/Authorization',
+        //         element: <Authorization/>,
+        //     },
+        //     {
+        //         path: '/Auth/Registration',
+        //         element: <Registration/>
+        //     }
+        // ]
     },
     {
         path: '/ForgotPassword',
-        element: <ForgotPassword />,
+        element: <ForgotPassword/>,
     },
     {
         path: '/reset-password',
-        element: <ResetPassword />,
+        element: <ResetPassword/>,
     }
 ]);
 
@@ -45,7 +55,7 @@ const App = () => {
 
     return (
         <>
-            <RouterProvider router={router} />
+            <RouterProvider router={router}/>
         </>
     )
 }

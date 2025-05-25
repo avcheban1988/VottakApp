@@ -1,0 +1,42 @@
+.mainPage {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    background-color: #03174C;
+}
+
+.topSection {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+
+    font-family: Montserrat, sans-serif;
+    padding: 20px;
+}
+
+.topSection h2 {
+    font-size: 1.5rem;
+}
+
+.topSection p {
+
+}
+
+.greeting {
+    font-size: 2.5rem;
+    margin: 0;
+    text-align: center;
+}
+
+.bottomSection {
+    flex: 1;
+    padding: 20px;
+}
+
+.choosing {
+    display: flex;
+}

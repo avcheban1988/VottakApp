@@ -70,6 +70,18 @@
     position: fixed;
     z-index: 2;
     width: 80%;
+    color: white !important; /* Добавляем !important для приоритета */
+    text-align: center; /* Центрируем текст */
+    left: 50%;
+    transform: translateX(-50%);
+    top: 20px; /* Позиционируем от верхнего края */
+}
+
+/* Добавляем стиль для текста внутри Header */
+.header h1, .header h2, .header h3 {
+    color: white !important;
+    margin: 0;
+    padding: 0;
 }
 
 .CommonText {
@@ -83,6 +95,7 @@
     z-index: 2;
     top: 0; /* Добавлено */
     left: 0; /* Добавлено */
+    color: white;
 }
 
 .CloudOne {
