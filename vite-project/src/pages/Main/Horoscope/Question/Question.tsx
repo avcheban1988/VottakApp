@@ -1,33 +1,46 @@
 import styles from './Question.module.css';
-import IconButton from "../../../../components/IconButton/IconButton.tsx";
+import IconButton from '../../../../components/IconButton/IconButton.tsx';
 
-import Oven from "../../../../assets/icons/MainPage/Horoscope/1oven.png";
-import Telec from "../../../../assets/icons/MainPage/Horoscope/2telec.png";
-import Blizneci from "../../../../assets/icons/MainPage/Horoscope/3blizneci.png";
-import Rak from "../../../../assets/icons/MainPage/Horoscope/4rak.png";
-import Lev from "../../../../assets/icons/MainPage/Horoscope/5lev.png";
-import Deva from "../../../../assets/icons/MainPage/Horoscope/6Deva.png";
-import Vesi from "../../../../assets/icons/MainPage/Horoscope/7Vesi.png";
-import Scorpion from "../../../../assets/icons/MainPage/Horoscope/8scorpion.png";
-import Strelec from "../../../../assets/icons/MainPage/Horoscope/9strelec.png";
-import Kozerog from "../../../../assets/icons/MainPage/Horoscope/10Kozerog.png";
-import Vodoley from "../../../../assets/icons/MainPage/Horoscope/11Vodoley.png";
-import Fish from "../../../../assets/icons/MainPage/Horoscope/12Fish.png";
+// Иконки знаков зодиака
+import Oven from '../../../../assets/icons/MainPage/Horoscope/1oven.png';
+import Telec from '../../../../assets/icons/MainPage/Horoscope/2telec.png';
+import Blizneci from '../../../../assets/icons/MainPage/Horoscope/3blizneci.png';
+import Rak from '../../../../assets/icons/MainPage/Horoscope/4rak.png';
+import Lev from '../../../../assets/icons/MainPage/Horoscope/5lev.png';
+import Deva from '../../../../assets/icons/MainPage/Horoscope/6Deva.png';
+import Vesi from '../../../../assets/icons/MainPage/Horoscope/7Vesi.png';
+import Scorpion from '../../../../assets/icons/MainPage/Horoscope/8scorpion.png';
+import Strelec from '../../../../assets/icons/MainPage/Horoscope/9strelec.png';
+import Kozerog from '../../../../assets/icons/MainPage/Horoscope/10Kozerog.png';
+import Vodoley from '../../../../assets/icons/MainPage/Horoscope/11Vodoley.png';
+import Fish from '../../../../assets/icons/MainPage/Horoscope/12Fish.png';
 
+// Контекст
+import { useRequestContext } from '../../../../components/RequestContext/RequestContext.tsx';
+
+// Типы
 interface QuestionProps {
     onSignSelect: (id: string) => void;
 }
 
 const Question = ({ onSignSelect }: QuestionProps) => {
+    const { handleRequest } = useRequestContext(); // Получаем функцию из контекста
+
+    const handleSignClick = (signId: string) => {
+        onSignSelect(signId);      // Передаём выбор знака в Horoscope
+        handleRequest();           // Увеличиваем счётчик запросов
+    };
+
     return (
         <div className={styles.horoscopeSection}>
             <div className={styles.horoscope}>
+
                 {/* Ряд 1 */}
                 <IconButton
                     icon={Oven}
                     altText="Овен"
                     text="Овен"
-                    onClick={() => onSignSelect('aries')}
+                    onClick={() => handleSignClick('aries')}
                     size={70}
                     textSize={14}
                 />
@@ -35,7 +48,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Telec}
                     altText="Телец"
                     text="Телец"
-                    onClick={() => onSignSelect('taurus')}
+                    onClick={() => handleSignClick('taurus')}
                     size={70}
                     textSize={14}
                 />
@@ -43,7 +56,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Blizneci}
                     altText="Близнецы"
                     text="Близнецы"
-                    onClick={() => onSignSelect('gemini')}
+                    onClick={() => handleSignClick('gemini')}
                     size={70}
                     textSize={14}
                 />
@@ -53,7 +66,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Rak}
                     altText="Рак"
                     text="Рак"
-                    onClick={() => onSignSelect('cancer')}
+                    onClick={() => handleSignClick('cancer')}
                     size={70}
                     textSize={14}
                 />
@@ -61,7 +74,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Lev}
                     altText="Лев"
                     text="Лев"
-                    onClick={() => onSignSelect('leo')}
+                    onClick={() => handleSignClick('leo')}
                     size={70}
                     textSize={14}
                 />
@@ -69,7 +82,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Deva}
                     altText="Дева"
                     text="Дева"
-                    onClick={() => onSignSelect('virgo')}
+                    onClick={() => handleSignClick('virgo')}
                     size={70}
                     textSize={14}
                 />
@@ -79,7 +92,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Vesi}
                     altText="Весы"
                     text="Весы"
-                    onClick={() => onSignSelect('libra')}
+                    onClick={() => handleSignClick('libra')}
                     size={70}
                     textSize={14}
                 />
@@ -87,7 +100,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Scorpion}
                     altText="Скорпион"
                     text="Скорпион"
-                    onClick={() => onSignSelect('scorpio')}
+                    onClick={() => handleSignClick('scorpio')}
                     size={70}
                     textSize={14}
                 />
@@ -95,7 +108,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Strelec}
                     altText="Стрелец"
                     text="Стрелец"
-                    onClick={() => onSignSelect('sagittarius')}
+                    onClick={() => handleSignClick('sagittarius')}
                     size={70}
                     textSize={14}
                 />
@@ -105,7 +118,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Kozerog}
                     altText="Козерог"
                     text="Козерог"
-                    onClick={() => onSignSelect('capricorn')}
+                    onClick={() => handleSignClick('capricorn')}
                     size={70}
                     textSize={14}
                 />
@@ -113,7 +126,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Vodoley}
                     altText="Водолей"
                     text="Водолей"
-                    onClick={() => onSignSelect('aquarius')}
+                    onClick={() => handleSignClick('aquarius')}
                     size={70}
                     textSize={14}
                 />
@@ -121,10 +134,11 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     icon={Fish}
                     altText="Рыбы"
                     text="Рыбы"
-                    onClick={() => onSignSelect('pisces')}
+                    onClick={() => handleSignClick('pisces')}
                     size={70}
                     textSize={14}
                 />
+
             </div>
         </div>
     );

@@ -1,4 +1,4 @@
-import {createBrowserRouter, RouterProvider} from "react-router-dom";
+import {createBrowserRouter, RouterProvider, Routes, Route} from "react-router-dom";
 import Start from "./pages/Start/Start";
 import Auth from "./pages/Auth/Auth.tsx";
 import Authorization from "./pages/Auth/Authorization/Authorization.tsx";
@@ -9,11 +9,12 @@ import ResetPassword from "./pages/Auth/ResetPassword/ResetPassword.tsx";
 import Horoscope from "./pages/Main/Horoscope/Horoscope.tsx";
 import Dreams from "./pages/Main/Dreams/Dreams.tsx";
 import Taro from "./pages/Main/Taro/Taro.tsx";
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute.tsx";
 
 const router = createBrowserRouter([
     {
         path: '/',
-        element: <Start/>,
+        element: <MainPage/>,
     },
     {
         path: '/Auth',

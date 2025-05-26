@@ -1,15 +1,28 @@
 import styles from './MainPage.module.css';
-import {useState} from "react";
+import { useState, useEffect } from "react";
 import IconButton from "../../components/IconButton/IconButton.tsx";
 import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
 import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
 import taroIcon from "../../assets/icons/MainPage/taro.svg";
-import image from "../../assets/img/MainPage/TopImage.svg"
-import {Link, Outlet} from "react-router-dom";
+import image from "../../assets/img/MainPage/TopImage.svg";
+import { Link, Outlet, useNavigate } from "react-router-dom";
+import Modal from "../ModalWindow/Modal.tsx";
+import { RequestProvider } from "../../components/RequestContext/RequestContext.tsx";
+import { useRequestContext } from "../../components/RequestContext/RequestContext.tsx";
 
-const MainPage = () => {
-    const userName = "Александр";
+interface UserData {
+    id: string;
+    name: string;
+    email: string;
+}
+
+const MainPageContent = () => {
+    const { isModalOpen, setIsModalOpen } = useRequestContext();
+
+    const [userData, setUserData] = useState<any>(null);
+    const [userName, setUserName] = useState<string>("Гость");
     const [activeButton, setActiveButton] = useState<string | null>(null);
+    const navigate = useNavigate();
 
     const getTimeBasedGreeting = (): string => {
         const hours = new Date().getHours();
@@ -19,11 +32,42 @@ const MainPage = () => {
         return 'Доброй ночи';
     };
 
-
     const handleButtonClick = (buttonName: string) => {
         setActiveButton(prev => prev === buttonName ? null : buttonName);
     };
 
+    useEffect(() => {
+        const checkAuthAndFetchUser = async () => {
+            const token = localStorage.getItem('token');
+
+            if (!token) {
+                setUserName("Гость");
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:7003/auth/user', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) throw new Error('Ошибка при получении данных пользователя');
+
+                const data = await response.json();
+                setUserData(data);
+                setUserName(data.name);
+                localStorage.removeItem('guestRequestCount');
+            } catch (error) {
+                console.error('Ошибка:', error);
+                setUserName("Гость");
+            }
+        };
+
+        checkAuthAndFetchUser();
+    }, [navigate]);
 
     return (
         <div className={styles.mainPage}>
@@ -57,7 +101,6 @@ const MainPage = () => {
                                 size={70}
                                 textSize={14}
                                 isActive={activeButton === 'dreams'}
-                                // disabled=true
                             />
                         </Link>
                         <Link to='/MainPage/Taro'>
@@ -71,19 +114,37 @@ const MainPage = () => {
                                 isActive={activeButton === 'taro'}
                             />
                         </Link>
-
                     </div>
-
                 </div>
 
                 <div className={styles.bottomSection}>
-                    <div>
-                        <Outlet/>
-                    </div>
+                    <Outlet/>
                 </div>
             </div>
+
+            {/* Модальное окно */}
+            <Modal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                text={
+                    <>
+                        Лимит на запросы в сутки — 3 раза. Зарегистрируйтесь или войдите, чтобы увеличить количество запросов.
+                        <br/><br/>
+                        <Link to="/Auth/Registration" style={{ color: '#4A90E2' }}>Регистрация</Link>
+                    </>
+                }
+            />
         </div>
     );
-}
+};
+
+// Обёртка с провайдером
+const MainPage = () => {
+    return (
+        <RequestProvider>
+            <MainPageContent />
+        </RequestProvider>
+    );
+};
 
 export default MainPage;

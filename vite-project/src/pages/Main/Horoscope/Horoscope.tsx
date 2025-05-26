@@ -1,48 +1,61 @@
 import { useState } from 'react';
 import styles from './Horoscope.module.css';
-import Question from "./Question/Question.tsx";
-import Loader from "../../Loader/Loader.tsx";
+import Question from './Question/Question';
+import Loader from '../../Loader/Loader';
+import { useRequestContext } from '../../../components/RequestContext/RequestContext';
 
 const Horoscope = () => {
     const [selectedSign, setSelectedSign] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [answer, setAnswer] = useState<string | null>(null);
 
+    const { handleRequest, requestCount, isModalOpen, setIsModalOpen } = useRequestContext();
+    const isAuthenticated = !!localStorage.getItem('token'); // Проверяем авторизацию
+
     const getHoroscope = async (id: string) => {
         setSelectedSign(id);
         setIsLoading(true);
 
-        // Имитация запроса к серверу
+        handleRequest(); // Увеличиваем счётчик запросов
+
+        // Проверка лимита после увеличения
+        if (!isAuthenticated && requestCount >= 3) {
+            setIsModalOpen(true); // Открываем модалку
+            setIsLoading(false);  // Прерываем загрузку
+            return;
+        }
+
         try {
             const response = await mockApiRequest(id);
-            setAnswer(response);
-        } catch (error) {
-            setAnswer(`Произошла ошибка при загрузке гороскопа ${error.message}`);
+
+            // Показываем результат только если лимит не превышен
+            if (isAuthenticated || requestCount < 3) {
+                setAnswer(response);
+            }
+        } catch (error: any) {
+            setAnswer(`Ошибка: ${error.message}`);
         } finally {
             setIsLoading(false);
         }
     };
 
-    // Функция имитации API запроса
     const mockApiRequest = (id: string): Promise<string> => {
-        return new Promise(resolve => {
+        return new Promise((resolve, reject) => {
             setTimeout(() => {
+                if (Math.random() < 0.2) {
+                    reject(new Error('Сервер недоступен'));
+                    return;
+                }
+
                 const predictions = [
-                    "Сегодня хороший день для начинаний",
-                    "Остерегайтесь неожиданных встреч",
+                    "Хороший день для начинаний",
+                    "Остерегайтесь встреч",
                     "Финансы требуют внимания",
-                    "Удача на вашей стороне",
-                    "Время для отдыха и релаксации",
-                    "Возможны важные известия",
-                    "День подходит для творчества",
-                    "Будьте осторожны в принятии решений",
-                    "Встреча изменит ваши планы",
-                    "Сосредоточьтесь на главном",
-                    "Неожиданный поворот событий",
-                    "Время действовать смело"
+                    "Удача на вашей стороне"
                 ];
-                resolve(`Гороскоп для знака ${id}: ${predictions[1]}`);
-            }, 1500); // Имитация задержки сети
+
+                resolve(predictions[Math.floor(Math.random() * predictions.length)]);
+            }, 1500);
         });
     };
 
