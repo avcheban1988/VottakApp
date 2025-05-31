@@ -13,10 +13,8 @@ if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     throw new Error('Почтовые учетные данные не указаны в .env');
 }
 
-
 const {checkConnection, pool} = require("./db.js");
 
-// Выносим transporter наружу, чтобы не создавать его при каждом вызове
 const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
     port: Number(process.env.EMAIL_PORT),
@@ -26,7 +24,6 @@ const transporter = nodemailer.createTransport({
         pass: process.env.EMAIL_PASS
     },
     tls: {
-        // Для локального тестирования с самоподписанными сертификатами
         rejectUnauthorized: false
     }
 });
@@ -38,13 +35,12 @@ const generateToken = (id, premium) => {
 
 class AuthController {
     constructor() {
-        // Привязываем контекст для всех методов
         this.registration = this.registration.bind(this);
         this.login = this.login.bind(this);
         this.getUser = this.getUser.bind(this);
         this.sendEmail = this.sendEmail.bind(this);
         this.resetPassword = this.resetPassword.bind(this);
-
+        this.getUserByToken = this.getUserByToken.bind(this);
     }
 
     async registration(req, res) {
@@ -104,7 +100,6 @@ class AuthController {
                     });
                 });
             });
-
         } catch (e) {
             console.error(e);
             res.status(500).json({message: 'Ошибка регистрации'});
@@ -129,13 +124,14 @@ class AuthController {
                 }
 
                 const user = results[0];
+
                 const isPasswordValid = bcrypt.compareSync(password, user.password_hash);
 
                 if (!isPasswordValid) {
                     return res.status(400).json({message: "Неверный пароль"});
                 }
-
-                const token = generateToken(user.id, user.premium);
+                console.log(user)
+                const token = generateToken(user.user_id);
 
                 res.status(200).json({
                     message: "Авторизация успешна",
@@ -150,7 +146,6 @@ class AuthController {
                     }
                 });
             });
-
         } catch (e) {
             console.error(e);
             res.status(500).json({message: 'Ошибка авторизации'});
@@ -163,7 +158,6 @@ class AuthController {
             const {email} = req.body;
 
             if (!email) {
-                console.log('Email не указан');
                 return res.status(400).json({message: "Email не указан"});
             }
 
@@ -187,8 +181,6 @@ class AuthController {
 
                 try {
                     await this.sendEmail(user.email, user.id);
-
-
                     return res.status(200).json({
                         message: "Пользователь найден. Письмо отправлено.",
                         found: true,
@@ -212,7 +204,6 @@ class AuthController {
                     });
                 }
             });
-
         } catch (e) {
             console.error(e);
             res.status(500).json({message: 'Ошибка поиска пользователя'});
@@ -223,12 +214,8 @@ class AuthController {
         try {
             console.log(`Попытка отправки письма на ${toEmail}`);
             await transporter.verify();
-            console.log('SMTP соединение успешно');
 
-            // Генерация токена (действителен 15 минут)
             const token = jwt.sign({id: userId}, process.env.JWT_KEY, {expiresIn: '15m'});
-
-            // Здесь замените URL на тот, который у вас будет на фронте
             const resetLink = `http://localhost:5173/reset-password?token=${token}`;
 
             const mailOptions = {
@@ -236,11 +223,11 @@ class AuthController {
                 to: toEmail,
                 subject: 'Восстановление пароля',
                 html: `
-                <p>Вы запросили восстановление пароля.</p>
-                <p>Нажмите на ссылку ниже, чтобы создать новый пароль:</p>
-                <a href="${resetLink}">${resetLink}</a>
-                <p>Ссылка будет действовать 15 минут.</p>
-            `
+                    <p>Вы запросили восстановление пароля.</p>
+                    <p>Нажмите на ссылку ниже, чтобы создать новый пароль:</p>
+                    <a href="${resetLink}">${resetLink}</a>
+                    <p>Ссылка будет действовать 15 минут.</p>
+                `
             };
 
             const info = await transporter.sendMail(mailOptions);
@@ -251,7 +238,6 @@ class AuthController {
             throw error;
         }
     }
-
 
     async resetPassword(req, res) {
         try {
@@ -269,30 +255,76 @@ class AuthController {
             }
 
             const userId = decoded.id;
-            console.log('userId:', userId);
             const hashPassword = bcrypt.hashSync(newPassword, 3);
-
             const updateQuery = 'UPDATE users SET password_hash = ? WHERE user_id = ?';
 
             await checkConnection();
-
             pool.query(updateQuery, [hashPassword, userId], (err, result) => {
                 if (err) {
                     console.error(err);
                     return res.status(500).json({message: "Ошибка при обновлении пароля"});
                 }
-
                 res.status(200).json({message: "Пароль успешно обновлен"});
             });
-
         } catch (err) {
             console.error(err);
             res.status(500).json({message: "Внутренняя ошибка сервера"});
         }
     }
 
+    async getUserByToken(req, res) {
+        try {
+            const token = req.headers.authorization?.split(' ')[1];
+            if (!token) {
+                return res.status(401).json({message: "Токен не предоставлен"});
+            }
 
+            let decoded;
+            try {
+                decoded = jwt.verify(token, process.env.JWT_KEY);
+            } catch (err) {
+                return res.status(401).json({
+                    message: "Недействительный или просроченный токен",
+                    error: err.message
+                });
+            }
+
+            // Проверяем, что в токене действительно есть id
+            if (!decoded.id) {
+                console.error("ID отсутствует в токене:", decoded);
+                return res.status(401).json({message: "Некорректный токен: отсутствует ID"});
+            }
+
+            await checkConnection();
+            const query = 'SELECT user_id as id, username as name, email, premium, gender, birthdate FROM users WHERE user_id = ?';
+            pool.query(query, [decoded.id], (error, results) => {
+                if (error) {
+                    console.error('DB Error:', error);
+                    return res.status(500).json({
+                        message: "Ошибка базы данных",
+                        error: error.message
+                    });
+                }
+
+                if (results.length === 0) {
+                    console.log('Пользователь не найден для ID:', decoded.id);
+                    return res.status(404).json({
+                        message: "Пользователь не найден",
+                        userId: decoded.id
+                    });
+                }
+
+                const user = results[0];
+                res.status(200).json(user);
+            });
+        } catch (e) {
+            console.error('Server Error:', e);
+            res.status(500).json({
+                message: 'Ошибка получения данных пользователя',
+                error: e.message
+            });
+        }
+    }
 }
 
-// Экспортируем экземпляр класса
 module.exports = new AuthController();

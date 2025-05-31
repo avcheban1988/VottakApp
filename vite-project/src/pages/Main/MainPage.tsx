@@ -39,6 +39,7 @@ const MainPageContent = () => {
     useEffect(() => {
         const checkAuthAndFetchUser = async () => {
             const token = localStorage.getItem('token');
+            console.log('Токен из localStorage:', token);
 
             if (!token) {
                 setUserName("Гость");
@@ -46,7 +47,7 @@ const MainPageContent = () => {
             }
 
             try {
-                const response = await fetch('http://localhost:7003/auth/user', {
+                const response = await fetch('http://localhost:7003/auth/getUserByToken', {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -54,14 +55,28 @@ const MainPageContent = () => {
                     }
                 });
 
-                if (!response.ok) throw new Error('Ошибка при получении данных пользователя');
+                console.log('Статус ответа:', response.status);
 
-                const data = await response.json();
-                setUserData(data);
-                setUserName(data.name);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.error('Ошибка сервера:', errorData);
+
+                    // Если токен невалидный - удаляем его
+                    if (response.status === 401) {
+                        // localStorage.removeItem('token');
+                    }
+
+                    throw new Error(errorData.message || 'Ошибка при получении данных');
+                }
+
+                const userData = await response.json();
+                console.log('Данные пользователя:', userData);
+
+                setUserData(userData);
+                setUserName(userData.name);
                 localStorage.removeItem('guestRequestCount');
             } catch (error) {
-                console.error('Ошибка:', error);
+                console.error('Ошибка получения данных:', error);
                 setUserName("Гость");
             }
         };

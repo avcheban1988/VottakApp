@@ -100,6 +100,7 @@ const Authorization = () => {
             const data = await response.json();
 
             if (response.ok) {
+                console.log('Ответ от сервера:', data);
                 if (data.message === "Авторизация успешна") {
                     const token = data.token;
                     if (token) {

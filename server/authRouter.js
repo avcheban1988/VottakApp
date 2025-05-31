@@ -11,8 +11,9 @@ router.post("/loginServer", authController.login);
 
 router.post('/getUser', authController.getUser);
 
-router.post('/reset-password', authController.resetPassword)
+router.post('/reset-password', authController.resetPassword);
 
+router.get('/getUserByToken', authController.getUserByToken);
 
 
 module.exports = router;

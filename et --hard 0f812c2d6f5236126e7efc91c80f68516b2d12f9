@@ -1,0 +1,95 @@
+[33mcommit e8b80506895a97f439b823991cf4acad1e499dd9[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m)[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Mon May 26 13:43:09 2025 +0300
+
+    авторизация с сервера происходит и подтягиваются данные пользователя
+
+[33mcommit 4a85e878a08a9f20fb4ec09fbeda912e0bfbfe75[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Mon May 26 12:12:52 2025 +0300
+
+    работает НАКОНЕЦ-ТО проверка на лимит запросов для неавторизованных пользователей
+
+[33mcommit 0f812c2d6f5236126e7efc91c80f68516b2d12f9[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Mon May 26 10:59:54 2025 +0300
+
+    лимит на 3 запроса сделан
+
+[33mcommit d794e9207f70d57a61f90f920a1fd8e7fe59bd7b[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Sun May 25 21:02:30 2025 +0300
+
+    надо делать API запрос дальше
+
+[33mcommit 8997dcdf1ea350b2418d736d501f33bca3e93d24[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Sun May 25 19:59:53 2025 +0300
+
+    Сделал иконки гороскопов
+
+[33mcommit de9135710ff5df200c3992c190a851caacb96449[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Sun May 25 19:31:14 2025 +0300
+
+    Делаем компонент гороскоп
+
+[33mcommit b1993abff8caed674ca6084ebbaa83a0ee23e356[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Sun May 25 18:25:13 2025 +0300
+
+    Добавил фон
+
+[33mcommit 5e653a131ee7f5b8bf2b87b169e3c013adb4a1e0[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Sun May 25 17:21:22 2025 +0300
+
+    Добавил Анимацию иконкам
+
+[33mcommit ce05d0bcd6ceb5f42c7cd596e8cf2c660efa9361[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Sun May 25 16:56:57 2025 +0300
+
+    Главная страница + иконки
+
+[33mcommit 808965e89b8574e1ab102e6cb8d079b00d42e94a[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Wed May 7 16:44:55 2025 +0300
+
+    сделал фронт на смене пароля
+
+[33mcommit be624acd1c980d3382813d3731752249f31254f9[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Wed May 7 14:35:52 2025 +0300
+
+    смена пароля работает
+
+[33mcommit d85b0aa634fa6d0f64af720738e22a401e68d768[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Mon May 5 19:47:37 2025 +0300
+
+    обрабатывается запрос с фронта на восстановление.бек обрабатывает хорошо
+
+[33mcommit d34309d35ac3817053517b6d7b0fa6f83e6f7f6b[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Mon May 5 19:26:10 2025 +0300
+
+    почта  отправляется с токеном
+
+[33mcommit d25b8ec61e142342be5bb549ae697fecbd028479[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Mon Apr 28 20:15:48 2025 +0300
+
+    почта  отправляется
+
+[33mcommit 9eceebc6370aeeeed2b47bc743efcf626729f889[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Mon Apr 28 19:51:59 2025 +0300
+
+    почта не отправляется
+
+[33mcommit 401caec8996491c01769d8c2f1b34350d72964dd[m
+Author: avcheban1988 <webneo@list.ru>
+Date:   Thu Feb 13 10:32:22 2025 +0300
+
+    first_commit
