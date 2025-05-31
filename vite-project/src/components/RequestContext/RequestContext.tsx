@@ -30,7 +30,7 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const handleRequest = () => {
+    const handleRequest = (isAuthenticated: boolean) => {
         const newCount = requestCount + 1;
         setRequestCount(newCount);
         localStorage.setItem('guestRequestCount', String(newCount));
@@ -38,7 +38,8 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const today = new Date().toISOString().split('T')[0];
         localStorage.setItem('lastRequestDate', today);
 
-        if (newCount >= 3) {
+        // Открываем модалку только если пользователь не авторизован
+        if (!isAuthenticated && newCount >= 4) {
             setIsModalOpen(true);
         }
     };

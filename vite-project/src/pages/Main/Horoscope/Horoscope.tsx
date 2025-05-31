@@ -16,10 +16,12 @@ const Horoscope = () => {
         setSelectedSign(id);
         setIsLoading(true);
 
-        handleRequest(); // Увеличиваем счётчик запросов
+        handleRequest(isAuthenticated); // Увеличиваем счётчик запросов
+
+        console.log(isAuthenticated)
 
         // Проверка лимита после увеличения
-        if (!isAuthenticated && requestCount >= 3) {
+        if (!isAuthenticated && requestCount >= 4) {
             setIsModalOpen(true); // Открываем модалку
             setIsLoading(false);  // Прерываем загрузку
             return;
