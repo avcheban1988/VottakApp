@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const authRouter = require('./authRouter'); // Проверьте экспорт в этом файле
+const horoscopeService = require('./GetHoroscope');
+
 
 const {checkConnection, closeConnection} = require('./db');
 
@@ -46,6 +48,31 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use('/auth', authRouter);
+
+
+
+
+
+app.get('/api/horoscope', (req, res) => {
+    const data = horoscopeService.getHoroscopeData();
+    if (!data) {
+        return res.status(503).json({ error: 'Horoscope data not loaded yet' });
+    }
+    res.json(data);
+});
+
+app.get('/api/horoscope/:sign', (req, res) => {
+    const signData = horoscopeService.getSignData(req.params.sign);
+    if (!signData) {
+        return res.status(404).json({ error: 'Sign not found' });
+    }
+    res.json(signData);
+});
+
+
+
+
+
 
 const PORT = process.env.PORT || 5000;
 
