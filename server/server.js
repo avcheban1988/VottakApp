@@ -2,8 +2,11 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const authRouter = require('./authRouter'); // Проверьте экспорт в этом файле
-const horoscopeService = require('./GetHoroscope');
+const cron = require('node-cron');
+const path = require('path');
+const fs = require('fs');
+const authRouter = require('./authRouter');
+const { downloadAndConvert } = require('./GetHoroscope');
 
 
 const {checkConnection, closeConnection} = require('./db');
@@ -53,20 +56,24 @@ app.use('/auth', authRouter);
 
 
 
+// Маршрут для выдачи JSON-файла
 app.get('/api/horoscope', (req, res) => {
-    const data = horoscopeService.getHoroscopeData();
-    if (!data) {
-        return res.status(503).json({ error: 'Horoscope data not loaded yet' });
-    }
-    res.json(data);
+    const horoscopeFilePath = path.join(__dirname, 'horoscopes.json');
+
+    fs.readFile(horoscopeFilePath, 'utf8', (err, data) => {
+        if (err) {
+            res.status(500).send('Ошибка чтения файла');
+        } else {
+            res.json(JSON.parse(data));
+        }
+    });
 });
 
-app.get('/api/horoscope/:sign', (req, res) => {
-    const signData = horoscopeService.getSignData(req.params.sign);
-    if (!signData) {
-        return res.status(404).json({ error: 'Sign not found' });
-    }
-    res.json(signData);
+// Запланированное задание на обновление файла в 03:00 утра по Москве
+cron.schedule('0 3 * * *', () => {
+    downloadAndConvert()
+        .then(() => console.log('Ежедневное обновление прошло успешно'))
+        .catch((err) => console.error('Ошибка ежедневного обновления:', err));
 });
 
 
