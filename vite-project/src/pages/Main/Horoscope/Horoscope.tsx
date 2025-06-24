@@ -9,6 +9,14 @@ import Button from "../../../components/Button/Button.tsx";
 
 interface HoroscopeResponse {
     horo: {
+        date: Array<{
+            $: {
+                yesterday: string;
+                today: string;
+                tomorrow: string;
+                tomorrow02: string;
+            };
+        }>;
         [sign: string]: Array<{
             yesterday: string[];
             today: string[];
@@ -67,34 +75,9 @@ const Horoscope = () => {
         return signData[selectedDay]?.[0]?.trim() || 'Прогноз не доступен';
     };
 
-    const getCurrentDate = () => {
-        const now = new Date();
-        const days = ['yesterday', 'today', 'tomorrow', 'tomorrow02'];
-        const dates: Record<string, string> = {};
-
-        // Форматируем даты
-        dates.today = formatDate(now);
-
-        const yesterday = new Date(now);
-        yesterday.setDate(yesterday.getDate() - 1);
-        dates.yesterday = formatDate(yesterday);
-
-        const tomorrow = new Date(now);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        dates.tomorrow = formatDate(tomorrow);
-
-        const tomorrow02 = new Date(now);
-        tomorrow02.setDate(tomorrow02.getDate() + 2);
-        dates.tomorrow02 = formatDate(tomorrow02);
-
-        return dates[selectedDay];
-    };
-
-    const formatDate = (date: Date) => {
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
-        const year = date.getFullYear();
-        return `${day}.${month}.${year}`;
+    const getFormattedDate = (dateType: keyof HoroscopeResponse['horo']['date'][0]['$']) => {
+        if (!horoscopeData) return '';
+        return horoscopeData.horo.date[0].$[dateType];
     };
 
     const renderDayTab = (day: 'yesterday' | 'today' | 'tomorrow' | 'tomorrow02', label: string) => {
@@ -118,8 +101,6 @@ const Horoscope = () => {
 
             {horoscopeData && selectedSign && (
                 <div className={styles.answer}>
-                    {/*<h3 className={styles.title}>Гороскоп для {selectedSign}</h3>*/}
-
                     <div className={styles.daySelector}>
                         {renderDayTab('yesterday', 'Вчера')}
                         <span className={styles.divider}>|</span>
@@ -131,7 +112,7 @@ const Horoscope = () => {
                     </div>
 
                     <div className={styles.date}>
-                        {getCurrentDate()}
+                        {getFormattedDate(selectedDay)}
                     </div>
 
                     <div className={styles.prediction}>

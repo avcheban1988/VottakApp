@@ -40,7 +40,7 @@ app.use(cookieParser());
 app.use('/auth', authRouter);
 app.use('/', horoscopeRouter); // Теперь тут: /api/horoscope
 
-// Cron-задача
+// Cron-задача (ежедневное обновление в 03:00)
 cron.schedule('0 3 * * *', () => {
     downloadAndConvert()
         .then(() => console.log('Ежедневное обновление прошло успешно'))
@@ -53,6 +53,11 @@ const PORT = process.env.PORT || 5000;
 const start = async () => {
     try {
         await checkConnection();
+
+        // Обновляем гороскоп при старте сервера (асинхронно, не блокируем старт)
+        downloadAndConvert().catch((err) =>
+            console.error('Ошибка при обновлении гороскопа при запуске:', err)
+        );
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

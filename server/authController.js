@@ -30,7 +30,7 @@ const transporter = nodemailer.createTransport({
 
 const generateToken = (id, premium) => {
     const payload = {id, premium};
-    return jwt.sign(payload, process.env.JWT_KEY, {expiresIn: '24h'});
+    return jwt.sign(payload, process.env.JWT_KEY, {expiresIn: '14d'});
 }
 
 class AuthController {
