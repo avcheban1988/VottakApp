@@ -36,6 +36,52 @@
     background-color: #357abd;
 }
 
+
+/* ... (остальные стили остаются без изменений) */
+
+.daySelector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 15px 0;
+    font-size: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.dayTab {
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: all 0.2s ease;
+}
+
+.dayTab:hover {
+    color: #555;
+}
+
+.dayTab.active {
+    font-weight: bold;
+    text-decoration: underline;
+    color: #ccc;
+}
+
+.divider {
+    color: #ccc;
+    user-select: none;
+}
+
+.dateDisplay {
+    margin-bottom: 15px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* ... (остальные стили остаются без изменений) */
+
+.noUpperCase {
+    text-transform: none;
+}
+
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }

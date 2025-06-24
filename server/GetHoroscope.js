@@ -1,4 +1,3 @@
-// GetHoroscope.js
 const axios = require('axios');
 const fs = require('fs');
 const parser = require('xml2js');
@@ -7,12 +6,11 @@ const path = require('path');
 // Конвертация XML в JSON
 const convertXmlToJson = async (xml) => {
     return new Promise((resolve, reject) => {
-        parser.parseString(xml, function (err, result) {
+        parser.parseString(xml, (err, result) => {
             if (err) {
-                reject(err);
-            } else {
-                resolve(result);
+                return reject(err);
             }
+            resolve(result);
         });
     });
 };
@@ -23,16 +21,14 @@ const downloadAndConvert = async () => {
         const response = await axios.get('https://ignio.com/r/export/utf/xml/daily/com.xml');
         const jsonData = await convertXmlToJson(response.data);
 
-        // Преобразованный JSON сохраняем в файл
         const outputPath = path.join(__dirname, 'horoscopes.json');
         fs.writeFileSync(outputPath, JSON.stringify(jsonData, null, 2));
         console.log('JSON файл успешно обновлён!');
     } catch (error) {
-        console.error('Ошибка при обновлении:', error);
+        console.error('Ошибка при обновлении гороскопа:', error.message);
     }
 };
 
-// Экспорт функции для последующего запуска
 module.exports = {
     downloadAndConvert
 };
