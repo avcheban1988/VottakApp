@@ -9,12 +9,11 @@ import ResetPassword from "./pages/Auth/ResetPassword/ResetPassword.tsx";
 import Horoscope from "./pages/Main/Horoscope/Horoscope.tsx";
 import Dreams from "./pages/Main/Dreams/Dreams.tsx";
 import Taro from "./pages/Main/Taro/Taro.tsx";
-import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute.tsx";
 
 const router = createBrowserRouter([
     {
         path: '/',
-        element: <MainPage/>,
+        element: <Start/>,
     },
     {
         path: '/Auth',

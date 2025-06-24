@@ -28,7 +28,7 @@ const Start = () => {
                     children='Приложение которое знает'
                     className={style.CommonText}
                 />
-                <Link to={'/Auth'}>
+                <Link to={'/MainPage'}>
                     <Button
                         children='Хочу знать'
                         className={style.Button}

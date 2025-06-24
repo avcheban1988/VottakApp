@@ -145,7 +145,7 @@ const MainPageContent = () => {
                     <>
                         Лимит на запросы в сутки — 3 раза. Зарегистрируйтесь или войдите, чтобы увеличить количество запросов.
                         <br/><br/>
-                        <Link to="/Auth/Registration" style={{ color: '#4A90E2' }}>Регистрация</Link>
+                        <Link to="/Auth/Registration" style={{ color: '#4A90E2' }}>РЕГИСТРАЦИЯ</Link>
                     </>
                 }
             />

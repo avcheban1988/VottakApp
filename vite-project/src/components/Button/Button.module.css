@@ -5,12 +5,12 @@
     border: none;
     cursor: pointer;
     transition: background-color 0.3s ease;
-    width: 300px;
+    max-width: 300px;
     border-radius: 30px;
     height: 50px;
-    font-size: 20px;
+    font-size: 1rem;
     display: block;
-    margin: 0 auto;
+    margin: 20px auto 0;
 }
 
 .button:disabled {

@@ -14,6 +14,11 @@
     width: 100%;
     text-align: center;
     animation: fadeIn 0.5s ease-out;
+    text-decoration: none;
+    font-family: Montserrat, sans-serif;
+    font-size: 1.5rem;
+    margin-top: 2rem;
+    gap: 30px;
 }
 
 .backButton {

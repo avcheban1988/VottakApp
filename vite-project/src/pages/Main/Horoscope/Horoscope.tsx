@@ -5,6 +5,8 @@ import styles from './Horoscope.module.css';
 import Question from './Question/Question';
 import Loader from '../../Loader/Loader';
 import { useRequestContext } from '../../../components/RequestContext/RequestContext';
+import CommonText from "../../../components/CommonText/CommonText.tsx";
+import Button from "../../../components/Button/Button.tsx";
 
 const Horoscope = () => {
     const [selectedSign, setSelectedSign] = useState<string | null>(null);
@@ -81,8 +83,8 @@ const Horoscope = () => {
             {answer && (
                 <div className={styles.answer}>
                     <h3>Гороскоп</h3>
-                    <p>{answer}</p>
-                    <button
+                    <CommonText>{answer}</CommonText>
+                    <Button
                         onClick={() => {
                             setSelectedSign(null);
                             setAnswer(null);
@@ -90,7 +92,7 @@ const Horoscope = () => {
                         className={styles.backButton}
                     >
                         Выбрать другой знак
-                    </button>
+                    </Button>
                 </div>
             )}
         </div>
