@@ -1,4 +1,6 @@
-import { useState } from 'react';
+// src/components/Horoscope/Horoscope.tsx
+
+import {useEffect, useState} from 'react';
 import styles from './Horoscope.module.css';
 import Question from './Question/Question';
 import Loader from '../../Loader/Loader';
@@ -9,31 +11,38 @@ const Horoscope = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [answer, setAnswer] = useState<string | null>(null);
 
-    const { handleRequest, requestCount, isModalOpen, setIsModalOpen } = useRequestContext();
-    const isAuthenticated = !!localStorage.getItem('token'); // Проверяем авторизацию
+    const { handleRequest, requestCount, resetRequestCount, setIsModalOpen } = useRequestContext();
+
+
+    useEffect(() => {
+        const token = localStorage.getItem('token');
+        if (token) {
+            console.log("Авторизация обнаружена — сбрасываем счётчик гостевых запросов");
+            resetRequestCount();
+        }
+    }, []);
+
+
+    const isAuthenticated = !!localStorage.getItem('token'); // Проверка авторизации
 
     const getHoroscope = async (id: string) => {
         setSelectedSign(id);
         setIsLoading(true);
 
-        handleRequest(isAuthenticated); // Увеличиваем счётчик запросов
+        // Проверяем авторизацию каждый раз
+        const currentUserAuthenticated = !!localStorage.getItem('token');
 
-        console.log(isAuthenticated)
+        handleRequest(currentUserAuthenticated); // Передаём актуальный статус
 
-        // Проверка лимита после увеличения
-        if (!isAuthenticated && requestCount >= 4) {
-            setIsModalOpen(true); // Открываем модалку
-            setIsLoading(false);  // Прерываем загрузку
+        if (!currentUserAuthenticated && requestCount >= 3) {
+            setIsModalOpen(true);
+            setIsLoading(false);
             return;
         }
 
         try {
             const response = await mockApiRequest(id);
-
-            // Показываем результат только если лимит не превышен
-            if (isAuthenticated || requestCount < 3) {
-                setAnswer(response);
-            }
+            setAnswer(response);
         } catch (error: any) {
             setAnswer(`Ошибка: ${error.message}`);
         } finally {

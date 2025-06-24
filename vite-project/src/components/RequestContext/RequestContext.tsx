@@ -1,9 +1,9 @@
 // src/context/RequestContext.tsx
 
-import React, { createContext, useContext, useState } from 'react';
+import React, {createContext, useContext, useState} from 'react';
 
 interface RequestContextType {
-    handleRequest: () => void;
+    handleRequest: (isAuthenticated: boolean) => void;
     requestCount: number;
     isModalOpen: boolean;
     setIsModalOpen: (value: boolean) => void;
@@ -11,11 +11,10 @@ interface RequestContextType {
 
 const RequestContext = createContext<RequestContextType | undefined>(undefined);
 
-export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({children}) => {
     const [requestCount, setRequestCount] = useState<number>(() => {
-        // Проверяем дату
         const savedDate = localStorage.getItem('lastRequestDate');
-        const today = new Date().toISOString().split('T')[0]; // Формат YYYY-MM-DD
+        const today = new Date().toISOString().split('T')[0];
 
         if (savedDate !== today) {
             localStorage.setItem('guestRequestCount', '0');
@@ -23,29 +22,42 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({ child
             return 0;
         }
 
-        // Восстанавливаем счётчик
         const savedCount = localStorage.getItem('guestRequestCount');
         return savedCount ? parseInt(savedCount, 10) : 0;
     });
 
+
+    const resetRequestCount = () => {
+        setRequestCount(0);
+        localStorage.setItem('guestRequestCount', '0');
+    };
+
+
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const handleRequest = (isAuthenticated: boolean) => {
-        const newCount = requestCount + 1;
-        setRequestCount(newCount);
-        localStorage.setItem('guestRequestCount', String(newCount));
+        // Если пользователь авторизован — ничего не делаем
+        if (isAuthenticated) {
+            console.log("Пользователь авторизован — запрос не считаем");
+            return;
+        } else {
+            const newCount = requestCount + 1;
+            console.log("Счётчик запросов:", newCount);
+            setRequestCount(newCount);
+            localStorage.setItem('guestRequestCount', String(newCount));
 
-        const today = new Date().toISOString().split('T')[0];
-        localStorage.setItem('lastRequestDate', today);
-
-        // Открываем модалку только если пользователь не авторизован
-        if (!isAuthenticated && newCount >= 4) {
-            setIsModalOpen(true);
+            const today = new Date().toISOString().split('T')[0];
+            localStorage.setItem('lastRequestDate', today);
+            if (newCount >= 3) {
+                setIsModalOpen(true);
+            }
         }
+
+
     };
 
     return (
-        <RequestContext.Provider value={{ handleRequest, requestCount, isModalOpen, setIsModalOpen }}>
+        <RequestContext.Provider value={{handleRequest, requestCount, isModalOpen, setIsModalOpen, resetRequestCount}}>
             {children}
         </RequestContext.Provider>
     );

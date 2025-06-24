@@ -1,6 +1,6 @@
 import styles from './Question.module.css';
 import IconButton from '../../../../components/IconButton/IconButton.tsx';
-
+import { useRequestContext } from '../../../../components/RequestContext/RequestContext';
 // Иконки знаков зодиака
 import Oven from '../../../../assets/icons/MainPage/Horoscope/1oven.png';
 import Telec from '../../../../assets/icons/MainPage/Horoscope/2telec.png';
@@ -15,8 +15,6 @@ import Kozerog from '../../../../assets/icons/MainPage/Horoscope/10Kozerog.png';
 import Vodoley from '../../../../assets/icons/MainPage/Horoscope/11Vodoley.png';
 import Fish from '../../../../assets/icons/MainPage/Horoscope/12Fish.png';
 
-// Контекст
-import { useRequestContext } from '../../../../components/RequestContext/RequestContext.tsx';
 
 // Типы
 interface QuestionProps {
@@ -24,11 +22,12 @@ interface QuestionProps {
 }
 
 const Question = ({ onSignSelect }: QuestionProps) => {
-    const { handleRequest } = useRequestContext(); // Получаем функцию из контекста
+    const { handleRequest } = useRequestContext();
+    const isAuthenticated = !!localStorage.getItem('token'); // ← получаем актуальный статус
 
     const handleSignClick = (signId: string) => {
         onSignSelect(signId);      // Передаём выбор знака в Horoscope
-        handleRequest();           // Увеличиваем счётчик запросов
+        handleRequest(isAuthenticated);           // Увеличиваем счётчик запросов
     };
 
     return (
