@@ -1,5 +1,5 @@
 import styles from './MainPage.module.css';
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import IconButton from "../../components/IconButton/IconButton.tsx";
 import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
 import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
@@ -7,20 +7,12 @@ import taroIcon from "../../assets/icons/MainPage/taro.svg";
 import image from "../../assets/img/MainPage/TopImage.svg";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import Modal from "../ModalWindow/Modal.tsx";
-import { RequestProvider } from "../../components/RequestContext/RequestContext.tsx";
 import { useRequestContext } from "../../components/RequestContext/RequestContext.tsx";
-
-interface UserData {
-    id: string;
-    name: string;
-    email: string;
-}
+import { useUser } from '../../components/Context/APIContext/UserContext.tsx';
 
 const MainPageContent = () => {
     const { isModalOpen, setIsModalOpen } = useRequestContext();
-
-    const [userData, setUserData] = useState<any>(null);
-    const [userName, setUserName] = useState<string>("Гость");
+    const { userData, updateUserData } = useUser();
     const [activeButton, setActiveButton] = useState<string | null>(null);
     const navigate = useNavigate();
 
@@ -37,62 +29,21 @@ const MainPageContent = () => {
     };
 
     useEffect(() => {
-        const checkAuthAndFetchUser = async () => {
-            const token = localStorage.getItem('token');
-            console.log('Токен из localStorage:', token);
-
-            if (!token) {
-                setUserName("Гость");
-                return;
-            }
-
-            try {
-                const response = await fetch('http://localhost:7003/auth/getUserByToken', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                console.log('Статус ответа:', response.status);
-
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    console.error('Ошибка сервера:', errorData);
-
-                    // Если токен невалидный - удаляем его
-                    if (response.status === 401) {
-                        // localStorage.removeItem('token');
-                    }
-
-                    throw new Error(errorData.message || 'Ошибка при получении данных');
-                }
-
-                const userData = await response.json();
-                console.log('Данные пользователя:', userData);
-
-                setUserData(userData);
-                setUserName(userData.name);
-                localStorage.removeItem('guestRequestCount');
-            } catch (error) {
-                console.error('Ошибка получения данных:', error);
-                setUserName("Гость");
-            }
+        const checkAuth = async () => {
+            await updateUserData();
         };
-
-        checkAuthAndFetchUser();
-    }, [navigate]);
+        checkAuth();
+    }, [navigate, updateUserData]);
 
     return (
         <div className={styles.mainPage}>
-            {/* <div className='container'> */}
             <div className={styles.image}>
-                <img src={image} alt='image' />
+                <img src={image} alt='background' />
             </div>
+            
             <div className={styles.topSection}>
                 <h2 className={styles.greeting}>
-                    {getTimeBasedGreeting()}, {userName}!
+                    {getTimeBasedGreeting()}, {userData?.name || 'Гость'}!
                 </h2>
 
                 <div className={styles.choosing}>
@@ -134,10 +85,8 @@ const MainPageContent = () => {
 
             <div className={styles.bottomSection}>
                 <Outlet />
-                {/* </div> */}
             </div>
 
-            {/* Модальное окно */}
             <Modal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
@@ -153,13 +102,4 @@ const MainPageContent = () => {
     );
 };
 
-// Обёртка с провайдером
-const MainPage = () => {
-    return (
-        <RequestProvider>
-            <MainPageContent />
-        </RequestProvider>
-    );
-};
-
-export default MainPage;
+export default MainPageContent;

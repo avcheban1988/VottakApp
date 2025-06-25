@@ -13,20 +13,6 @@ import { NotificationProvider } from "./components/Notification/NotificationCont
 import { UserProvider } from "./components/Context/APIContext/UserContext.tsx"; // Добавляем UserProvider
 import { RequestProvider } from "./components/RequestContext/RequestContext.tsx"; // Добавляем RequestProvider
 
-// Создаем кастомный скролл-бихевиор
-const scrollBehavior = () => {
-  // Получаем сохраненную позицию скролла из sessionStorage
-  const savedPosition = sessionStorage.getItem('scrollPosition');
-  
-  if (savedPosition) {
-    // Если есть сохраненная позиция - возвращаемся к ней
-    return { top: parseInt(savedPosition), behavior: 'auto' };
-  }
-  
-  // Иначе оставляем скролл как есть (не прокручиваем наверх)
-  return false;
-};
-
 
 const router = createBrowserRouter([
     {
