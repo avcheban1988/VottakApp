@@ -86,7 +86,7 @@ const MainPageContent = () => {
 
     return (
         <div className={styles.mainPage}>
-            <div className='container'>
+            {/* <div className='container'> */}
                 <div className={styles.image}>
                     <img src={image} alt='image'/>
                 </div>
@@ -134,7 +134,7 @@ const MainPageContent = () => {
 
                 <div className={styles.bottomSection}>
                     <Outlet/>
-                </div>
+                {/* </div> */}
             </div>
 
             {/* Модальное окно */}

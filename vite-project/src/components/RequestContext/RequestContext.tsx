@@ -7,6 +7,7 @@ interface RequestContextType {
     requestCount: number;
     isModalOpen: boolean;
     setIsModalOpen: (value: boolean) => void;
+    resetRequestCount: () => void;
 }
 
 const RequestContext = createContext<RequestContextType | undefined>(undefined);
