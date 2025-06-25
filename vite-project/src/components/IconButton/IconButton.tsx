@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from './IconButton.module.css';
 
 interface IconButtonProps {
@@ -15,18 +15,18 @@ interface IconButtonProps {
 }
 
 const IconButton: React.FC<IconButtonProps> = ({
-                                                   icon,
-                                                   altText,
-                                                   text = '',
-                                                   onClick = () => {
-                                                   },
-                                                   onHover,
-                                                   size = 60,
-                                                   className = '',
-                                                   disabled = false,
-                                                   textSize = 12,
-                                                   isActive = false,
-                                               }) => {
+    icon,
+    altText,
+    text = '',
+    onClick = () => {
+    },
+    onHover,
+    size = 60,
+    className = '',
+    disabled = false,
+    textSize = 12,
+    isActive = false,
+}) => {
     const buttonRef = useRef<HTMLButtonElement>(null);
 
     const handleMouseEnter = () => {
@@ -76,10 +76,10 @@ const IconButton: React.FC<IconButtonProps> = ({
             {text && (
                 <span
                     className={styles.text}
-                    style={{fontSize: `${textSize}px`}}
+                    style={{ fontSize: `${textSize}px` }}
                 >
-          {text}
-        </span>
+                    {text}
+                </span>
             )}
         </div>
     );

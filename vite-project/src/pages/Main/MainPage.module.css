@@ -6,6 +6,9 @@
     background-color: #03174C;
 }
 
+.noUnderline {
+  text-decoration: none;
+}
 
 .image {
     display: flex;
@@ -21,12 +24,12 @@
 .topSection {
     position: relative; /* Меняем на relative */
     z-index: 1; 
-    margin-top: -25vh; /* Уменьшаем отрицательный отступ */
+    margin-top: -20vh; /* Уменьшаем отрицательный отступ */
     padding: 20px;
     /* background-color: #03174C; Фон как у основной страницы */
     border-radius: 20px 20px 0 0; /* Закругляем углы */
     /* box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.2); Тень для плавного перехода */
-    min-height: 30vh; 
+    min-height: 15vh; 
     color: white;
     font-family: Montserrat, sans-serif;
     
@@ -55,5 +58,6 @@
     display: flex;
     gap: 30px;
     margin-top: 20px;
+    justify-content: center;
 }
 

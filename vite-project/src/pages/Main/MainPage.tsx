@@ -40,14 +40,14 @@ const MainPageContent = () => {
             <div className={styles.image}>
                 <img src={image} alt='background' />
             </div>
-            
+
             <div className={styles.topSection}>
                 <h2 className={styles.greeting}>
                     {getTimeBasedGreeting()}, {userData?.name || 'Гость'}!
                 </h2>
 
                 <div className={styles.choosing}>
-                    <Link to='/MainPage/horoscope'>
+                    <Link to='/MainPage/horoscope' className={styles.noUnderline}>
                         <IconButton
                             icon={horoscopeIcon}
                             altText="Гороскоп"
@@ -58,7 +58,7 @@ const MainPageContent = () => {
                             isActive={activeButton === 'horoscope'}
                         />
                     </Link>
-                    <Link to='/MainPage/Dreams'>
+                    <Link to='/MainPage/Dreams' className={styles.noUnderline}>
                         <IconButton
                             icon={dreamsIcon}
                             altText="Сонник"
@@ -69,7 +69,7 @@ const MainPageContent = () => {
                             isActive={activeButton === 'dreams'}
                         />
                     </Link>
-                    <Link to='/MainPage/Taro'>
+                    <Link to='/MainPage/Taro' className={styles.noUnderline}>
                         <IconButton
                             icon={taroIcon}
                             altText="Таро"

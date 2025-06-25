@@ -12,19 +12,25 @@ const Dreams = () => {
     const { showNotification } = useNotification();
 
     const [dreamsDescription, setdreamsDescription] = useState('')
-    
+
     const [err, setErr] = useState(false)
-   
+
     const { userData } = useUser();
 
-    const handleSubmit = (e: string) => {
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+
         if (dreamsDescription.trim() === '') {
-            setErr(true)
-            showNotification('Кто-то не описал нам свой сон')
+            setErr(true);
+            showNotification('Кто-то не описал нам свой сон');
         } else {
-            setErr(false)
+            setErr(false);
+            console.log('Введённый текст:', dreamsDescription);
+
+            // Очищаем поле ввода после отправки
+            setdreamsDescription('');
         }
-    }
+    };
 
 
 
@@ -32,23 +38,26 @@ const Dreams = () => {
     return (
         <div className={styles.Dreams}>
             <div className='container'>
-                <CommonText>
-                    {userData?.name || 'Гость'},
-                    расскажи мне, что тебе приснилось
-                </CommonText>
-                <Form>
-                    <Input
-                        type='text'
-                        value={dreamsDescription}
-                        onChange={(e) => setdreamsDescription(e.target.value)}
-                        error={err}
-                        required
-                        placeholder='Мне приснилось...'
-                    />
-                    <Button
-                        onClick={handleSubmit}
-                    >Отправить</Button>
-                </Form>
+                <div className={styles.dreamsContent}>
+                    <CommonText>
+                        {userData?.name || 'Гость'},
+                        расскажи мне, что тебе приснилось
+                    </CommonText>
+                    <div className={styles.formWrapper}>
+                        <Form>
+                            <Input
+                                type='text'
+                                value={dreamsDescription}
+                                onChange={(e) => setdreamsDescription(e.target.value)}
+                                error={err}
+                                required
+                                placeholder='Мне приснилось...'
+                                className={styles.input}
+                            />
+                            <Button onClick={handleSubmit}>ОТПРАВИТЬ</Button>
+                        </Form>
+                    </div>
+                </div>
             </div>
         </div>
     )
