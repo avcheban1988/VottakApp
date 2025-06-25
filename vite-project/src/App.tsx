@@ -1,4 +1,4 @@
-import {createBrowserRouter, RouterProvider} from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Start from "./pages/Start/Start";
 import Auth from "./pages/Auth/Auth.tsx";
 import Authorization from "./pages/Auth/Authorization/Authorization.tsx";
@@ -9,12 +9,24 @@ import ResetPassword from "./pages/Auth/ResetPassword/ResetPassword.tsx";
 import Horoscope from "./pages/Main/Horoscope/Horoscope.tsx";
 import Dreams from "./pages/Main/Dreams/Dreams.tsx";
 import Taro from "./pages/Main/Taro/Taro.tsx";
-import { NotificationProvider } from "./components/Notification/NotificationContext.tsx"; // Импортируем провайдер
+import { NotificationProvider } from "./components/Notification/NotificationContext.tsx";
+import { UserProvider } from "./components/Context/APIContext/UserContext.tsx"; // Добавляем UserProvider
+import { RequestProvider } from "./components/RequestContext/RequestContext.tsx"; // Добавляем RequestProvider
 
-// Создаем компонент-обертку для роутера
-const RouterWrapper = () => {
-  return <RouterProvider router={router} />;
+// Создаем кастомный скролл-бихевиор
+const scrollBehavior = () => {
+  // Получаем сохраненную позицию скролла из sessionStorage
+  const savedPosition = sessionStorage.getItem('scrollPosition');
+  
+  if (savedPosition) {
+    // Если есть сохраненная позиция - возвращаемся к ней
+    return { top: parseInt(savedPosition), behavior: 'auto' };
+  }
+  
+  // Иначе оставляем скролл как есть (не прокручиваем наверх)
+  return false;
 };
+
 
 const router = createBrowserRouter([
     {
@@ -65,8 +77,12 @@ const router = createBrowserRouter([
 
 const App = () => {
     return (
-        <NotificationProvider> {/* Обертываем все приложение в провайдер */}
-            <RouterWrapper />
+        <NotificationProvider>
+            <UserProvider>
+                <RequestProvider>
+                    <RouterProvider router={router} />
+                </RequestProvider>
+            </UserProvider>
         </NotificationProvider>
     )
 }

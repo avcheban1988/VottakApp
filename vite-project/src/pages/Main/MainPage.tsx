@@ -87,53 +87,53 @@ const MainPageContent = () => {
     return (
         <div className={styles.mainPage}>
             {/* <div className='container'> */}
-                <div className={styles.image}>
-                    <img src={image} alt='image'/>
-                </div>
-                <div className={styles.topSection}>
-                    <h2 className={styles.greeting}>
-                        {getTimeBasedGreeting()}, {userName}!
-                    </h2>
+            <div className={styles.image}>
+                <img src={image} alt='image' />
+            </div>
+            <div className={styles.topSection}>
+                <h2 className={styles.greeting}>
+                    {getTimeBasedGreeting()}, {userName}!
+                </h2>
 
-                    <div className={styles.choosing}>
-                        <Link to='/MainPage/horoscope'>
-                            <IconButton
-                                icon={horoscopeIcon}
-                                altText="Гороскоп"
-                                text="Гороскоп"
-                                onClick={() => handleButtonClick('horoscope')}
-                                size={70}
-                                textSize={14}
-                                isActive={activeButton === 'horoscope'}
-                            />
-                        </Link>
-                        <Link to='/MainPage/Dreams'>
-                            <IconButton
-                                icon={dreamsIcon}
-                                altText="Сонник"
-                                text="Сонник"
-                                onClick={() => handleButtonClick('dreams')}
-                                size={70}
-                                textSize={14}
-                                isActive={activeButton === 'dreams'}
-                            />
-                        </Link>
-                        <Link to='/MainPage/Taro'>
-                            <IconButton
-                                icon={taroIcon}
-                                altText="Таро"
-                                text="Карты Таро"
-                                onClick={() => handleButtonClick('taro')}
-                                size={70}
-                                textSize={14}
-                                isActive={activeButton === 'taro'}
-                            />
-                        </Link>
-                    </div>
+                <div className={styles.choosing}>
+                    <Link to='/MainPage/horoscope'>
+                        <IconButton
+                            icon={horoscopeIcon}
+                            altText="Гороскоп"
+                            text="Гороскоп"
+                            onClick={() => handleButtonClick('horoscope')}
+                            size={70}
+                            textSize={14}
+                            isActive={activeButton === 'horoscope'}
+                        />
+                    </Link>
+                    <Link to='/MainPage/Dreams'>
+                        <IconButton
+                            icon={dreamsIcon}
+                            altText="Сонник"
+                            text="Сонник"
+                            onClick={() => handleButtonClick('dreams')}
+                            size={70}
+                            textSize={14}
+                            isActive={activeButton === 'dreams'}
+                        />
+                    </Link>
+                    <Link to='/MainPage/Taro'>
+                        <IconButton
+                            icon={taroIcon}
+                            altText="Таро"
+                            text="Карты Таро"
+                            onClick={() => handleButtonClick('taro')}
+                            size={70}
+                            textSize={14}
+                            isActive={activeButton === 'taro'}
+                        />
+                    </Link>
                 </div>
+            </div>
 
-                <div className={styles.bottomSection}>
-                    <Outlet/>
+            <div className={styles.bottomSection}>
+                <Outlet />
                 {/* </div> */}
             </div>
 
@@ -144,7 +144,7 @@ const MainPageContent = () => {
                 text={
                     <>
                         Лимит на запросы в сутки — 3 раза. Зарегистрируйтесь или войдите, чтобы увеличить количество запросов.
-                        <br/><br/>
+                        <br /><br />
                         <Link to="/Auth/Registration" style={{ color: '#4A90E2' }}>РЕГИСТРАЦИЯ</Link>
                     </>
                 }
