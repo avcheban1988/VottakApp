@@ -1,20 +1,26 @@
+// MainPageContent.tsx
+import {useEffect, useState} from "react";
 import styles from './MainPage.module.css';
-import { useEffect, useState } from "react";
 import IconButton from "../../components/IconButton/IconButton.tsx";
 import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
 import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
 import taroIcon from "../../assets/icons/MainPage/taro.svg";
 import image from "../../assets/img/MainPage/TopImage.svg";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 import Modal from "../ModalWindow/Modal.tsx";
 import { useRequestContext } from "../../components/RequestContext/RequestContext.tsx";
 import { useUser } from '../../components/Context/APIContext/UserContext.tsx';
 
+type ActiveButton = 'horoscope' | 'dreams' | 'taro' | null;
+
 const MainPageContent = () => {
     const { isModalOpen, setIsModalOpen } = useRequestContext();
-    const { userData, updateUserData } = useUser();
-    const [activeButton, setActiveButton] = useState<string | null>(null);
-    const navigate = useNavigate();
+    const { userData, updateUserData, isAuthenticated, isLoading } = useUser();
+    const [activeButton, setActiveButton] = useState<ActiveButton>(null);
+
+    const handleButtonClick = (buttonName: ActiveButton) => {
+        setActiveButton(prev => prev === buttonName ? null : buttonName);
+    };
 
     const getTimeBasedGreeting = (): string => {
         const hours = new Date().getHours();
@@ -24,16 +30,13 @@ const MainPageContent = () => {
         return 'Доброй ночи';
     };
 
-    const handleButtonClick = (buttonName: string) => {
-        setActiveButton(prev => prev === buttonName ? null : buttonName);
-    };
-
     useEffect(() => {
-        const checkAuth = async () => {
-            await updateUserData();
-        };
-        checkAuth();
-    }, [navigate, updateUserData]);
+        updateUserData();
+    }, [updateUserData]);
+
+    if (isLoading) {
+        return <div className={styles.mainPage}>Загрузка...</div>;
+    }
 
     return (
         <div className={styles.mainPage}>
@@ -43,7 +46,17 @@ const MainPageContent = () => {
 
             <div className={styles.topSection}>
                 <h2 className={styles.greeting}>
-                    {getTimeBasedGreeting()}, {userData?.name || 'Гость'}!
+                    {getTimeBasedGreeting()},{' '}
+                    <>
+                        {isAuthenticated ? (
+                            userData?.name
+                        ) : (
+                            <>
+                                Гость (<Link to="/Auth" style={{ color: '#4A90E2' }}>Войти</Link>)
+                            </>
+                        )}
+                    </>
+                    !
                 </h2>
 
                 <div className={styles.choosing}>
@@ -52,10 +65,10 @@ const MainPageContent = () => {
                             icon={horoscopeIcon}
                             altText="Гороскоп"
                             text="Гороскоп"
-                            onClick={() => handleButtonClick('horoscope')}
                             size={70}
                             textSize={14}
                             isActive={activeButton === 'horoscope'}
+                            onClick={() => handleButtonClick('horoscope')}
                         />
                     </Link>
                     <Link to='/MainPage/Dreams' className={styles.noUnderline}>
@@ -63,10 +76,10 @@ const MainPageContent = () => {
                             icon={dreamsIcon}
                             altText="Сонник"
                             text="Сонник"
-                            onClick={() => handleButtonClick('dreams')}
                             size={70}
                             textSize={14}
                             isActive={activeButton === 'dreams'}
+                            onClick={() => handleButtonClick('dreams')}
                         />
                     </Link>
                     <Link to='/MainPage/Taro' className={styles.noUnderline}>
@@ -74,10 +87,10 @@ const MainPageContent = () => {
                             icon={taroIcon}
                             altText="Таро"
                             text="Карты Таро"
-                            onClick={() => handleButtonClick('taro')}
                             size={70}
                             textSize={14}
                             isActive={activeButton === 'taro'}
+                            onClick={() => handleButtonClick('taro')}
                         />
                     </Link>
                 </div>

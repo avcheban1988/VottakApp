@@ -1,3 +1,4 @@
+/* IconButton.module.css */
 .container {
     display: flex;
     flex-direction: column;
@@ -13,7 +14,9 @@
     border-radius: 12px;
     background-color: #8E97FD;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+            background-color 0.2s ease,
+            transform 0.2s ease;
     padding: 0;
     margin-bottom: 5px;
 }
@@ -30,11 +33,12 @@
 .iconButton:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
+    transform: none !important;
 }
 
 .icon {
     object-fit: contain;
+    pointer-events: none;
 }
 
 .text {
@@ -46,21 +50,15 @@
     text-decoration: none;
 }
 
-/* Добавляем новые анимации */
-@keyframes quickSpin {
+@keyframes spin {
     0% { transform: rotate(0deg) scale(1.05); }
     100% { transform: rotate(360deg) scale(1.05); }
 }
 
-@keyframes slowSpin {
-    0% { transform: rotate(0deg) scale(1.05); }
-    100% { transform: rotate(360deg) scale(1.05); }
-}
-
-.active {
+.spinForever {
     background-color: #3a3d80 !important;
     animation:
-            quickSpin 0.5s ease-in-out 1,
-            slowSpin 4s linear 0.5s infinite !important;
+            spin 0.5s ease-in-out,
+            spin 2s linear 0.5s infinite;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
 }

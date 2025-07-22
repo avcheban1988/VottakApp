@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+// IconButton.tsx
+import React from 'react';
 import styles from './IconButton.module.css';
 
 interface IconButtonProps {
@@ -15,51 +16,33 @@ interface IconButtonProps {
 }
 
 const IconButton: React.FC<IconButtonProps> = ({
-    icon,
-    altText,
-    text = '',
-    onClick = () => {
-    },
-    onHover,
-    size = 60,
-    className = '',
-    disabled = false,
-    textSize = 12,
-    isActive = false,
-}) => {
-    const buttonRef = useRef<HTMLButtonElement>(null);
-
+                                                   icon,
+                                                   altText,
+                                                   text = '',
+                                                   onClick = () => {},
+                                                   onHover,
+                                                   size = 60,
+                                                   className = '',
+                                                   disabled = false,
+                                                   textSize = 12,
+                                                   isActive = false,
+                                               }) => {
     const handleMouseEnter = () => {
         if (onHover && !disabled) {
             onHover();
         }
     };
 
-    // Эффект для сброса анимации при деактивации
-    useEffect(() => {
-        if (!isActive && buttonRef.current) {
-            buttonRef.current.style.animation = 'none';
-            // Трюк для перезапуска анимации при следующей активации
-            setTimeout(() => {
-                if (buttonRef.current) {
-                    buttonRef.current.style.animation = '';
-                }
-            }, 10);
-        }
-    }, [isActive]);
-
     return (
         <div className={`${styles.container} ${className}`}>
             <button
-                ref={buttonRef}
-                className={`${styles.iconButton} ${isActive ? styles.active : ''}`}
+                className={`${styles.iconButton} ${isActive ? styles.spinForever : ''}`}
                 onClick={onClick}
                 onMouseEnter={handleMouseEnter}
                 disabled={disabled}
                 style={{
                     width: `${size}px`,
                     height: `${size}px`,
-                    transform: isActive ? 'scale(1.05)' : 'none',
                 }}
                 aria-label={altText}
             >
