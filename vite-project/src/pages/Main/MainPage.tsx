@@ -10,6 +10,7 @@ import { Link, Outlet } from "react-router-dom";
 import Modal from "../ModalWindow/Modal.tsx";
 import { useRequestContext } from "../../components/RequestContext/RequestContext.tsx";
 import { useUser } from '../../components/Context/APIContext/UserContext.tsx';
+import { useNavigate } from 'react-router-dom';
 
 type ActiveButton = 'horoscope' | 'dreams' | 'taro' | null;
 
@@ -17,6 +18,7 @@ const MainPageContent = () => {
     const { isModalOpen, setIsModalOpen } = useRequestContext();
     const { userData, updateUserData, isAuthenticated, isLoading } = useUser();
     const [activeButton, setActiveButton] = useState<ActiveButton>(null);
+    const navigate = useNavigate();
 
     const handleButtonClick = (buttonName: ActiveButton) => {
         setActiveButton(prev => prev === buttonName ? null : buttonName);
@@ -105,9 +107,19 @@ const MainPageContent = () => {
                 onClose={() => setIsModalOpen(false)}
                 text={
                     <>
-                        Лимит на запросы в сутки — 3 раза. Зарегистрируйтесь или войдите, чтобы увеличить количество запросов.
+                        Без регистрации можно делать только 1 запрос в сутки.
                         <br /><br />
-                        <Link to="/Auth/Registration" style={{ color: '#4A90E2' }}>РЕГИСТРАЦИЯ</Link>
+                        После авторизации — ограничений нет.
+                        <br /><br />
+                        <span
+                            style={{ color: '#4A90E2', cursor: 'pointer', textDecoration: 'underline' }}
+                            onClick={() => {
+                                setIsModalOpen(false);
+                                navigate('/Auth/Registration');
+                            }}
+                        >
+                        РЕГИСТРАЦИЯ
+                    </span>
                     </>
                 }
             />

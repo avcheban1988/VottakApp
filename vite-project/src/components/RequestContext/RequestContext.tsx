@@ -49,7 +49,7 @@ export const RequestProvider: React.FC<{ children: React.ReactNode }> = ({childr
 
             const today = new Date().toISOString().split('T')[0];
             localStorage.setItem('lastRequestDate', today);
-            if (newCount >= 3) {
+            if (newCount >= 2) {
                 setIsModalOpen(true);
             }
         }

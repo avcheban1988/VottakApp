@@ -47,6 +47,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       const data: UserData = await response.json();
       setUserData(data);
       console.log('Данные пользователя:', JSON.stringify(data, null, 2));
+      localStorage.removeItem('guestRequestCount');
     } catch (error) {
       console.error('Ошибка при получении данных пользователя:', error);
       // 🛑 Удаляем токен, если он больше не валиден

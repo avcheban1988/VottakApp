@@ -49,7 +49,7 @@ const Horoscope = () => {
         const currentUserAuthenticated = !!localStorage.getItem('token');
         handleRequest(currentUserAuthenticated);
 
-        if (!currentUserAuthenticated && requestCount >= 3) {
+        if (!currentUserAuthenticated && requestCount >= 1) {
             setIsModalOpen(true);
             setIsLoading(false);
             return;

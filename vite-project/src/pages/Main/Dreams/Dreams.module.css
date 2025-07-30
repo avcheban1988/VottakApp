@@ -17,6 +17,7 @@
     flex-direction: column; /* Вертикальное расположение */
     align-items: center; /* Центрируем по горизонтали */
     justify-content: center; /* Центрируем по вертикали (если нужно) */
+    margin: 0 auto;
 }
 
 
