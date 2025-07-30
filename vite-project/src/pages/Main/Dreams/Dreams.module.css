@@ -1,29 +1,41 @@
 .Dreams {
     display: flex;
+    justify-content: center; /* центрируем весь .dreamsContent */
     animation: fadeIn 1s ease-in-out forwards;
-    ;
+    padding: 20px 0;
+    box-sizing: border-box;
 }
 
 .dreamsContent {
     background-color: #1f265e;
     padding: 20px;
     border-radius: 20px;
+    width: 100%;
+    max-width: 600px; /* Максимальная ширина контента */
+    box-sizing: border-box;
+    display: flex; /* Добавляем flexbox */
+    flex-direction: column; /* Вертикальное расположение */
+    align-items: center; /* Центрируем по горизонтали */
+    justify-content: center; /* Центрируем по вертикали (если нужно) */
 }
 
 
 .formWrapper {
-  display: flex;
-  justify-content: center; /* горизонтальное центрирование */
-  align-items: center;      /* вертикальное центрирование (если нужно) */
-  margin-top: 20px;
+    display: flex;
+    flex-direction: column; /* Вертикальное расположение */
+    align-items: center; /* Центрируем по горизонтали */
+    gap: 20px; /* Отступ между элементами */
+    margin-top: 20px; /* Отступ сверху */
+    width: 100%; /* Растягиваем на всю ширину dreamsContent */
 }
 
-.input {
-  width: 90vw;        /* можно оставить 32vh, но лучше адаптивнее */
-  max-width: 500px;   /* ограничиваем ширину на больших экранах */
-  height: 150px;      /* например, высота textarea */
-  padding: 16px;
-  resize: none;       /* если это textarea */
+.textarea {
+    /* Важно: выравнивание текста */
+    text-align: left;
+    line-height: 1.5;
+
+    /* Центрирование: margin: 0 auto */
+    margin: 0 auto; /* ← ЭТО КЛЮЧ! */
 }
 
 

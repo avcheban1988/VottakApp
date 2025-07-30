@@ -1,0 +1,84 @@
+/* TextArea.module.css */
+
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.label {
+    font-family: 'Montserrat', sans-serif;
+    color: #F6F1FB;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.textarea {
+    width: 100%;
+    max-width: 500px;
+    height: 150px;           /* фиксированная высота */
+    padding: 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    color: white;
+    background-color: #2d376b;
+    border: 1px solid #4a55a2;
+    border-radius: 20px;
+    outline: none;
+    box-sizing: border-box;
+    resize: none;            /* отключаем ручное изменение размера */
+    overflow-y: auto;        /* включаем вертикальную прокрутку при переполнении */
+
+    /* Текст начинается сверху слева */
+    text-align: left;
+    line-height: 1.5;
+    /* Не центрируем по вертикали */
+}
+
+/* Для WebKit (Chrome, Edge, Safari) */
+.textarea::-webkit-scrollbar {
+    width: 6px;
+}
+
+.textarea::-webkit-scrollbar-track {
+    background: #1f265e;
+    border-radius: 10px;
+}
+
+.textarea::-webkit-scrollbar-thumb {
+    background: #4a55a2;
+    border-radius: 10px;
+}
+
+.textarea::-webkit-scrollbar-thumb:hover {
+    background: #5a66b2;
+}
+
+/* Для Firefox */
+.textarea {
+    scrollbar-width: thin;
+    scrollbar-color: #4a55a2 #1f265e;
+}
+
+.textarea:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+}
+
+.textarea::placeholder {
+    color: #999;
+    text-align: left;
+}
+
+.textarea.error {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2);
+    background-color: #fdf2f2;
+}
+
+.helperText {
+    font-size: 14px;
+    color: #dc3545;
+    margin-top: 4px;
+}

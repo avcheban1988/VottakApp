@@ -6,6 +6,7 @@ import { Form } from 'react-router-dom';
 import Button from '../../../components/Button/Button';
 import { useNotification } from '../../../components/Notification/NotificationContext';
 import { useUser } from '../../../components/Context/APIContext/UserContext';
+import TextArea from "../../../components/TextArea/TestArea.tsx";
 
 const Dreams = () => {
 
@@ -45,14 +46,12 @@ const Dreams = () => {
                     </CommonText>
                     <div className={styles.formWrapper}>
                         <Form>
-                            <Input
-                                type='text'
+                            <TextArea
                                 value={dreamsDescription}
                                 onChange={(e) => setdreamsDescription(e.target.value)}
+                                placeholder="Мне приснилось..."
                                 error={err}
-                                required
-                                placeholder='Мне приснилось...'
-                                className={styles.input}
+                                helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
                             />
                             <Button onClick={handleSubmit}>ОТПРАВИТЬ</Button>
                         </Form>
