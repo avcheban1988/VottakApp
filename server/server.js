@@ -12,6 +12,7 @@ const authRouter = require('./authRouter');
 const { checkConnection, closeConnection } = require('./db');
 
 const app = express();
+const dreamsRouter = require('./routes/dreams');
 
 // Middleware
 app.use((req, res, next) => {
@@ -38,7 +39,9 @@ app.use(cookieParser());
 
 // Роуты
 app.use('/auth', authRouter);
-app.use('/', horoscopeRouter); // Теперь тут: /api/horoscope
+app.use('/', horoscopeRouter);
+app.use('/dreams', dreamsRouter);
+
 
 // Cron-задача (ежедневное обновление в 03:00)
 cron.schedule('0 3 * * *', () => {

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import {useEffect, useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import Loader from "../../Loader/Loader.tsx";
 import Button from "../../../components/Button/Button.tsx";
 import Modal from "../../ModalWindow/Modal.tsx";
 import styles from './Registration.module.css';
+import {useNotification} from "../../../components/Notification/NotificationContext.tsx";
 
 const RegistrationForm = () => {
     const [formData, setFormData] = useState({
@@ -21,6 +22,13 @@ const RegistrationForm = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [modalText, setModalText] = useState('');
+
+
+    const { showNotification } = useNotification();
+
+    useEffect(() => {
+        showNotification('Заполни все поля, это помогаем нам находить результаты именно под твои запросы');
+    }, []);
 
     const navigate = useNavigate();
 

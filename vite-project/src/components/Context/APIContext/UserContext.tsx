@@ -6,7 +6,7 @@ interface UserData {
   id: number;
   name: string;
   email: string;
-  // добавь другие поля по необходимости
+  premium: boolean;
 }
 
 interface UserContextType {

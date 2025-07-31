@@ -131,7 +131,7 @@ class AuthController {
                     return res.status(400).json({message: "Неверный пароль"});
                 }
                 console.log(user)
-                const token = generateToken(user.user_id);
+                const token = generateToken(user.user_id, user.premium);
 
                 res.status(200).json({
                     message: "Авторизация успешна",

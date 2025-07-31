@@ -39,6 +39,19 @@
     margin: 0 auto; /* ← ЭТО КЛЮЧ! */
 }
 
+.fakeLink {
+    color: #2d89ef;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 8px;
+    display: inline-block;
+}
+
+.fakeLink:hover {
+    color: #1b6fc2;
+}
+
 
 @keyframes fadeIn {
     from {
