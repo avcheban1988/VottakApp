@@ -48,7 +48,6 @@ const ForgotPassword = () => {
             const data = await response.json();
 
             if (!response.ok) {
-                // Обработка ошибок от сервера
                 throw new Error(data.message || 'Ошибка при запросе к серверу');
             }
 
@@ -58,8 +57,20 @@ const ForgotPassword = () => {
             setEmail('');
             console.log('Письмо отправлено!', data);
         } catch (error) {
+            // 🔁 Останавливаем лоадер
             setIsLoading(false);
-            setEmailError(error.message || 'Произошла ошибка при отправке запроса');
+
+            // ✅ Проверяем тип ошибки
+            if (error instanceof Error) {
+                setEmailError(error.message);
+            } else if (error && typeof error === 'object' && 'message' in error) {
+                setEmailError((error as { message: string }).message);
+            } else if (typeof error === 'string') {
+                setEmailError(error);
+            } else {
+                setEmailError('Произошла ошибка при отправке запроса');
+            }
+
             console.error('Ошибка:', error);
         }
     };
