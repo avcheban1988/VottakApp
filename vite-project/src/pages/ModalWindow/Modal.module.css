@@ -42,7 +42,7 @@
     margin: 0 0 16px 0;
     color: #333;
     word-wrap: break-word;
-    padding: 0 16px;
+    padding: 16px 16px;
     overflow-y: auto; /* 🔥 Разрешаем скролл внутри текста */
     max-height: 60vh; /* 🔥 Максимальная высота текста — 60% экрана */
     flex: 1; /* 🔥 Занимает всё доступное пространство */
@@ -94,7 +94,7 @@
 
     .text {
         font-size: 1rem;
-        padding: 0 12px;
+        padding:  12px;
         max-height: 55vh;
     }
 

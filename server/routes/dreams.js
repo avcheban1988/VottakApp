@@ -12,14 +12,55 @@ console.log('createGigaChatClient — тип:', typeof createGigaChatClient);
 const askGigaChat = createGigaChatClient(); // ✅ вызываем функцию
 
 router.post('/submit', async (req, res) => {
-    const { dream } = req.body;
-    console.log('Получен сон от пользователя:', dream);
+    const { dream, user } = req.body;
+
+    // 🔹 Валидация сна
+    if (!dream || typeof dream !== 'string' || dream.trim().length === 0) {
+        return res.status(400).json({ error: 'Сон не указан или некорректен' });
+    }
+
+    if (dream.length > 500) {
+        return res.status(400).json({ error: 'Сон слишком длинный (макс. 500 символов)' });
+    }
+
+    // 🔹 Безопасное извлечение данных пользователя
+    const name = typeof user?.name === 'string' && user.name.trim() !== ''
+        ? user.name.trim()
+        : 'Дорогой пользователь';
+
+    const age = user?.age ? Number(user.age) : null;
+    const gender = ['мужской', 'женский'].includes(user?.gender)
+        ? user.gender
+        : 'не указан';
+
+    // 🔹 Формируем возрастную категорию
+    let ageGroup = 'взрослый';
+    if (age && age < 18) ageGroup = 'подросток/ребёнок';
+    if (age && age > 60) ageGroup = 'пожилой';
+
+    console.log(`Получен сон от ${name} (${age || 'не указан'} лет, пол: ${gender}):`, dream);
 
     try {
         const analysis = await askGigaChat(`
-            Проанализируй этот сон и объясни его символику:
+            Ты — толкователь снов с 10-летним опытом. Проанализируй сон, учитывая личность человека.
+
+            🔹 Пользователь:
+            - Имя: ${name}
+            - Возраст: ${age || 'не указан'} (${ageGroup})
+            - Пол: ${gender}
+
+            🔹 Сон:
             "${dream}"
-            Ответь на русском языке, в одном абзаце.
+
+            🔹 Инструкции:
+            1. Начни с тёплого обращения по имени.
+            2. Учти возраст и пол: например, полёт у ребёнка — свобода, у взрослого — карьерный рост.
+            3. Объясни символику кратко, в одном абзаце (не более 5 предложений).
+            4. Говори на русском, в поддерживающем, спокойном тоне.
+            5. Не используй шаблонные фразы вроде "символизирует подсознательное желание".
+            6. Не упоминай, что ты ИИ.
+
+            Ответ:
         `);
 
         console.log('Ответ от GigaChat:', analysis);

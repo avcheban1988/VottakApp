@@ -4,7 +4,16 @@ const axios = require('axios');
 const https = require('https');
 require('dotenv').config();
 
+// 🟡 Кэш для access_token
+let tokenCache = null;
+let tokenExpiry = null; // будем считать, что токен живёт 25 минут (30 - запас)
+
 async function getAccessToken() {
+    // ✅ Проверяем, есть ли валидный токен в кэше
+    if (tokenCache && tokenExpiry > Date.now()) {
+        return tokenCache;
+    }
+
     const url = 'https://ngw.devices.sberbank.ru:9443/api/v2/oauth';
     const credentials = Buffer.from(
         `${process.env.GIGACHAT_CLIENT_ID}:${process.env.GIGACHAT_CLIENT_SECRET}`
@@ -25,9 +34,15 @@ async function getAccessToken() {
                 timeout: 10000,
             }
         );
-        return response.data.access_token;
+
+        const token = response.data.access_token;
+        tokenCache = token;
+        tokenExpiry = Date.now() + 25 * 60 * 1000; // 25 минут
+
+        console.log('✅ Новый access_token получен и закэширован');
+        return token;
     } catch (error) {
-        console.error('Ошибка получения токена:', {
+        console.error('❌ Ошибка получения токена:', {
             status: error.response?.status,
             data: error.response?.data,
             message: error.message,
@@ -36,7 +51,6 @@ async function getAccessToken() {
     }
 }
 
-// Функция-фабрика — возвращает функцию для отправки запросов
 function createGigaChatClient() {
     return async function (prompt) {
         try {
@@ -61,11 +75,10 @@ function createGigaChatClient() {
 
             return response.data.choices[0]?.message?.content?.trim() || 'Пустой ответ';
         } catch (error) {
-            console.error('Ошибка при запросе к GigaChat:', error.message);
+            console.error('❌ Ошибка при запросе к GigaChat:', error.message);
             throw new Error(`GigaChat API error: ${error.message}`);
         }
     };
 }
 
-// ✅ ЭКСПОРТИРУЕМ ФУНКЦИЮ
 module.exports = createGigaChatClient;

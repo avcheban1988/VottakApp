@@ -1,3 +1,5 @@
+// Dreams.tsx
+
 import { useState, useRef } from 'react';
 import CommonText from '../../../components/CommonText/CommonText';
 import styles from './Dreams.module.css';
@@ -20,7 +22,6 @@ const Dreams = () => {
     const [modalText, setModalText] = useState('');
     const [isPremiumModal, setIsPremiumModal] = useState(false);
 
-    // Флаг, чтобы модалка показалась только один раз при попытке ввода
     const premiumModalShown = useRef(false);
 
     if (userLoading) {
@@ -30,15 +31,14 @@ const Dreams = () => {
     const isPremium = !!userData?.premium;
     const isGuest = !userData;
 
-    // Обработчик ввода текста
     const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const value = e.target.value;
         setDreamsDescription(value);
 
-        // Если пользователь не премиум и ещё не показывали модалку — покажем
+        // Показываем модалку о премиум, если не премиум и ещё не показывали
         if (!isPremium && !premiumModalShown.current) {
             setIsPremiumModal(true);
-            premiumModalShown.current = true; // Чтобы не показывать каждый раз
+            premiumModalShown.current = true;
         }
 
         // Сбрасываем ошибку при вводе
@@ -60,6 +60,7 @@ const Dreams = () => {
         }
 
         setLoading(true);
+        setModalText(''); // сброс предыдущего ответа
 
         try {
             const response = await fetch('http://localhost:7003/dreams/submit', {
@@ -68,11 +69,19 @@ const Dreams = () => {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${localStorage.getItem('token')}`,
                 },
-                body: JSON.stringify({ dream: dreamsDescription }),
+                body: JSON.stringify({
+                    dream: dreamsDescription,
+                    user: {
+                        name: userData?.name || 'Пользователь',
+                        gender: userData?.gender,
+                        age: userData?.age,
+                    },
+                }),
             });
 
             if (!response.ok) {
-                throw new Error('Не удалось обработать сон');
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || 'Не удалось обработать сон');
             }
 
             const data = await response.json();
@@ -82,6 +91,8 @@ const Dreams = () => {
         } catch (error) {
             console.error('Ошибка:', error);
             showNotification('Не удалось отправить сон');
+            setModalText('К сожалению, не удалось проанализировать сон. Попробуйте позже.');
+            setModalOpen(true);
         } finally {
             setLoading(false);
         }
@@ -89,6 +100,7 @@ const Dreams = () => {
 
     const handleCloseModal = () => {
         setModalOpen(false);
+        setModalText(''); // очищаем при закрытии (опционально)
     };
 
     const handleClosePremiumModal = () => {
@@ -107,11 +119,10 @@ const Dreams = () => {
                         <Form onSubmit={handleSubmit}>
                             <TextArea
                                 value={dreamsDescription}
-                                onChange={handleTextChange} // Теперь вызывает проверку
+                                onChange={handleTextChange}
                                 placeholder="Мне приснилось..."
                                 error={err}
                                 helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
-                                // 🔓 Убрали disabled — теперь можно печатать
                             />
 
                             {loading ? (
@@ -127,14 +138,14 @@ const Dreams = () => {
                         </Form>
                     </div>
 
-                    {/* ✅ Модалка: результат сна */}
+                    {/* Модалка: просто текст ответа */}
                     <Modal
                         text={modalText}
                         isOpen={modalOpen}
                         onClose={handleCloseModal}
                     />
 
-                    {/* ✅ Модалка: предложение стать премиум */}
+                    {/* Модалка: премиум */}
                     <Modal
                         text={
                             <>
