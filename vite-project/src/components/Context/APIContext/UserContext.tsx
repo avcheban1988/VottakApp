@@ -7,6 +7,8 @@ interface UserData {
   name: string;
   email: string;
   premium: boolean;
+  gender?: string;
+  age?: number;
 }
 
 interface UserContextType {

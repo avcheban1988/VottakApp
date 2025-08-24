@@ -17,6 +17,7 @@ interface HoroscopeResponse {
                 tomorrow02: string;
             };
         }>;
+    } & {
         [sign: string]: Array<{
             yesterday: string[];
             today: string[];
@@ -69,10 +70,18 @@ const Horoscope = () => {
     const getCurrentPrediction = () => {
         if (!horoscopeData || !selectedSign) return null;
 
-        const signData = horoscopeData.horo[selectedSign]?.[0];
-        if (!signData) return null;
+        const signData = horoscopeData.horo[selectedSign];
+        if (!signData || !Array.isArray(signData) || signData.length === 0) return null;
 
-        return signData[selectedDay]?.[0]?.trim() || 'Прогноз не доступен';
+        const firstSignData = signData[0];
+        if (!firstSignData || typeof firstSignData !== 'object') return null;
+
+        // Проверяем, есть ли свойство selectedDay в данных знака
+        if (selectedDay in firstSignData && Array.isArray(firstSignData[selectedDay])) {
+            return firstSignData[selectedDay][0]?.trim() || 'Прогноз не доступен';
+        }
+
+        return 'Прогноз не доступен';
     };
 
     const getFormattedDate = (dateType: keyof HoroscopeResponse['horo']['date'][0]['$']) => {
