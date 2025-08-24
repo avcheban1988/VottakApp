@@ -3,6 +3,7 @@ import {Link, useSearchParams} from 'react-router-dom';
 import styles from './ResetPassword.module.css';
 import cloud from '../../../assets/img/ResetPassword/bg.svg';
 import Button from "../../../components/Button/Button.tsx";
+import { API_CONFIG } from '../../../config/api';
 
 const ResetPassword = () => {
     const [searchParams] = useSearchParams();
@@ -21,7 +22,7 @@ const ResetPassword = () => {
         }
 
         try {
-            const response = await fetch('http://localhost:7003/auth/reset-password', {
+            const response = await fetch(`${API_CONFIG.baseURL}/auth/reset-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token, newPassword: password })

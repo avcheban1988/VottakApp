@@ -2,6 +2,7 @@ import {useState} from 'react';
 import styles from './ForgotPassword.module.css';
 import cloud from '../../../assets/img/ForgotPassword/bg.svg';
 import Loader from '../../Loader/Loader.tsx';
+import { API_CONFIG } from '../../../config/api';
 
 const ForgotPassword = () => {
     const [showPasswordSection, setShowPasswordSection] = useState(false);
@@ -37,7 +38,7 @@ const ForgotPassword = () => {
         setEmailError('');
 
         try {
-            const response = await fetch('http://localhost:7003/auth/getUser', {
+            const response = await fetch(`${API_CONFIG.baseURL}/auth/getUser`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

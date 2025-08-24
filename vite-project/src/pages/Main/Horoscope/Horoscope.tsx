@@ -6,6 +6,7 @@ import Loader from '../../Loader/Loader';
 import { useRequestContext } from '../../../components/RequestContext/RequestContext';
 import CommonText from "../../../components/CommonText/CommonText.tsx";
 import Button from "../../../components/Button/Button.tsx";
+import { API_CONFIG } from '../../../config/api';
 
 interface HoroscopeResponse {
     horo: {
@@ -57,7 +58,7 @@ const Horoscope = () => {
         }
 
         try {
-            const response = await fetch('http://localhost:7003/api/horoscope');
+            const response = await fetch(`${API_CONFIG.baseURL}/api/horoscope`);
             const data: HoroscopeResponse = await response.json();
             setHoroscopeData(data);
         } catch (error: any) {

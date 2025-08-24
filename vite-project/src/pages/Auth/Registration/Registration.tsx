@@ -5,6 +5,7 @@ import Button from '../../../components/Button/Button.tsx';
 import Modal from '../../ModalWindow/Modal.tsx';
 import styles from './Registration.module.css';
 import {useNotification} from '../../../components/Notification/NotificationContext.tsx';
+import { API_CONFIG } from '../../../config/api';
 
 // Типы
 type FormData = {
@@ -172,7 +173,7 @@ const RegistrationForm = () => {
 
         setIsLoading(true);
         try {
-            const response = await fetch('http://localhost:7003/auth/registrationServer', {
+            const response = await fetch(`${API_CONFIG.baseURL}/auth/registrationServer`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(formData),

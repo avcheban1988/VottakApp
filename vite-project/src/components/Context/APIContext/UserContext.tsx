@@ -1,6 +1,7 @@
 // src/components/Context/APIContext/UserContext.tsx
 
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { API_CONFIG } from '../../../config/api';
 
 interface UserData {
   id: number;
@@ -33,7 +34,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     try {
-      const response = await fetch('http://localhost:7003/auth/getUserByToken', {
+      const response = await fetch(`${API_CONFIG.baseURL}/auth/getUserByToken`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,

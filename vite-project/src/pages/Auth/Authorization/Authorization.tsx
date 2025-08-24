@@ -7,6 +7,7 @@ import Button from "../../../components/Button/Button.tsx";
 import openEyeIcon from '../../../assets/icons/open-eye-icon.png';
 import closedEyeIcon from '../../../assets/icons/closed-eye-icon.png';
 import classNames from 'classnames';
+import { API_CONFIG } from '../../../config/api';
 
 const Authorization = () => {
 
@@ -89,7 +90,7 @@ const Authorization = () => {
         setShowLoginError(false); // Сбрасываем состояние перед новым запросом
 
         try {
-            const response = await fetch('http://localhost:7003/auth/loginServer', {
+            const response = await fetch(`${API_CONFIG.baseURL}/auth/loginServer`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -10,6 +10,7 @@ import { useUser } from '../../../components/Context/APIContext/UserContext';
 import TextArea from '../../../components/TextArea/TextArea.tsx';
 import Loader from '../../Loader/Loader.tsx';
 import Modal from '../../ModalWindow/Modal.tsx';
+import { API_CONFIG } from '../../../config/api';
 
 const Dreams = () => {
     const { showNotification } = useNotification();
@@ -63,7 +64,7 @@ const Dreams = () => {
         setModalText(''); // сброс предыдущего ответа
 
         try {
-            const response = await fetch('http://localhost:7003/dreams/submit', {
+            const response = await fetch(`${API_CONFIG.baseURL}/dreams/submit`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

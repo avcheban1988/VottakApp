@@ -10,9 +10,11 @@ import Horoscope from "./pages/Main/Horoscope/Horoscope.tsx";
 import Dreams from "./pages/Main/Dreams/Dreams.tsx";
 import Taro from "./pages/Main/Taro/Taro.tsx";
 import { NotificationProvider } from "./components/Notification/NotificationContext.tsx";
-import { UserProvider } from "./components/Context/APIContext/UserContext.tsx"; // Добавляем UserProvider
-import { RequestProvider } from "./components/RequestContext/RequestContext.tsx"; // Добавляем RequestProvider
+import { UserProvider } from "./components/Context/APIContext/UserContext.tsx";
+import { RequestProvider } from "./components/RequestContext/RequestContext.tsx";
 
+// Временный вывод для проверки переменных окружения
+console.log('API URL:', import.meta.env.VITE_API_URL);
 
 const router = createBrowserRouter([
     {
