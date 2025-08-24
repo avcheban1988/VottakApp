@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const cron = require('node-cron');
+// const cron = require('node-cron'); // Убрано для совместимости с Node.js 14
 const path = require('path');
 const fs = require('fs');
 
@@ -54,12 +54,12 @@ app.use('/', horoscopeRouter);
 app.use('/dreams', dreamsRouter);
 
 
-// Cron-задача (ежедневное обновление в 03:00)
-cron.schedule('0 3 * * *', () => {
+// Простая задача обновления каждые 24 часа (совместимо с Node.js 14)
+setInterval(() => {
     downloadAndConvert()
         .then(() => console.log('Ежедневное обновление прошло успешно'))
         .catch((err) => console.error('Ошибка ежедневного обновления:', err));
-});
+}, 24 * 60 * 60 * 1000); // 24 часа в миллисекундах
 
 // Сервер
 const PORT = process.env.PORT || 5000;

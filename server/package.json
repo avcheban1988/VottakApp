@@ -25,7 +25,7 @@
     "gigachat-node": "^2.4.5",
     "jsonwebtoken": "^9.0.2",
     "mysql": "^2.18.1",
-    "node-cron": "^4.1.0",
+    // "node-cron": "^4.1.0", // Убрано для совместимости с Node.js 14
     "nodemailer": "^6.10.1",
     "sequelize": "^6.37.6",
     "uuid": "^11.1.0",

@@ -12,7 +12,7 @@
 │   ├── .env              # Локальные настройки
 │   └── .env.production   # Настройки для хостинга
 ├── server/                # Backend (Node.js + Express)
-│   ├── server.js         # Основной сервер
+│   ├── server.js         # Основной файл сервера
 │   ├── .env              # Локальные настройки
 │   ├── .env.production   # Настройки для хостинга
 │   └── routes/           # API роуты
@@ -38,7 +38,7 @@ npm run dev          # Локальная разработка
 npm run prod         # Продакшн
 ```
 
-## 🌐 Переменные окружения
+## ⚙️ Конфигурация
 
 ### Frontend (.env)
 ```env
@@ -91,8 +91,29 @@ CLIENT_URL=http://localhost:5173
 
 - ✅ Авторизация и регистрация
 - ✅ Восстановление пароля
-- ✅ Гороскоп
-- ✅ Сонник с AI анализом
+- ✅ Гороскоп (автообновление каждые 24 часа)
+- ✅ Сонник с AI анализом (GigaChat)
 - ✅ Карты Таро
 - ✅ Адаптивный дизайн
 - ✅ Премиум функции
+
+## 🌐 API Endpoints
+
+- `POST /auth/loginServer` - авторизация
+- `POST /auth/registrationServer` - регистрация
+- `POST /auth/getUser` - восстановление пароля
+- `POST /auth/reset-password` - сброс пароля
+- `GET /auth/getUserByToken` - получение данных пользователя
+- `POST /dreams/submit` - анализ сна
+- `GET /api/horoscope` - гороскоп
+
+## 🔄 Автообновление
+
+- **Гороскоп**: обновляется при запуске сервера и каждые 24 часа
+- **Совместимость**: работает на Node.js 14+ (использует setInterval вместо cron)
+
+
+
+ssh username@141.8.192.217ukagudesuc
+
+
