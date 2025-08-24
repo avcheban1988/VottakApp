@@ -1,0 +1,17 @@
+Локально:
+# Frontend
+cd vite-project
+npm run dev
+
+# Backend  
+cd server
+npm run dev
+
+
+На хостинге:
+# Frontend
+npm run build
+# Загрузить dist/ на хостинг
+
+# Backend
+npm run prod

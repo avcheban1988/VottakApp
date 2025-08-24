@@ -23,10 +23,17 @@ app.use((req, res, next) => {
 const corsOptions = {
     origin: (origin, callback) => {
         const allowedOrigins = [
-            process.env.CLIENT_URL, // http://localhost:5173 (dev)
+            process.env.CLIENT_URL, // Основной URL из .env
             'http://localhost:4173', // vite preview
             'http://localhost:3000'  // дополнительный порт если понадобится
         ];
+        
+        // В продакшне разрешаем все origins для удобства
+        if (process.env.NODE_ENV === 'production') {
+            callback(null, true);
+            return;
+        }
+        
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {

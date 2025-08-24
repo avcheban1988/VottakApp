@@ -216,7 +216,7 @@ class AuthController {
             await transporter.verify();
 
             const token = jwt.sign({id: userId}, process.env.JWT_KEY, {expiresIn: '15m'});
-            const resetLink = `http://localhost:5173/reset-password?token=${token}`;
+            const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${token}`;
 
             const mailOptions = {
                 from: `"Password Recovery" <${process.env.EMAIL_FROM}>`,
