@@ -6,9 +6,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
     "dev": "NODE_ENV=development node server.js",
-    "prod": "NODE_ENV=production node server.js",
+    "prod": "NODE_ENV=production DB_USER=a1162533_vottak DB_PASSWORD=66407253798 DB_NAME=a1162533_vottak node server.js",
     "start:dev": "NODE_ENV=development nodemon server.js",
-    "start:prod": "NODE_ENV=production node server.js"
+    "start:prod": "NODE_ENV=production DB_USER=a1162533_vottak DB_PASSWORD=66407253798 DB_NAME=a1162533_vottak node server.js"
   },
   "keywords": [],
   "author": "",
@@ -25,7 +25,7 @@
     "gigachat-node": "^2.4.5",
     "jsonwebtoken": "^9.0.2",
     "mysql": "^2.18.1",
-    // "node-cron": "^4.1.0", // Убрано для совместимости с Node.js 14
+    "node-cron": "^4.1.0",
     "nodemailer": "^6.10.1",
     "sequelize": "^6.37.6",
     "uuid": "^11.1.0",

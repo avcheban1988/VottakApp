@@ -12,9 +12,11 @@ import Taro from "./pages/Main/Taro/Taro.tsx";
 import { NotificationProvider } from "./components/Notification/NotificationContext.tsx";
 import { UserProvider } from "./components/Context/APIContext/UserContext.tsx";
 import { RequestProvider } from "./components/RequestContext/RequestContext.tsx";
+import { API_CONFIG } from "./config/api";
 
 // Временный вывод для проверки переменных окружения
-console.log('API URL:', import.meta.env.VITE_API_URL);
+console.log('API URL (env):', (import.meta as any).env?.VITE_API_URL);
+console.log('API URL (effective):', API_CONFIG.baseURL);
 
 const router = createBrowserRouter([
     {

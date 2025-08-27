@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react-swc'
 export default defineConfig({
   plugins: [react()],
   base: './', // Используем относительные пути
+  envDir: 'env', 
+  envPrefix: 'VITE_',
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

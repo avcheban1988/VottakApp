@@ -15,6 +15,7 @@
     width: 100vw;
     height: 100vh;
     background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -26,8 +27,7 @@
 .modal {
     background-color: #fff;
     border-radius: 12px;
-    max-width: 500px;
-    width: 100%;
+    width: min(90vw, 500px);
     box-sizing: border-box;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     display: flex;
@@ -35,6 +35,8 @@
     max-height: 80vh; /* 🔥 Ограничиваем высоту модалки */
     overflow: hidden; /* 🔥 Обрезаем содержимое, если выходит за пределы */
     font-family: Montserrat, sans-serif;
+    padding: 16px 16px 12px;
+    
 }
 
 .text {
@@ -42,7 +44,7 @@
     margin: 0 0 16px 0;
     color: #333;
     word-wrap: break-word;
-    padding: 16px 16px;
+    padding: 0 4px;
     overflow-y: auto; /* 🔥 Разрешаем скролл внутри текста */
     max-height: 60vh; /* 🔥 Максимальная высота текста — 60% экрана */
     flex: 1; /* 🔥 Занимает всё доступное пространство */
@@ -88,13 +90,13 @@
 /* Мобильные стили */
 @media (max-width: 600px) {
     .modal {
-        max-width: 90%;
+        width: min(92vw, 500px);
         max-height: 80vh; /* Убедимся, что ограничение работает */
     }
 
     .text {
         font-size: 1rem;
-        padding:  12px;
+        padding:  0 2px;
         max-height: 55vh;
     }
 

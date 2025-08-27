@@ -16,6 +16,12 @@ const Modal: React.FC<ModalProps> = ({ text, onClose, isOpen }) => {
         if (isOpen) {
             setShouldRender(true);
             setTimeout(() => setIsVisible(true), 10); // Небольшая задержка для запуска анимации
+            // Блокируем скролл боди на время показа модалки
+            const prev = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            return () => {
+                document.body.style.overflow = prev;
+            };
         } else {
             setIsVisible(false);
             setTimeout(() => setShouldRender(false), 300); // Совпадает с длительностью анимации
