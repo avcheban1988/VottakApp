@@ -1,5 +1,6 @@
 const mysql = require('mysql');
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
@@ -10,6 +11,7 @@ const dbConfig = {
   connectTimeout: 10000,
   acquireTimeout: 10000,
 };
+
 
 const pool = mysql.createPool(dbConfig);
 

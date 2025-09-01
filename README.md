@@ -117,3 +117,15 @@ CLIENT_URL=http://localhost:5173
 ssh username@141.8.192.217ukagudesuc
 
 
+
+
+SetEnv GHOST_NODE_VERSION_CHECK false
+PassengerStartupFile server/server.js
+PassengerResolveSymlinksInDocumentRoot on
+Require all granted
+PassengerAppType node
+PassengerAppRoot /home/a1162533/domains/vottakapp.ru/public_html
+Options -MultiViews
+
+
+

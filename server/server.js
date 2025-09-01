@@ -1,9 +1,9 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 // const cron = require('node-cron'); // Убрано для совместимости с Node.js 14
-const path = require('path');
 const fs = require('fs');
 
 const { downloadAndConvert } = require('./GetHoroscope');

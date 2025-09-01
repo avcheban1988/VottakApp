@@ -1,12 +1,22 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 console.log('Проверка почтовых переменных:', {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS ? '***' : 'не указан',
     host: process.env.EMAIL_HOST
+});
+
+// Дополнительный лог для Passenger: отладим все почтовые переменные
+console.log('EMAIL debug:', {
+    EMAIL_USER: process.env.EMAIL_USER,
+    EMAIL_PASS_SET: Boolean(process.env.EMAIL_PASS),
+    EMAIL_HOST: process.env.EMAIL_HOST,
+    EMAIL_PORT: process.env.EMAIL_PORT,
+    EMAIL_FROM: process.env.EMAIL_FROM
 });
 
 if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
@@ -116,7 +126,7 @@ class AuthController {
             pool.query(query, [email], (error, results) => {
                 if (error) {
                     console.error(error);
-                    return res.status(500).json({message: "Ошибка базы данных"});
+                    return res.status(500).json({message: "Ошибка базы данных", error: error.message});
                 }
 
                 if (results.length === 0) {

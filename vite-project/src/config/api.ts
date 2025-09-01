@@ -1,6 +1,8 @@
 const isProd = (import.meta as any).env?.PROD;
 
 export const API_CONFIG = {
-  // В продакшене жёстко идём на публичный IP/порт Node
-  baseURL: isProd ? 'http://141.8.192.217:7003' : ((import.meta as any).env?.VITE_API_URL || 'http://localhost:7003')
+  // Надёжный базовый URL: VITE_API_URL, иначе текущее происхождение страницы
+  baseURL: isProd
+    ? (((import.meta as any).env?.VITE_API_URL as string) || (typeof window !== 'undefined' ? window.location.origin : ''))
+    : (((import.meta as any).env?.VITE_API_URL as string) || 'http://localhost:7003')
 };
