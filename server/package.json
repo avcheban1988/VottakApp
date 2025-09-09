@@ -6,9 +6,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
     "dev": "NODE_ENV=development node server.js",
-    "prod": "NODE_ENV=production DB_USER=a1162533_vottak DB_PASSWORD=66407253798 DB_NAME=a1162533_vottak node server.js",
+    "prod": "NODE_ENV=production node server.js",
     "start:dev": "NODE_ENV=development nodemon server.js",
-    "start:prod": "NODE_ENV=production DB_USER=a1162533_vottak DB_PASSWORD=66407253798 DB_NAME=a1162533_vottak node server.js"
+    "start:prod": "node server.js"
   },
   "keywords": [],
   "author": "",

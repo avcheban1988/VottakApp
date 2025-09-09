@@ -1,0 +1,29 @@
+.container {
+  display: flex;
+  align-items: center; /* Вертикальное центрирование */
+  justify-content: center; /* Горизонтальное центрирование */
+  height: 100vh; /* Заполняет высоту экрана */
+}
+
+
+.coming-soon {
+  max-width: 80%;
+  background-color: #1f265e;
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 600px;
+  text-align: center;
+  animation: fadeIn 0.5s ease-out;
+  text-decoration: none;
+  font-family: Montserrat, sans-serif;
+  font-size: 1rem;
+  margin-top: 2rem;
+  gap: 30px;
+}
+
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}

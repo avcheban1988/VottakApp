@@ -8,8 +8,21 @@ require('dotenv').config();
 let tokenCache = null;
 let tokenExpiry = null; // будем считать, что токен живёт 25 минут (30 - запас)
 
+
+// Добавьте проверку в начале getAccessToken()
+console.log('GIGACHAT_CLIENT_ID:', process.env.GIGACHAT_CLIENT_ID ? 'установлен' : 'отсутствует');
+console.log('GIGACHAT_CLIENT_SECRET:', process.env.GIGACHAT_CLIENT_SECRET ? 'установлен' : 'отсутствует');
+
 async function getAccessToken() {
     // ✅ Проверяем, есть ли валидный токен в кэше
+
+    if (!process.env.GIGACHAT_CLIENT_ID || !process.env.GIGACHAT_CLIENT_SECRET || !process.env.GIGACHAT_SCOPE) {
+        console.error("❌ Отсутствуют GIGACHAT_CLIENT_ID, GIGACHAT_CLIENT_SECRET или GIGACHAT_SCOPE!");
+        throw new Error('Неполные учетные данные GigaChat');
+    }
+
+
+
     if (tokenCache && tokenExpiry > Date.now()) {
         return tokenCache;
     }

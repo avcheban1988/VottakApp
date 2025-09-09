@@ -8,11 +8,12 @@ import ForgotPassword from "./pages/Auth/ForgotPassword/ForgotPassword.tsx";
 import ResetPassword from "./pages/Auth/ResetPassword/ResetPassword.tsx";
 import Horoscope from "./pages/Main/Horoscope/Horoscope.tsx";
 import Dreams from "./pages/Main/Dreams/Dreams.tsx";
-import Taro from "./pages/Main/Taro/Taro.tsx";
+// import Taro from "./pages/Main/Taro/Taro.tsx";
 import { NotificationProvider } from "./components/Notification/NotificationContext.tsx";
 import { UserProvider } from "./components/Context/APIContext/UserContext.tsx";
 import { RequestProvider } from "./components/RequestContext/RequestContext.tsx";
 import { API_CONFIG } from "./config/api";
+import ComingSoon from "./components/ComingSoon/ComingSoon.tsx";
 
 // Временный вывод для проверки переменных окружения
 console.log('API URL (env):', (import.meta as any).env?.VITE_API_URL);
@@ -51,7 +52,7 @@ const router = createBrowserRouter([
             },
             {
                 path: '/MainPage/Taro',
-                element: <Taro/>
+                element: <ComingSoon/>
             }
         ]
     },

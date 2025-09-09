@@ -1,16 +1,51 @@
 const mysql = require('mysql');
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+const dotenv = require('dotenv');
+
+// 🔐 Загрузка .env.production при NODE_ENV=production
+const envPath = path.resolve(__dirname, '.env.production');
+dotenv.config({ path: envPath });
+
+
+console.log("РАБОЧЕЕ ОКРУЖЕНИЕ:", process.env.NODE_ENV);
+console.log("ПАРАМЕТРЫ БД:", {
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  database: process.env.DB_NAME
+});
+
+console.log("ПУТЬ К .ENV.PRODUCTION:", envPath);
+console.log("ЗАГРУЖЕННЫЕ ПЕРЕМЕННЫЕ:", {
+  DB_USER: process.env.DB_USER,
+  DB_PASSWORD: process.env.DB_PASSWORD ? '***' : 'не указан',
+  DB_HOST: process.env.DB_HOST
+});
+
+console.log("ЛОГИ ОКРУЖЕНИЯ:", {
+  DB_USER: process.env.DB_USER,
+  DB_PASSWORD: process.env.DB_PASSWORD ? '***' : 'не указан',
+  DB_HOST: process.env.DB_HOST,
+  NODE_ENV: process.env.NODE_ENV
+});
 
 const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
+  host: process.env.DB_HOST || '127.0.0.1',
   port: 3306,
-  user: process.env.DB_USER || 'root',
+  user: process.env.DB_USER, // ❌ Удалено дефолтное значение 'root'
   password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME || '',
+  database: process.env.DB_NAME,
   connectTimeout: 10000,
   acquireTimeout: 10000,
 };
+
+console.log("ЛОГИ ПОДКЛЮЧЕНИЯ:", dbConfig); // ← Проверка параметров
+console.log("ИСПОЛЬЗУЕМЫЙ .ENV:", process.env.NODE_ENV);
+console.log("ПАРАМЕТРЫ БД:", {
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  database: process.env.DB_NAME
+});
+
 
 
 const pool = mysql.createPool(dbConfig);
