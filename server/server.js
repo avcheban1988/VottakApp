@@ -25,11 +25,13 @@ const corsOptions = {
         const allowedOrigins = [
             process.env.CLIENT_URL, // Основной URL из .env
             'http://localhost:4173', // vite preview
-            'http://localhost:3000'  // дополнительный порт если понадобится
+            'http://localhost:3000', // дополнительный порт если понадобится
+            'https://vottakapp.ru', // продакшн домен
+            'http://vottakapp.ru'    // продакшн домен без SSL
         ];
         
         // В продакшне разрешаем все origins для удобства
-        if (process.env.NODE_ENV === 'production') {
+        if (process.env.NODE_ENV === 'production' || process.env.PORT) {
             callback(null, true);
             return;
         }
@@ -53,12 +55,86 @@ app.use('/auth', authRouter);
 app.use('/', horoscopeRouter);
 app.use('/dreams', dreamsRouter);
 
+// Определяем путь к статическим файлам с несколькими вариантами
+const possiblePaths = [
+    path.join(__dirname, '../vite-project/dist'),           // Локальная разработка
+    path.join(__dirname, './dist'),                         // Если dist в папке server
+    path.join(__dirname, '../dist'),                        // Если dist на уровень выше
+    path.join(__dirname, '../../vite-project/dist'),       // Если server в подпапке
+    path.join(__dirname, './public'),                       // Альтернативное имя папки
+    path.join(__dirname, '../public')                       // Альтернативное имя папки
+];
+
+let staticPath = null;
+let indexPath = null;
+
+// Ищем существующую папку с файлами
+for (const testPath of possiblePaths) {
+    const testIndexPath = path.join(testPath, 'index.html');
+    if (require('fs').existsSync(testIndexPath)) {
+        staticPath = testPath;
+        indexPath = testIndexPath;
+        break;
+    }
+}
+
+console.log('Проверяем возможные пути:');
+possiblePaths.forEach((testPath, index) => {
+    const exists = require('fs').existsSync(path.join(testPath, 'index.html'));
+    console.log(`  ${index + 1}. ${testPath} - ${exists ? 'НАЙДЕН' : 'не найден'}`);
+});
+
+if (staticPath && indexPath) {
+    console.log('✅ Используем путь:', staticPath);
+    console.log('✅ Файл index.html:', indexPath);
+} else {
+    console.error('❌ Не удалось найти папку с файлами приложения');
+    console.log('Текущая директория сервера:', __dirname);
+    console.log('Содержимое текущей директории:', require('fs').readdirSync(__dirname));
+}
+
+// Статические файлы React приложения
+if (staticPath) {
+    app.use(express.static(staticPath));
+    console.log('✅ Статические файлы настроены для:', staticPath);
+} else {
+    console.error('❌ Не удалось настроить статические файлы');
+}
+
+// Обработка SPA маршрутов - все остальные запросы направляем на index.html
+app.get('*', (req, res) => {
+    console.log('Запрос к SPA маршруту:', req.path);
+    
+    if (indexPath && require('fs').existsSync(indexPath)) {
+        console.log('Отдаем index.html для маршрута:', req.path);
+        res.sendFile(indexPath);
+    } else {
+        console.error('Файл index.html не найден');
+        res.status(404).send(`
+            <h1>Файл не найден</h1>
+            <p>Путь к index.html: ${indexPath || 'не определен'}</p>
+            <p>Текущая директория: ${__dirname}</p>
+            <p>Запрошенный путь: ${req.path}</p>
+            <p>Возможные пути:</p>
+            <ul>
+                ${possiblePaths.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+        `);
+    }
+});
+
 
 // Простая задача обновления каждые 24 часа (совместимо с Node.js 14)
 setInterval(() => {
     downloadAndConvert()
-        .then(() => console.log('Ежедневное обновление прошло успешно'))
-        .catch((err) => console.error('Ошибка ежедневного обновления:', err));
+        .then((success) => {
+            if (success) {
+                console.log('Ежедневное обновление прошло успешно');
+            } else {
+                console.log('Ежедневное обновление завершено с использованием fallback данных');
+            }
+        })
+        .catch((err) => console.error('Критическая ошибка ежедневного обновления:', err));
 }, 24 * 60 * 60 * 1000); // 24 часа в миллисекундах
 
 // Сервер
@@ -69,9 +145,18 @@ const start = async () => {
         await checkConnection();
 
         // Обновляем гороскоп при старте сервера (асинхронно, не блокируем старт)
-        downloadAndConvert().catch((err) =>
-            console.error('Ошибка при обновлении гороскопа при запуске:', err)
-        );
+        downloadAndConvert()
+            .then((success) => {
+                if (success) {
+                    console.log('Гороскоп успешно обновлён при запуске');
+                } else {
+                    console.log('Гороскоп загружен с fallback данными при запуске');
+                }
+            })
+            .catch((err) => {
+                console.error('Ошибка при обновлении гороскопа при запуске:', err);
+                console.log('Сервер продолжает работу с существующими данными гороскопа');
+            });
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

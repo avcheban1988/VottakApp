@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react-swc'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: './', // Используем относительные пути
+  base: '/', // Используем абсолютные пути для продакшна
   envDir: 'env', 
   envPrefix: 'VITE_',
   build: {

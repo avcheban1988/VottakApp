@@ -35,7 +35,7 @@ async function getAccessToken() {
     try {
         const response = await axios.post(
             url,
-            'scope=GIGACHAT_API_PERS',
+            'scope=' + encodeURIComponent(process.env.GIGACHAT_SCOPE || 'GIGACHAT_API_PERS'),
             {
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
@@ -58,6 +58,8 @@ async function getAccessToken() {
         console.error('❌ Ошибка получения токена:', {
             status: error.response?.status,
             data: error.response?.data,
+            headers: error.response?.headers,
+            code: error.code,
             message: error.message,
         });
         throw new Error('Не удалось получить токен от GigaChat');
@@ -88,7 +90,13 @@ function createGigaChatClient() {
 
             return response.data.choices[0]?.message?.content?.trim() || 'Пустой ответ';
         } catch (error) {
-            console.error('❌ Ошибка при запросе к GigaChat:', error.message);
+            console.error('❌ Ошибка при запросе к GigaChat:', {
+                status: error.response?.status,
+                data: error.response?.data,
+                headers: error.response?.headers,
+                code: error.code,
+                message: error.message,
+            });
             throw new Error(`GigaChat API error: ${error.message}`);
         }
     };
