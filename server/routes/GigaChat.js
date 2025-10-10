@@ -41,7 +41,7 @@ async function getAccessToken() {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'Accept': 'application/json',
                     'Authorization': `Basic ${credentials}`,
-                    'RqUID': require('uuid').v4(),
+                    'RqUID': generateRqUID(),
                 },
                 httpsAgent: new https.Agent({ rejectUnauthorized: false }),
                 timeout: 10000,
@@ -100,6 +100,15 @@ function createGigaChatClient() {
             throw new Error(`GigaChat API error: ${error.message}`);
         }
     };
+}
+
+// Генерация UUID v4 без зависимостей (совместимо со старыми Node/Passenger)
+function generateRqUID() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
 }
 
 module.exports = createGigaChatClient;

@@ -81,17 +81,13 @@ const Dreams = () => {
             });
 
             if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || 'Не удалось обработать сон');     
-
-            }
-
-            if (!response.ok) {
-                  console.error('❌ Полная информация об ошибке:', {
+                console.error('❌ Полная информация об ошибке:', {
                     status: response.status,
                     statusText: response.statusText,
                     headers: Object.fromEntries(response.headers)
                 });
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || 'Не удалось обработать сон');
             }
 
             const data = await response.json();

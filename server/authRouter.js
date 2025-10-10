@@ -5,9 +5,9 @@ const authController = require('./authController');
 
 
 
-router.post("/registrationServer", authController.registration);
+router.post("/registration", authController.registration);
 
-router.post("/loginServer", authController.login);
+router.post("/login", authController.login);
 
 router.post('/getUser', authController.getUser);
 

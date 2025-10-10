@@ -2,6 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 require('dotenv').config();
 const createGigaChatClient = require('./GigaChat'); // ✅ импорт
 
@@ -11,7 +12,26 @@ console.log('createGigaChatClient — тип:', typeof createGigaChatClient);
 // Создаём клиент
 const askGigaChat = createGigaChatClient(); // ✅ вызываем функцию
 
-router.post('/submit', async (req, res) => {
+// Middleware для проверки аутентификации
+const authenticateToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (!token) {
+        return res.status(401).json({ error: 'Токен доступа не предоставлен' });
+    }
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_KEY);
+        req.user = decoded;
+        next();
+    } catch (error) {
+        console.error('Ошибка проверки токена:', error.message);
+        return res.status(403).json({ error: 'Недействительный токен' });
+    }
+};
+
+router.post('/submit', authenticateToken, async (req, res) => {
     const { dream, user } = req.body;
 
     // 🔹 Валидация сна
