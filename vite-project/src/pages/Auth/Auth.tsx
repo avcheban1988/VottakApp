@@ -1,6 +1,6 @@
 import cloud from '../../assets/img/Auth/cloud.svg';
 import styles from './Auth.module.css';
-import {NavLink, Outlet} from "react-router-dom";
+import {NavLink, Outlet, Link} from "react-router-dom";
 import cn from 'classnames';
 
 const Auth = () => {
@@ -9,9 +9,17 @@ const Auth = () => {
     return (
         <div className={styles.Auth}>
             <div className='container'>
+                {/* Кнопка "домой" */}
+                <Link to="/MainPage" className={styles.homeButton}>
+                    <div className={styles.homeIcon}>
+                        🏠
+                    </div>
+                </Link>
+
                 <div className={styles.cloud}>
                     <img src={cloud} alt='cloud'/>
                 </div>
+                
                 <div className={styles.choose}>
                     <NavLink
                         to='/Auth/Authorization'
@@ -31,6 +39,7 @@ const Auth = () => {
                         Зарегистрироваться
                     </NavLink>
                 </div>
+                
                 <div>
                     <Outlet/>
                 </div>

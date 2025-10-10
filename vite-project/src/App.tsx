@@ -13,7 +13,7 @@ import { NotificationProvider } from "./components/Notification/NotificationCont
 import { UserProvider } from "./components/Context/APIContext/UserContext.tsx";
 import { RequestProvider } from "./components/RequestContext/RequestContext.tsx";
 import { API_CONFIG } from "./config/api";
-import ComingSoon from "./components/ComingSoon/ComingSoon.tsx";
+// import ComingSoon from "./components/ComingSoon/ComingSoon.tsx";
 
 // Временный вывод для проверки переменных окружения
 console.log('API URL (env):', (import.meta as any).env?.VITE_API_URL);
