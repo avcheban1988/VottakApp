@@ -90,7 +90,7 @@ const Authorization = () => {
         setShowLoginError(false); // Сбрасываем состояние перед новым запросом
 
         try {
-            const response = await fetch(`${API_CONFIG.baseURL}/auth/loginServer`, {
+            const response = await fetch(`${API_CONFIG.baseURL}/auth/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
