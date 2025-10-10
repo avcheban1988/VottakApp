@@ -188,7 +188,7 @@ const Dreams = () => {
                                 <CommonText className={styles.noUpperCase}>{formattedResult}</CommonText>
                             </div>
                             <div className={styles.actionsRow}>
-                                <Button onClick={() => {
+                                <Button className={styles.againButton} onClick={() => {
                                     // Плавно скрываем результат
                                     setIsResultFadingOut(true);
                                     setTimeout(() => {
