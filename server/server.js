@@ -13,6 +13,7 @@ const { checkConnection, closeConnection } = require('./db');
 
 const app = express();
 const dreamsRouter = require('./routes/dreams');
+const taroRouter = require('./routes/taro');
 
 // Middleware
 app.use((req, res, next) => {
@@ -54,6 +55,7 @@ app.use(cookieParser());
 app.use('/auth', authRouter);
 app.use('/', horoscopeRouter);
 app.use('/dreams', dreamsRouter);
+app.use('/taro', taroRouter);
 
 // Определяем путь к статическим файлам с несколькими вариантами
 const possiblePaths = [

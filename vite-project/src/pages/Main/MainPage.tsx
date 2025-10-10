@@ -49,17 +49,19 @@ const MainPageContent = () => {
             <div className={styles.topSection}>
                 <h2 className={styles.greeting}>
                     {getTimeBasedGreeting()},{' '}
-                    <>
-                        {isAuthenticated ? (
-                            userData?.name
-                        ) : (
-                            <>
-                                Гость (<Link to="/Auth" style={{ color: '#4A90E2' }}>Войти</Link>)
-                            </>
-                        )}
-                    </>
-                    !
+                    {isAuthenticated ? userData?.name : 'Гость'}!
                 </h2>
+                
+                {!isAuthenticated && (
+                    <div className={styles.authButtonContainer}>
+                        <Link 
+                            to="/Auth" 
+                            className={styles.authButton}
+                        >
+                            Войти
+                        </Link>
+                    </div>
+                )}
 
                 <div className={styles.choosing}>
                     <Link to='/MainPage/horoscope' className={styles.noUnderline}>
@@ -102,6 +104,7 @@ const MainPageContent = () => {
                 <Outlet />
             </div>
 
+            {/* Модалка для ограничений */}
             <Modal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}

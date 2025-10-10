@@ -1,11 +1,268 @@
-import styles from './Taro.module.css'
+import { useState, useRef } from 'react';
+import styles from './Taro.module.css';
+import CommonText from '../../../components/CommonText/CommonText';
+import Button from '../../../components/Button/Button';
+import TextArea from '../../../components/TextArea/TextArea';
+import { useUser } from '../../../components/Context/APIContext/UserContext';
+import { useNotification } from '../../../components/Notification/NotificationContext';
+import Loader from '../../Loader/Loader';
+import Modal from '../../ModalWindow/Modal';
+import { API_CONFIG } from '../../../config/api';
+
+// Функция для получения изображения карты
+const getCardImage = (cardName: string): string => {
+    const imageMap: { [key: string]: string } = {
+        'Дурак': '/taro/cards/fool.jpg',
+        'Маг': '/taro/cards/Magician.jpg',
+        'Верховная Жрица': '/taro/cards/High Priestess.jpg',
+        'Императрица': '/taro/cards/Empress.jpg',
+        'Император': '/taro/cards/Emperor.jpg',
+        'Иерофант': '/taro/cards/Hierophant.jpg',
+        'Влюблённые': '/taro/cards/Lovers.jpg',
+        'Колесница': '/taro/cards/Chariot.jpg',
+        'Сила': '/taro/cards/Strength.jpg',
+        'Отшельник': '/taro/cards/Hermit.jpg',
+        'Колесо Фортуны': '/taro/cards/Wheel of Fortune.jpg',
+        'Справедливость': '/taro/cards/Justice.jpg',
+        'Повешенный': '/taro/cards/Hanged Man.jpg',
+        'Смерть': '/taro/cards/Death.jpg',
+        'Умеренность': '/taro/cards/Temperance.jpg',
+        'Дьявол': '/taro/cards/Devil.jpg',
+        'Башня': '/taro/cards/Tower.jpg',
+        'Звезда': '/taro/cards/Star.jpg',
+        'Луна': '/taro/cards/Moon.jpg',
+        'Солнце': '/taro/cards/Sun.jpg',
+        'Суд': '/taro/cards/Judgement.jpg',
+        'Мир': '/taro/cards/World.jpg'
+    };
+    
+    return imageMap[cardName] || '/taro/cards/fool.jpg';
+};
+
+// Тип для карты Таро
+interface TarotCard {
+    id: number;
+    name: string;
+    meaning: string;
+    advice: string;
+}
 
 const Taro = () => {
+    const { userData, isLoading: userLoading } = useUser();
+    const { showNotification } = useNotification();
+    
+    const [question, setQuestion] = useState('');
+    const [selectedCard, setSelectedCard] = useState<TarotCard | null>(null);
+    const [interpretation, setInterpretation] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [showResult, setShowResult] = useState(false);
+    const [isFormFadingOut, setIsFormFadingOut] = useState(false);
+    const [isResultFadingOut, setIsResultFadingOut] = useState(false);
+    const [isPremiumModal, setIsPremiumModal] = useState(false);
+    const [err, setErr] = useState(false);
+    const formRef = useRef<HTMLDivElement | null>(null);
+
+    const premiumModalShown = useRef(false);
+
+    if (userLoading) {
+        return <Loader />;
+    }
+
+    const isPremium = !!userData?.premium;
+    const isGuest = !userData;
+
+    const handleQuestionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const value = e.target.value;
+        setQuestion(value);
+
+        // Показываем модалку о премиум, если не премиум и ещё не показывали
+        if (!isPremium && !premiumModalShown.current) {
+            setIsPremiumModal(true);
+            premiumModalShown.current = true;
+        }
+
+        // Сбрасываем ошибку при вводе
+        if (err) setErr(false);
+    };
+
+    const drawCard = async () => {
+        if (!question.trim()) {
+            setErr(true);
+            showNotification('Опиши свою ситуацию или задай вопрос');
+            return;
+        }
+
+        if (!isPremium) {
+            setIsPremiumModal(true);
+            return;
+        }
+
+        setIsLoading(true);
+        setInterpretation('');
+
+        try {
+            const response = await fetch(`${API_CONFIG.baseURL}/taro/draw`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+                body: JSON.stringify({
+                    question: question,
+                    user: {
+                        name: userData?.name || 'Пользователь',
+                        gender: userData?.gender,
+                        age: userData?.age,
+                    },
+                }),
+            });
+
+            if (!response.ok) {
+                console.error('❌ Полная информация об ошибке:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: Object.fromEntries(response.headers)
+                });
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error || 'Не удалось получить толкование карты');
+            }
+
+            const data = await response.json();
+            setSelectedCard(data.card);
+            setInterpretation(data.interpretation);
+            
+            // Плавно скрываем форму
+            setIsFormFadingOut(true);
+            setTimeout(() => {
+                setShowResult(true);
+                setIsFormFadingOut(false);
+            }, 300);
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showNotification('Не удалось получить толкование карты');
+            setInterpretation('К сожалению, не удалось получить толкование карты. Попробуйте позже.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const resetReading = () => {
+        // Плавно скрываем результат
+        setIsResultFadingOut(true);
+        setTimeout(() => {
+            setQuestion('');
+            setSelectedCard(null);
+            setInterpretation('');
+            setShowResult(false);
+            setIsResultFadingOut(false);
+            // плавно прокручиваем к форме
+            requestAnimationFrame(() => {
+                formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }, 300);
+    };
+
+    const handleClosePremiumModal = () => {
+        setIsPremiumModal(false);
+    };
+
     return (
         <div className={styles.Taro}>
-            Taro
+            <div className="container">
+                <div className={styles.taroContent}>
+                    <CommonText>
+                        {userData?.name || 'Гость'}, расскажи мне о своей ситуации или задай вопрос
+                    </CommonText>
+
+                    {!showResult && (
+                        <div ref={formRef} className={`${styles.formWrapper} ${isFormFadingOut ? styles.fadeOut : ''}`}>
+                            <TextArea
+                                value={question}
+                                onChange={handleQuestionChange}
+                                placeholder="Опиши свою ситуацию или задай вопрос картам..."
+                                className={styles.questionTextarea}
+                                error={err}
+                                helperText={err ? 'Опиши свою ситуацию или задай вопрос' : undefined}
+                            />
+                            
+                            {isLoading ? (
+                                <Loader />
+                            ) : (
+                                <Button 
+                                    onClick={drawCard}
+                                    disabled={!isPremium || isLoading || isGuest || question.trim() === ''}
+                                >
+                                    Вытащить карту
+                                </Button>
+                            )}
+                        </div>
+                    )}
+
+                    {showResult && selectedCard && (
+                        <div className={`${styles.resultWrapper} ${isResultFadingOut ? styles.fadeOut : ''}`}>
+                            <div className={styles.cardDisplay}>
+                                <div className={styles.card}>
+                                    <div className={styles.cardName}>{selectedCard.name}</div>
+                                    <div className={styles.cardImage}>
+                                        <img 
+                                            src={getCardImage(selectedCard.name)} 
+                                            alt={selectedCard.name}
+                                            className={styles.cardImg}
+                                            onError={(e) => {
+                                                console.error('Ошибка загрузки изображения:', selectedCard.name);
+                                                // Можно добавить fallback изображение
+                                                e.currentTarget.style.display = 'none';
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className={styles.interpretation}>
+                                <div className={styles.interpretationText}>
+                                    {interpretation.split('\n').map((paragraph, index) => (
+                                        <p key={index} className={styles.paragraph}>
+                                            {paragraph}
+                                        </p>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            <div className={styles.actionsRow}>
+                                <Button onClick={resetReading}>
+                                    Задать новый вопрос
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Модалка: премиум */}
+                    <Modal
+                        text={
+                            <>
+                                Эта функция доступна только <br />
+                                <strong>с подпиской</strong>.<br />
+                                Но её легко
+                                <a
+                                    href="#subscribe"
+                                    className={styles.fakeLink}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        showNotification('Скоро будет доступна подписка!');
+                                        setIsPremiumModal(false);
+                                    }}
+                                >
+                                    подключить
+                                </a>
+                            </>
+                        }
+                        isOpen={isPremiumModal}
+                        onClose={handleClosePremiumModal}
+                    />
+                </div>
+            </div>
         </div>
-    )
-}
+    );
+};
 
 export default Taro;

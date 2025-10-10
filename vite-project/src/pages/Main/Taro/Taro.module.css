@@ -1,0 +1,220 @@
+.Taro {
+    display: flex;
+    justify-content: center;
+    animation: fadeIn 1s ease-in-out forwards;
+    padding: 20px 0;
+    box-sizing: border-box;
+}
+
+.taroContent {
+    background-color: #1f265e;
+    padding: 20px;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 600px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.formWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.questionTextarea {
+    border: 1px solid white !important;
+    margin: 0 auto !important; /* центрируем textarea */
+}
+
+.questionTextarea:focus {
+    border: 1px solid white !important;
+    box-shadow: none !important;
+}
+
+.resultWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin-top: 20px;
+    width: 100%;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.cardDisplay {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: linear-gradient(135deg, #2a2d5a, #1a1d3a);
+    border: 2px solid #4a55a2;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    min-width: 200px;
+    animation: cardReveal 0.8s ease-out;
+}
+
+.cardName {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #F6F1FB;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.cardImage {
+    margin: 15px 0;
+}
+
+.cardImg {
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease;
+}
+
+.cardImg:hover {
+    transform: scale(1.05);
+}
+
+.interpretation {
+    background-color: rgba(74, 85, 162, 0.1);
+    border: 1px solid rgba(74, 85, 162, 0.3);
+    border-radius: 15px;
+    padding: 20px;
+    width: 100%;
+    max-width: 500px;
+}
+
+.interpretation h3 {
+    font-family: 'Montserrat', sans-serif;
+    color: #F6F1FB;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.interpretation p {
+    font-family: 'Montserrat', sans-serif;
+    color: #E0E0E0;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+}
+
+.interpretationText {
+    width: 100%;
+}
+
+.paragraph {
+    text-transform: none;
+    font-size: 1rem;
+    line-height: 1.6;
+    text-align: left;
+    margin: 0 0 12px 0;
+    color: white;
+}
+
+.actionsRow {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-family: Montserrat, sans-serif;
+    text-transform: uppercase;
+}
+
+/* Анимации */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes cardReveal {
+    0% {
+        opacity: 0;
+        transform: scale(0.8) rotateY(180deg);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(0.9) rotateY(90deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotateY(0deg);
+    }
+}
+
+.fadeOut {
+    animation: fadeOut 0.3s ease-in forwards;
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+.fakeLink {
+    color: #2d89ef;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 8px;
+    display: inline-block;
+}
+
+.fakeLink:hover {
+    color: #1b6fc2;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .taroContent {
+        padding: 15px;
+        margin: 10px;
+    }
+    
+    .card {
+        min-width: 180px;
+        padding: 15px;
+    }
+    
+    .cardName {
+        font-size: 1.3rem;
+    }
+    
+    .cardPlaceholder {
+        padding: 30px 15px;
+        min-height: 100px;
+        font-size: 1rem;
+    }
+}

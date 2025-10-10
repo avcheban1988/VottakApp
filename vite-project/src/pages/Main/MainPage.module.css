@@ -82,3 +82,49 @@
         margin-top: -110vh;
     }
 }
+
+/* Контейнер для кнопки авторизации */
+.authButtonContainer {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+/* Стили для кнопки-ссылки авторизации */
+.authButton {
+    background: linear-gradient(135deg, #4A90E2, #357ABD);
+    color: white !important;
+    text-decoration: none;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 24px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: inline-block;
+    min-width: 120px;
+    text-align: center;
+}
+
+.authButton:hover {
+    background: linear-gradient(135deg, #357ABD, #2E6BA8);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+    color: white !important;
+    text-decoration: none;
+}
+
+.authButton:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 10px rgba(74, 144, 226, 0.3);
+}
+
+.authButton:visited {
+    color: white !important;
+}
