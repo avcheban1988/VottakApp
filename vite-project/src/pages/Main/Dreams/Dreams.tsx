@@ -1,6 +1,6 @@
 // Dreams.tsx
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import CommonText from '../../../components/CommonText/CommonText';
 import styles from './Dreams.module.css';
 import { Form } from 'react-router-dom';
@@ -11,6 +11,7 @@ import TextArea from '../../../components/TextArea/TextArea.tsx';
 import Loader from '../../Loader/Loader.tsx';
 import Modal from '../../ModalWindow/Modal.tsx';
 import { API_CONFIG } from '../../../config/api';
+// navigation is not required; we reveal the form and scroll to it
 
 const Dreams = () => {
     const { showNotification } = useNotification();
@@ -19,9 +20,12 @@ const Dreams = () => {
     const [dreamsDescription, setDreamsDescription] = useState('');
     const [err, setErr] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [modalOpen, setModalOpen] = useState(false);
-    const [modalText, setModalText] = useState('');
+    const [resultText, setResultText] = useState('');
+    const [showForm, setShowForm] = useState(true);
+    const [isFormFadingOut, setIsFormFadingOut] = useState(false);
+    const [isResultFadingOut, setIsResultFadingOut] = useState(false);
     const [isPremiumModal, setIsPremiumModal] = useState(false);
+    const formRef = useRef<HTMLDivElement | null>(null);
 
     const premiumModalShown = useRef(false);
 
@@ -46,9 +50,7 @@ const Dreams = () => {
         if (err) setErr(false);
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
+    const analyzeDream = async () => {
         if (dreamsDescription.trim() === '') {
             setErr(true);
             showNotification('Опиши свой сон');
@@ -61,7 +63,7 @@ const Dreams = () => {
         }
 
         setLoading(true);
-        setModalText(''); // сброс предыдущего ответа
+        setResultText('');
 
         try {
             const response = await fetch(`${API_CONFIG.baseURL}/dreams/submit`, {
@@ -91,23 +93,43 @@ const Dreams = () => {
             }
 
             const data = await response.json();
-            setModalText(data.result);
-            setModalOpen(true);
-            setDreamsDescription('');
+            setResultText(data.result);
+            // Плавно скрываем форму
+            setIsFormFadingOut(true);
+            setTimeout(() => {
+                setShowForm(false);
+                setIsFormFadingOut(false);
+            }, 300);
         } catch (error) {
             console.error('Ошибка:', error);
             showNotification('Не удалось отправить сон');
-            setModalText('К сожалению, не удалось проанализировать сон. Попробуйте позже.');
-            setModalOpen(true);
+            setResultText('К сожалению, не удалось проанализировать сон. Попробуйте позже.');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleCloseModal = () => {
-        setModalOpen(false);
-        setModalText(''); // очищаем при закрытии (опционально)
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        analyzeDream();
     };
+
+    // navigation is not used; keep user on the same page
+
+    const formattedResult = useMemo(() => {
+        if (!resultText) return null;
+        // Разбиваем по двойным переносам или по одинарным, формируем абзацы
+        const chunks = resultText
+            .split(/\n\n+/)
+            .flatMap(part => part.split(/\n+/))
+            .map(s => s.trim())
+            .filter(Boolean);
+        return chunks.map((para, idx) => (
+            <p key={idx} className={styles.paragraph}>{para}</p>
+        ));
+    }, [resultText]);
+
+    // Модальное окно результата больше не используется
 
     const handleClosePremiumModal = () => {
         setIsPremiumModal(false);
@@ -121,15 +143,30 @@ const Dreams = () => {
                         {userData?.name || 'Гость'}, расскажи мне, что тебе приснилось
                     </CommonText>
 
-                    <div className={styles.formWrapper}>
+                    {showForm && (
+                    <div ref={formRef} className={`${styles.formWrapper} ${isFormFadingOut ? styles.fadeOut : ''}`}>
                         <Form onSubmit={handleSubmit}>
-                            <TextArea
-                                value={dreamsDescription}
-                                onChange={handleTextChange}
-                                placeholder="Мне приснилось..."
-                                error={err}
-                                helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
-                            />
+                            <div className={styles.textareaGroup}>
+                                <TextArea
+                                    value={dreamsDescription}
+                                    onChange={handleTextChange}
+                                    placeholder="Мне приснилось..."
+                                    error={err}
+                                    helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
+                                    className={styles.dreamsTextArea}
+                                />
+
+                                <Button
+                                    type="button"
+                                    className={styles.clearButton}
+                                    onClick={() => {
+                                        setDreamsDescription('');
+                                        setErr(false);
+                                    }}
+                                >
+                                    очистить
+                                </Button>
+                            </div>
 
                             {loading ? (
                                 <Loader />
@@ -143,20 +180,40 @@ const Dreams = () => {
                             )}
                         </Form>
                     </div>
+                    )}
 
-                    {/* Модалка: просто текст ответа */}
-                    <Modal
-                        text={modalText}
-                        isOpen={modalOpen}
-                        onClose={handleCloseModal}
-                    />
+                    {resultText && (
+                        <div className={`${styles.answer} ${isResultFadingOut ? styles.fadeOut : ''}`}>
+                            <div className={styles.prediction}>
+                                <CommonText className={styles.noUpperCase}>{formattedResult}</CommonText>
+                            </div>
+                            <div className={styles.actionsRow}>
+                                <Button onClick={() => {
+                                    // Плавно скрываем результат
+                                    setIsResultFadingOut(true);
+                                    setTimeout(() => {
+                                        setShowForm(true);
+                                        setResultText('');
+                                        setIsResultFadingOut(false);
+                                        // плавно прокручиваем к форме
+                                        requestAnimationFrame(() => {
+                                            formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                        });
+                                    }, 300);
+                                }}>
+                                    попробовать еще раз
+                                </Button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Модалка: премиум */}
                     <Modal
                         text={
                             <>
                                 Эта функция доступна только <br />
-                                <strong>премиум-пользователям</strong>.<br />
+                                <strong>с подпиской</strong>.<br />
+                                Но её легко
                                 <a
                                     href="#subscribe"
                                     className={styles.fakeLink}
@@ -166,7 +223,7 @@ const Dreams = () => {
                                         setIsPremiumModal(false);
                                     }}
                                 >
-                                    Оформить подписку
+                                    подключить
                                 </a>
                             </>
                         }
