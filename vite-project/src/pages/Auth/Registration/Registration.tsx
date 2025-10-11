@@ -1,10 +1,10 @@
-import {useState, useEffect} from 'react';
-import {useNavigate} from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Loader from '../../Loader/Loader.tsx';
 import Button from '../../../components/Button/Button.tsx';
 import Modal from '../../ModalWindow/Modal.tsx';
 import styles from './Registration.module.css';
-import {useNotification} from '../../../components/Notification/NotificationContext.tsx';
+import { useNotification } from '../../../components/Notification/NotificationContext.tsx';
 import { API_CONFIG } from '../../../config/api';
 
 // Типы
@@ -56,7 +56,7 @@ const RegistrationForm = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [modalText, setModalText] = useState('');
 
-    const {showNotification} = useNotification();
+    const { showNotification } = useNotification();
     const navigate = useNavigate();
 
     // Валидация email
@@ -115,33 +115,33 @@ const RegistrationForm = () => {
             val = target.value;
         }
 
-        setFormData((prev) => ({...prev, [target.name]: val}));
+        setFormData((prev) => ({ ...prev, [target.name]: val }));
 
         // Если поле уже тронуто — сразу валидируем
         if (touched[target.name as keyof FormData]) {
             const error = validateField(target.name as keyof FormData, val);
-            setFormErrors((prev) => ({...prev, [target.name]: error}));
+            setFormErrors((prev) => ({ ...prev, [target.name]: error }));
 
             if (target.name === 'password' || target.name === 'confirmPassword') {
                 const confirmPasswordError = validateField('confirmPassword', formData.confirmPassword);
-                setFormErrors((prev) => ({...prev, confirmPassword: confirmPasswordError}));
+                setFormErrors((prev) => ({ ...prev, confirmPassword: confirmPasswordError }));
             }
         }
     };
 
     // Обработчик потери фокуса
     const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const {name} = e.target;
+        const { name } = e.target;
         if (!(name in formData)) return;
 
-        setTouched((prev) => ({...prev, [name]: true}));
+        setTouched((prev) => ({ ...prev, [name]: true }));
 
         const error = validateField(name as keyof FormData, formData[name as keyof FormData]);
-        setFormErrors((prev) => ({...prev, [name]: error}));
+        setFormErrors((prev) => ({ ...prev, [name]: error }));
 
         if (name === 'password' || name === 'confirmPassword') {
             const confirmPasswordError = validateField('confirmPassword', formData.confirmPassword);
-            setFormErrors((prev) => ({...prev, confirmPassword: confirmPasswordError}));
+            setFormErrors((prev) => ({ ...prev, confirmPassword: confirmPasswordError }));
         }
     };
 
@@ -173,33 +173,40 @@ const RegistrationForm = () => {
 
         setIsLoading(true);
         try {
-            const response = await fetch(`${API_CONFIG.baseURL}/auth/registrationServer`, {
+            const response = await fetch(`${API_CONFIG.baseURL}/auth/registration`, {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             });
 
-            const data = await response.json();
-
             if (!response.ok) {
-                throw new Error(data.message || 'Ошибка при регистрации');
+                const text = await response.text();
+                console.error("❌ Сервер вернул:", text);
+
+                // Извлекаем только текст ошибки из JSON
+                let errorMessage = 'Ошибка регистрации';
+                try {
+                    const errorData = JSON.parse(text);
+                    errorMessage = errorData.message || errorMessage;
+                } catch {
+                    errorMessage = text;
+                }
+
+                throw new Error(errorMessage);
             }
 
-            if (data.user) {
-                setModalText(data.message || 'Регистрация прошла успешно!');
-                setIsModalOpen(true);
-            } else {
-                throw new Error('Данные пользователя не получены');
-            }
+            const data = await response.json();
+            setModalText(data.message || 'Регистрация прошла успешно!');
+            setIsModalOpen(true);
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : 'Неизвестная ошибка';
-            console.error('Ошибка:', errorMessage);
-            setModalText(`Ошибка: ${errorMessage}`);
+            console.error('❌ Ошибка:', error);
+            setModalText((error as Error).message);
             setIsModalOpen(true);
         } finally {
             setIsLoading(false);
         }
     };
+
 
     // Рендер ошибки
     const renderError = (field: keyof FormData) => (
@@ -221,7 +228,7 @@ const RegistrationForm = () => {
 
     return (
         <div className={styles['registration-form']}>
-            {isLoading && <Loader/>}
+            {isLoading && <Loader />}
             <form onSubmit={handleSubmit} noValidate className={styles['form-container']}>
                 <div className={styles['form-group']}>
                     <label htmlFor="username" className={styles.label}>Имя:</label>
