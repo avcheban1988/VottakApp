@@ -1,4 +1,4 @@
-// Dreams.tsx
+// src/pages/Main/Dreams/Dreams.tsx
 
 import { useState, useRef, useMemo } from 'react';
 import CommonText from '../../../components/CommonText/CommonText';
@@ -11,12 +11,12 @@ import TextArea from '../../../components/TextArea/TextArea.tsx';
 import Loader from '../../Loader/Loader.tsx';
 import Modal from '../../ModalWindow/Modal.tsx';
 import { API_CONFIG } from '../../../config/api';
-// navigation is not required; we reveal the form and scroll to it
+import { useRequestContext } from '../../../components/RequestContext/RequestContext.tsx';
 
 const Dreams = () => {
     const { showNotification } = useNotification();
     const { userData, isLoading: userLoading } = useUser();
-
+    const { handleRequest, requestCount, setIsModalOpen } = useRequestContext();
     const [dreamsDescription, setDreamsDescription] = useState('');
     const [err, setErr] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -35,18 +35,17 @@ const Dreams = () => {
 
     const isPremium = !!userData?.premium;
     const isGuest = !userData;
+    const currentUserAuthenticated = !!userData;
 
     const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const value = e.target.value;
         setDreamsDescription(value);
 
-        // Показываем модалку о премиум, если не премиум и ещё не показывали
-        if (!isPremium && !premiumModalShown.current) {
+        if (!isPremium && currentUserAuthenticated && !premiumModalShown.current) {
             setIsPremiumModal(true);
             premiumModalShown.current = true;
         }
 
-        // Сбрасываем ошибку при вводе
         if (err) setErr(false);
     };
 
@@ -57,9 +56,28 @@ const Dreams = () => {
             return;
         }
 
-        if (!isPremium) {
+        // Авторизованный без премиума → премиум-модалка
+        if (!isPremium && currentUserAuthenticated) {
             setIsPremiumModal(true);
             return;
+        }
+
+        // Гость: проверяем лимит ДО отправки
+        if (isGuest) {
+            if (requestCount >= 1) {
+                setIsModalOpen(true);
+                return;
+            }
+            handleRequest(); // увеличиваем счётчик
+        }
+
+        // Формируем заголовки БЕЗ Authorization для гостей
+        const token = localStorage.getItem('token');
+        const headers: HeadersInit = {
+            'Content-Type': 'application/json',
+        };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
         }
 
         setLoading(true);
@@ -68,10 +86,7 @@ const Dreams = () => {
         try {
             const response = await fetch(`${API_CONFIG.baseURL}/dreams/submit`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                },
+                headers,
                 body: JSON.stringify({
                     dream: dreamsDescription,
                     user: {
@@ -83,10 +98,9 @@ const Dreams = () => {
             });
 
             if (!response.ok) {
-                console.error('❌ Полная информация об ошибке:', {
+                console.error('❌ Ошибка при отправке сна:', {
                     status: response.status,
                     statusText: response.statusText,
-                    headers: Object.fromEntries(response.headers)
                 });
                 const errorData = await response.json().catch(() => ({}));
                 throw new Error(errorData.error || 'Не удалось обработать сон');
@@ -94,7 +108,7 @@ const Dreams = () => {
 
             const data = await response.json();
             setResultText(data.result);
-            // Плавно скрываем форму
+
             setIsFormFadingOut(true);
             setTimeout(() => {
                 setShowForm(false);
@@ -109,16 +123,13 @@ const Dreams = () => {
         }
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         analyzeDream();
     };
 
-    // navigation is not used; keep user on the same page
-
     const formattedResult = useMemo(() => {
         if (!resultText) return null;
-        // Разбиваем по двойным переносам или по одинарным, формируем абзацы
         const chunks = resultText
             .split(/\n\n+/)
             .flatMap(part => part.split(/\n+/))
@@ -128,8 +139,6 @@ const Dreams = () => {
             <p key={idx} className={styles.paragraph}>{para}</p>
         ));
     }, [resultText]);
-
-    // Модальное окно результата больше не используется
 
     const handleClosePremiumModal = () => {
         setIsPremiumModal(false);
@@ -144,42 +153,42 @@ const Dreams = () => {
                     </CommonText>
 
                     {showForm && (
-                    <div ref={formRef} className={`${styles.formWrapper} ${isFormFadingOut ? styles.fadeOut : ''}`}>
-                        <Form onSubmit={handleSubmit}>
-                            <div className={styles.textareaGroup}>
-                                <TextArea
-                                    value={dreamsDescription}
-                                    onChange={handleTextChange}
-                                    placeholder="Мне приснилось..."
-                                    error={err}
-                                    helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
-                                    className={styles.dreamsTextArea}
-                                />
+                        <div ref={formRef} className={`${styles.formWrapper} ${isFormFadingOut ? styles.fadeOut : ''}`}>
+                            <Form onSubmit={handleSubmit}>
+                                <div className={styles.textareaGroup}>
+                                    <TextArea
+                                        value={dreamsDescription}
+                                        onChange={handleTextChange}
+                                        placeholder="Мне приснилось..."
+                                        error={err}
+                                        helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
+                                        className={styles.dreamsTextArea}
+                                    />
 
-                                <Button
-                                    type="button"
-                                    className={styles.clearButton}
-                                    onClick={() => {
-                                        setDreamsDescription('');
-                                        setErr(false);
-                                    }}
-                                >
-                                    очистить
-                                </Button>
-                            </div>
+                                    <Button
+                                        type="button"
+                                        className={styles.clearButton}
+                                        onClick={() => {
+                                            setDreamsDescription('');
+                                            setErr(false);
+                                        }}
+                                    >
+                                        очистить
+                                    </Button>
+                                </div>
 
-                            {loading ? (
-                                <Loader />
-                            ) : (
-                                <Button
-                                    type="submit"
-                                    disabled={!isPremium || loading || isGuest || dreamsDescription.trim() === ''}
-                                >
-                                    ОТПРАВИТЬ
-                                </Button>
-                            )}
-                        </Form>
-                    </div>
+                                {loading ? (
+                                    <Loader />
+                                ) : (
+                                    <Button
+                                        type="submit"
+                                        disabled={loading || dreamsDescription.trim() === ''}
+                                    >
+                                        ОТПРАВИТЬ
+                                    </Button>
+                                )}
+                            </Form>
+                        </div>
                     )}
 
                     {resultText && (
@@ -189,13 +198,11 @@ const Dreams = () => {
                             </div>
                             <div className={styles.actionsRow}>
                                 <Button className={styles.againButton} onClick={() => {
-                                    // Плавно скрываем результат
                                     setIsResultFadingOut(true);
                                     setTimeout(() => {
                                         setShowForm(true);
                                         setResultText('');
                                         setIsResultFadingOut(false);
-                                        // плавно прокручиваем к форме
                                         requestAnimationFrame(() => {
                                             formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                         });

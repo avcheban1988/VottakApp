@@ -1,15 +1,22 @@
+// src/pages/Auth/ResetPassword/ResetPassword.tsx
+
 import { useState } from 'react';
-import {Link, useSearchParams} from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import styles from './ResetPassword.module.css';
 import cloud from '../../../assets/img/ResetPassword/bg.svg';
 import Button from "../../../components/Button/Button.tsx";
 import { API_CONFIG } from '../../../config/api';
+
+// Иконки глаза (можно заменить на свои)
+import openEyeIcon from '../../../assets/icons/open-eye-icon.png';
+import closedEyeIcon from '../../../assets/icons/closed-eye-icon.png';
 
 const ResetPassword = () => {
     const [searchParams] = useSearchParams();
     const token = searchParams.get('token');
 
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false); // 👁️ Управление видимостью
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
 
@@ -43,6 +50,10 @@ const ResetPassword = () => {
         }
     };
 
+    const toggleShowPassword = () => {
+        setShowPassword(prev => !prev);
+    };
+
     return (
         <div className={styles.ResetPassword}>
             <div className={styles.container}>
@@ -52,14 +63,32 @@ const ResetPassword = () => {
                 <form className={styles.form} onSubmit={handleSubmit}>
                     <h1>Сброс пароля</h1>
                     <p>Введите новый пароль</p>
-                    <input
-                        type="password"
-                        placeholder="Новый пароль"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className={styles.input}
-                    />
+
+                    {/* 🔒 Поле с иконкой глаза */}
+                    <div className={styles.passwordWrapper}>
+                        <input
+                            type={showPassword ? 'text' : 'password'}
+                            placeholder="Новый пароль"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className={styles.input}
+                        />
+                        <button
+                            type="button"
+                            onClick={toggleShowPassword}
+                            className={styles.showPasswordButton}
+                            aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                        >
+                            <img
+                                src={showPassword ? openEyeIcon : closedEyeIcon}
+                                alt=""
+                                className={styles.eyeIcon}
+                            />
+                        </button>
+                    </div>
+
                     <Button type="submit" className={styles.button}>Сбросить</Button>
+
                     {message && <p className={styles.success}>{message}</p>}
                     {message && (
                         <p className={styles.link}>

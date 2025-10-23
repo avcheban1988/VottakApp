@@ -66,6 +66,9 @@
     text-align: center;
     color: #F6F1FB;
     margin-left: 10px;
+    display: flex;
+    align-items: center;
+    margin-top: 15px;
 }
 
 .checkbox {
@@ -149,4 +152,13 @@
         font-size: 0.85rem;
         margin-left: 5px;
     }
+}
+
+.policytext {
+    font-family: Montserrat, sans-serif;
+    text-align: center;
+    color: #F6F1FB;
+    margin: 0;
+    cursor: pointer;
+    text-decoration: underline;
 }

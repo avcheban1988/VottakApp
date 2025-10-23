@@ -110,9 +110,9 @@ const MainPageContent = () => {
                 onClose={() => setIsModalOpen(false)}
                 text={
                     <>
-                        Без регистрации можно делать только 1 запрос в сутки.
+                        Беcплатно можно делать только 1 запрос в месяц.
                         <br /><br />
-                        После авторизации — ограничений нет.
+                        Если нужно больше, вы можете приобрести звезды.
                         <br /><br />
                         <span
                             style={{ color: '#4A90E2', cursor: 'pointer', textDecoration: 'underline' }}

@@ -1,3 +1,5 @@
+// src/pages/Main/Taro/Taro.tsx
+
 import { useState, useRef } from 'react';
 import styles from './Taro.module.css';
 import CommonText from '../../../components/CommonText/CommonText';
@@ -8,8 +10,8 @@ import { useNotification } from '../../../components/Notification/NotificationCo
 import Loader from '../../Loader/Loader';
 import Modal from '../../ModalWindow/Modal';
 import { API_CONFIG } from '../../../config/api';
+import { useRequestContext } from '../../../components/RequestContext/RequestContext.tsx';
 
-// Функция для получения изображения карты
 const getCardImage = (cardName: string): string => {
     const imageMap: { [key: string]: string } = {
         'Дурак': '/taro/cards/fool.jpg',
@@ -35,11 +37,9 @@ const getCardImage = (cardName: string): string => {
         'Суд': '/taro/cards/Judgement.jpg',
         'Мир': '/taro/cards/World.jpg'
     };
-    
     return imageMap[cardName] || '/taro/cards/fool.jpg';
 };
 
-// Тип для карты Таро
 interface TarotCard {
     id: number;
     name: string;
@@ -50,7 +50,8 @@ interface TarotCard {
 const Taro = () => {
     const { userData, isLoading: userLoading } = useUser();
     const { showNotification } = useNotification();
-    
+    const { handleRequest, requestCount, setIsModalOpen } = useRequestContext();
+
     const [question, setQuestion] = useState('');
     const [selectedCard, setSelectedCard] = useState<TarotCard | null>(null);
     const [interpretation, setInterpretation] = useState('');
@@ -70,18 +71,17 @@ const Taro = () => {
 
     const isPremium = !!userData?.premium;
     const isGuest = !userData;
+    const currentUserAuthenticated = !!userData;
 
     const handleQuestionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const value = e.target.value;
         setQuestion(value);
 
-        // Показываем модалку о премиум, если не премиум и ещё не показывали
-        if (!isPremium && !premiumModalShown.current) {
+        if (!isPremium && currentUserAuthenticated && !premiumModalShown.current) {
             setIsPremiumModal(true);
             premiumModalShown.current = true;
         }
 
-        // Сбрасываем ошибку при вводе
         if (err) setErr(false);
     };
 
@@ -92,9 +92,28 @@ const Taro = () => {
             return;
         }
 
-        if (!isPremium) {
+        // Авторизованный без премиума → премиум-модалка
+        if (!isPremium && currentUserAuthenticated) {
             setIsPremiumModal(true);
             return;
+        }
+
+        // Гость: проверяем лимит ДО отправки
+        if (isGuest) {
+            if (requestCount >= 1) {
+                setIsModalOpen(true);
+                return;
+            }
+            handleRequest(); // увеличиваем счётчик
+        }
+
+        // Формируем заголовки БЕЗ Authorization для гостей
+        const token = localStorage.getItem('token');
+        const headers: HeadersInit = {
+            'Content-Type': 'application/json',
+        };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
         }
 
         setIsLoading(true);
@@ -103,10 +122,7 @@ const Taro = () => {
         try {
             const response = await fetch(`${API_CONFIG.baseURL}/taro/draw`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                },
+                headers,
                 body: JSON.stringify({
                     question: question,
                     user: {
@@ -118,10 +134,9 @@ const Taro = () => {
             });
 
             if (!response.ok) {
-                console.error('❌ Полная информация об ошибке:', {
+                console.error('❌ Ошибка при запросе карты:', {
                     status: response.status,
                     statusText: response.statusText,
-                    headers: Object.fromEntries(response.headers)
                 });
                 const errorData = await response.json().catch(() => ({}));
                 throw new Error(errorData.error || 'Не удалось получить толкование карты');
@@ -130,8 +145,7 @@ const Taro = () => {
             const data = await response.json();
             setSelectedCard(data.card);
             setInterpretation(data.interpretation);
-            
-            // Плавно скрываем форму
+
             setIsFormFadingOut(true);
             setTimeout(() => {
                 setShowResult(true);
@@ -147,7 +161,6 @@ const Taro = () => {
     };
 
     const resetReading = () => {
-        // Плавно скрываем результат
         setIsResultFadingOut(true);
         setTimeout(() => {
             setQuestion('');
@@ -155,7 +168,6 @@ const Taro = () => {
             setInterpretation('');
             setShowResult(false);
             setIsResultFadingOut(false);
-            // плавно прокручиваем к форме
             requestAnimationFrame(() => {
                 formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
@@ -190,7 +202,7 @@ const Taro = () => {
                             ) : (
                                 <Button 
                                     onClick={drawCard}
-                                    disabled={!isPremium || isLoading || isGuest || question.trim() === ''}
+                                    disabled={isLoading || question.trim() === ''}
                                 >
                                     Вытащить карту
                                 </Button>
@@ -209,8 +221,6 @@ const Taro = () => {
                                             alt={selectedCard.name}
                                             className={styles.cardImg}
                                             onError={(e) => {
-                                                console.error('Ошибка загрузки изображения:', selectedCard.name);
-                                                // Можно добавить fallback изображение
                                                 e.currentTarget.style.display = 'none';
                                             }}
                                         />

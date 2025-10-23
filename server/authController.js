@@ -23,7 +23,7 @@ if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     throw new Error('Почтовые учетные данные не указаны в .env');
 }
 
-const {checkConnection, pool} = require("./db.js");
+const { checkConnection, pool } = require("./db.js");
 
 const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
@@ -39,8 +39,8 @@ const transporter = nodemailer.createTransport({
 });
 
 const generateToken = (id, premium) => {
-    const payload = {id, premium};
-    return jwt.sign(payload, process.env.JWT_KEY, {expiresIn: '14d'});
+    const payload = { id, premium };
+    return jwt.sign(payload, process.env.JWT_KEY, { expiresIn: '14d' });
 }
 
 class AuthController {
@@ -55,10 +55,10 @@ class AuthController {
 
     async registration(req, res) {
         try {
-            const {username, password, email, birthdate, premium, gender} = req.body;
+            const { username, password, email, birthdate, premium, gender } = req.body;
 
             if (!username || !password || !email || !birthdate || !gender) {
-                return res.status(400).json({message: "Неверные данные для регистрации"});
+                return res.status(400).json({ message: "Неверные данные для регистрации" });
             }
 
             await checkConnection();
@@ -67,11 +67,11 @@ class AuthController {
             pool.query(checkQuery, [email], (error, results) => {
                 if (error) {
                     console.error(error);
-                    return res.status(500).json({message: "Ошибка базы данных"});
+                    return res.status(500).json({ message: "Ошибка базы данных" });
                 }
 
                 if (results.length > 0) {
-                    return res.status(400).json({message: "Пользователь с таким email уже зарегистрирован"});
+                    return res.status(400).json({ message: "Пользователь с таким email уже зарегистрирован" });
                 }
 
                 const hashPassword = bcrypt.hashSync(password, 3);
@@ -87,7 +87,7 @@ class AuthController {
                 }, (error, results) => {
                     if (error) {
                         console.error(error);
-                        return res.status(500).json({message: "Ошибка создания пользователя"});
+                        return res.status(500).json({ message: "Ошибка создания пользователя" });
                     }
 
                     const user = {
@@ -112,13 +112,13 @@ class AuthController {
             });
         } catch (e) {
             console.error(e);
-            res.status(500).json({message: 'Ошибка регистрации'});
+            res.status(500).json({ message: 'Ошибка регистрации' });
         }
     }
 
     async login(req, res) {
         try {
-            const {email, password} = req.body;
+            const { email, password } = req.body;
 
             await checkConnection();
             const query = 'SELECT * FROM users WHERE email = ?';
@@ -126,11 +126,11 @@ class AuthController {
             pool.query(query, [email], (error, results) => {
                 if (error) {
                     console.error(error);
-                    return res.status(500).json({message: "Ошибка базы данных", error: error.message});
+                    return res.status(500).json({ message: "Ошибка базы данных", error: error.message });
                 }
 
                 if (results.length === 0) {
-                    return res.status(400).json({message: "Пользователь с email не найден"});
+                    return res.status(400).json({ message: "Пользователь с email не найден" });
                 }
 
                 const user = results[0];
@@ -138,7 +138,7 @@ class AuthController {
                 const isPasswordValid = bcrypt.compareSync(password, user.password_hash);
 
                 if (!isPasswordValid) {
-                    return res.status(400).json({message: "Неверный пароль"});
+                    return res.status(400).json({ message: "Неверный пароль" });
                 }
                 console.log(user)
                 const token = generateToken(user.user_id, user.premium);
@@ -158,17 +158,17 @@ class AuthController {
             });
         } catch (e) {
             console.error(e);
-            res.status(500).json({message: 'Ошибка авторизации'});
+            res.status(500).json({ message: 'Ошибка авторизации' });
         }
     }
 
     async getUser(req, res) {
         try {
             console.log('Получен запрос getUser:', req.body);
-            const {email} = req.body;
+            const { email } = req.body;
 
             if (!email) {
-                return res.status(400).json({message: "Email не указан"});
+                return res.status(400).json({ message: "Email не указан" });
             }
 
             await checkConnection();
@@ -177,7 +177,7 @@ class AuthController {
             pool.query(query, [email], async (error, results) => {
                 if (error) {
                     console.error(error);
-                    return res.status(500).json({message: "Ошибка базы данных"});
+                    return res.status(500).json({ message: "Ошибка базы данных" });
                 }
 
                 if (results.length === 0) {
@@ -190,7 +190,7 @@ class AuthController {
                 const user = results[0];
 
                 try {
-                    await this.sendEmail(user.email, user.id);
+                    await this.sendEmail(user.email, user.user_id);
                     return res.status(200).json({
                         message: "Пользователь найден. Письмо отправлено.",
                         found: true,
@@ -216,16 +216,20 @@ class AuthController {
             });
         } catch (e) {
             console.error(e);
-            res.status(500).json({message: 'Ошибка поиска пользователя'});
+            res.status(500).json({ message: 'Ошибка поиска пользователя' });
         }
     }
 
     async sendEmail(toEmail, userId) {
         try {
             console.log(`Попытка отправки письма на ${toEmail}`);
+            console.log('📧 sendEmail вызван для:', { toEmail, userId, type: typeof userId });
+            if (!userId) {
+                throw new Error('userId не передан в sendEmail');
+            }
             await transporter.verify();
 
-            const token = jwt.sign({id: userId}, process.env.JWT_KEY, {expiresIn: '15m'});
+            const token = jwt.sign({ id: userId }, process.env.JWT_KEY, { expiresIn: '15m' });
             const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${token}`;
 
             const mailOptions = {
@@ -251,34 +255,49 @@ class AuthController {
 
     async resetPassword(req, res) {
         try {
-            const {token, newPassword} = req.body;
+            const { token, newPassword } = req.body;
 
             if (!token || !newPassword) {
-                return res.status(400).json({message: "Токен или пароль не указан"});
+                return res.status(400).json({ message: "Токен или пароль не указан" });
             }
 
             let decoded;
             try {
                 decoded = jwt.verify(token, process.env.JWT_KEY);
             } catch (err) {
-                return res.status(401).json({message: "Недействительный или просроченный токен"});
+                return res.status(401).json({ message: "Недействительный или просроченный токен" });
+            }
+            console.log('Декодированный токен:', decoded);
+            console.log('Ищем user_id =', decoded.id);
+            // В токене лежит `id`, но в БД колонка называется `user_id`
+            // Мы предполагаем, что decoded.id === значение user_id в БД
+            const userIdFromToken = Number(decoded.id);
+            if (isNaN(userIdFromToken)) {
+                return res.status(400).json({ message: "Некорректный ID в токене" });
             }
 
-            const userId = decoded.id;
             const hashPassword = bcrypt.hashSync(newPassword, 3);
             const updateQuery = 'UPDATE users SET password_hash = ? WHERE user_id = ?';
 
             await checkConnection();
-            pool.query(updateQuery, [hashPassword, userId], (err, result) => {
+            pool.query(updateQuery, [hashPassword, userIdFromToken], (err, result) => {
                 if (err) {
-                    console.error(err);
-                    return res.status(500).json({message: "Ошибка при обновлении пароля"});
+                    console.error('Ошибка SQL при сбросе пароля:', err);
+                    return res.status(500).json({ message: "Ошибка при обновлении пароля" });
                 }
-                res.status(200).json({message: "Пароль успешно обновлен"});
+
+                // 🔍 КРИТИЧЕСКАЯ ПРОВЕРКА: сколько строк обновлено?
+                if (result.affectedRows === 0) {
+                    console.warn(`⚠️ Не найден пользователь с user_id = ${userIdFromToken}`);
+                    return res.status(404).json({ message: "Пользователь не найден. Возможно, токен устарел." });
+                }
+
+                console.log(`✅ Пароль успешно обновлён для user_id = ${userIdFromToken}`);
+                res.status(200).json({ message: "Пароль успешно обновлен" });
             });
         } catch (err) {
-            console.error(err);
-            res.status(500).json({message: "Внутренняя ошибка сервера"});
+            console.error('Критическая ошибка в resetPassword:', err);
+            res.status(500).json({ message: "Внутренняя ошибка сервера" });
         }
     }
 
@@ -286,7 +305,7 @@ class AuthController {
         try {
             const token = req.headers.authorization?.split(' ')[1];
             if (!token) {
-                return res.status(401).json({message: "Токен не предоставлен"});
+                return res.status(401).json({ message: "Токен не предоставлен" });
             }
 
             let decoded;
@@ -302,7 +321,7 @@ class AuthController {
             // Проверяем, что в токене действительно есть id
             if (!decoded.id) {
                 console.error("ID отсутствует в токене:", decoded);
-                return res.status(401).json({message: "Некорректный токен: отсутствует ID"});
+                return res.status(401).json({ message: "Некорректный токен: отсутствует ID" });
             }
 
             await checkConnection();

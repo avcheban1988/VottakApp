@@ -1,7 +1,9 @@
+// src/pages/Auth/Authorization/Authorization.tsx
+
 import styles from './Authorization.module.css';
 import Loader from "../../Loader/Loader.tsx";
 import { useState } from "react";
-import {Link, useNavigate} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Modal from "../../ModalWindow/Modal.tsx";
 import Button from "../../../components/Button/Button.tsx";
 import openEyeIcon from '../../../assets/icons/open-eye-icon.png';
@@ -10,12 +12,6 @@ import classNames from 'classnames';
 import { API_CONFIG } from '../../../config/api';
 
 const Authorization = () => {
-
-    const [showLoginError, setShowLoginError] = useState(false);
-
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalText, setModalText] = useState('');
-
     const [formData, setFormData] = useState({
         email: '',
         password: '',
@@ -32,6 +28,8 @@ const Authorization = () => {
     });
 
     const [isLoading, setIsLoading] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalText, setModalText] = useState('');
     const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate();
@@ -82,47 +80,37 @@ const Authorization = () => {
 
         if (emailError || passwordError) {
             setFormErrors({ email: emailError, password: passwordError });
-            setShowLoginError(false); // Скрываем сообщение об ошибке входа при валидационных ошибках
             return;
         }
 
         setIsLoading(true);
-        setShowLoginError(false); // Сбрасываем состояние перед новым запросом
 
         try {
             const response = await fetch(`${API_CONFIG.baseURL}/auth/login`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             });
 
             const data = await response.json();
 
-            if (response.ok) {
-                console.log('Ответ от сервера:', data);
-                if (data.message === "Авторизация успешна") {
-                    const token = data.token;
-                    if (token) {
-                        localStorage.setItem('token', token);
-                        navigate('/MainPage');
-                    } else {
-                        setModalText('Ошибка: токен не получен');
-                        setIsModalOpen(true);
-                    }
+            if (response.ok && data.message === "Авторизация успешна") {
+                const token = data.token;
+                if (token) {
+                    localStorage.setItem('token', token);
+                    navigate('/MainPage');
+                } else {
+                    setModalText('Ошибка: токен не получен');
+                    setIsModalOpen(true);
                 }
             } else {
-                // Показываем сообщение "Не удается войти?" при ошибках авторизации
-                if (data.message.includes("email") || data.message.includes("парол")) {
-                    setShowLoginError(true);
-                }
-                setModalText(data.message || 'Ошибка при запросе на сервер');
+                // Показываем общую ошибку (например, "Неверный email или пароль")
+                setModalText(data.message || 'Ошибка при авторизации');
                 setIsModalOpen(true);
             }
         } catch (error) {
             console.error('Ошибка при отправке запроса:', error);
-            setModalText('Ошибка при отправке запроса');
+            setModalText('Ошибка подключения к серверу');
             setIsModalOpen(true);
         } finally {
             setIsLoading(false);
@@ -179,15 +167,15 @@ const Authorization = () => {
                             type="button"
                             onClick={toggleShowPassword}
                             className={styles.showPasswordButton}
+                            aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
                         >
                             <img
                                 src={showPassword ? openEyeIcon : closedEyeIcon}
-                                alt={showPassword ? "Скрыть" : "Показать"}
+                                alt=""
                                 className={styles.eyeIcon}
                             />
                         </button>
                     </div>
-
                     {renderError('password')}
                 </div>
 
@@ -199,16 +187,14 @@ const Authorization = () => {
                     {isLoading ? 'Загрузка...' : 'Войти'}
                 </Button>
 
-                {showLoginError && (
-                    <div className={styles.loginError}>
-                        <Link to="/ForgotPassword" className={styles.forgotPasswordLink}>
-                            Не удается войти?
-                        </Link>
-                    </div>
-                )}
-
-
+                {/* ✅ ВСЕГДА видимая ссылка — без условия */}
+                <div className={styles.loginError}>
+                    <Link to="/ForgotPassword" className={styles.forgotPasswordLink}>
+                        Не удается войти?
+                    </Link>
+                </div>
             </form>
+
             <Modal
                 isOpen={isModalOpen}
                 text={modalText}

@@ -2,58 +2,42 @@
 
 const express = require('express');
 const router = express.Router();
-const jwt = require('jsonwebtoken');
-require('dotenv').config();
-const createGigaChatClient = require('./GigaChat'); // ✅ импорт
+const createGigaChatClient = require('./GigaChat');
+const optionalAuth = require('./optionalAuth'); // ← новый middleware
 
-// 🔥 Проверка:
-console.log('createGigaChatClient — тип:', typeof createGigaChatClient);
+const askGigaChat = createGigaChatClient();
 
-// Создаём клиент
-const askGigaChat = createGigaChatClient(); // ✅ вызываем функцию
-
-// Middleware для проверки аутентификации
-const authenticateToken = (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-
-    if (!token) {
-        return res.status(401).json({ error: 'Токен доступа не предоставлен' });
-    }
-
-    try {
-        const decoded = jwt.verify(token, process.env.JWT_KEY);
-        req.user = decoded;
-        next();
-    } catch (error) {
-        console.error('Ошибка проверки токена:', error.message);
-        return res.status(403).json({ error: 'Недействительный токен' });
-    }
-};
-
-router.post('/submit', authenticateToken, async (req, res) => {
-    const { dream, user } = req.body;
+// УБРАЛИ authenticateToken!
+router.post('/submit', optionalAuth, async (req, res) => {
+    const { dream, user: clientUser } = req.body;
 
     // 🔹 Валидация сна
     if (!dream || typeof dream !== 'string' || dream.trim().length === 0) {
         return res.status(400).json({ error: 'Сон не указан или некорректен' });
     }
-
     if (dream.length > 500) {
         return res.status(400).json({ error: 'Сон слишком длинный (макс. 500 символов)' });
     }
 
-    // 🔹 Безопасное извлечение данных пользователя
-    const name = typeof user?.name === 'string' && user.name.trim() !== ''
-        ? user.name.trim()
-        : 'Дорогой пользователь';
+    // 🔹 Определяем данные пользователя: сначала из токена (если есть), потом из тела запроса
+    let name, age, gender;
 
-    const age = user?.age ? Number(user.age) : null;
-    const gender = ['мужской', 'женский'].includes(user?.gender)
-        ? user.gender
-        : 'не указан';
+    if (req.user) {
+        // Авторизованный — берём из токена
+        name = req.user.name || 'Дорогой пользователь';
+        age = req.user.age || null;
+        gender = req.user.gender || 'не указан';
+    } else {
+        // Гость — берём из тела запроса (как раньше)
+        name = typeof clientUser?.name === 'string' && clientUser.name.trim() !== ''
+            ? clientUser.name.trim()
+            : 'Дорогой пользователь';
+        age = clientUser?.age ? Number(clientUser.age) : null;
+        gender = ['мужской', 'женский'].includes(clientUser?.gender)
+            ? clientUser.gender
+            : 'не указан';
+    }
 
-    // 🔹 Формируем возрастную категорию
     let ageGroup = 'взрослый';
     if (age && age < 18) ageGroup = 'подросток/ребёнок';
     if (age && age > 60) ageGroup = 'пожилой';

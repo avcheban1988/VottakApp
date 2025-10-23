@@ -23,11 +23,11 @@ interface QuestionProps {
 
 const Question = ({ onSignSelect }: QuestionProps) => {
     const { handleRequest } = useRequestContext();
-    const isAuthenticated = !!localStorage.getItem('token'); // ← получаем актуальный статус
+    // const isAuthenticated = !!localStorage.getItem('token'); // ← получаем актуальный статус
 
     const handleSignClick = (signId: string) => {
         onSignSelect(signId);      // Передаём выбор знака в Horoscope
-        handleRequest(isAuthenticated);           // Увеличиваем счётчик запросов
+        handleRequest();           // Увеличиваем счётчик запросов
     };
 
     return (

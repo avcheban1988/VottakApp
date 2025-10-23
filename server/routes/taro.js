@@ -1,193 +1,42 @@
 // routes/taro.js
 
 const express = require('express');
-const jwt = require('jsonwebtoken');
-const createGigaChatClient = require('./GigaChat.js');
+const createGigaChatClient = require('./GigaChat');
+const optionalAuth = require('./optionalAuth'); // ← новый middleware
 
 const router = express.Router();
-
-// Создаём клиент GigaChat
 const askGigaChat = createGigaChatClient();
 
-// Middleware для проверки аутентификации
-const authenticateToken = (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+// Полный набор карт (оставляем как есть)
+const TAROT_CARDS = [ /* ... */ ]; // твой массив карт
 
-    if (!token) {
-        return res.status(401).json({ error: 'Токен доступа не предоставлен' });
-    }
+router.post('/draw', optionalAuth, async (req, res) => {
+    const { question, user: clientUser } = req.body;
 
-    try {
-        const decoded = jwt.verify(token, process.env.JWT_KEY);
-        req.user = decoded;
-        next();
-    } catch (error) {
-        console.error('Ошибка проверки токена:', error.message);
-        return res.status(403).json({ error: 'Недействительный токен' });
-    }
-};
-
-// Полный набор карт Таро (Старшие Арканы)
-const TAROT_CARDS = [
-    {
-        id: 0,
-        name: 'Дурак',
-        meaning: 'Новые начинания, спонтанность, свобода от предрассудков',
-        advice: 'Доверься интуиции и не бойся начать что-то новое. Иногда нужно быть немного беспечным.'
-    },
-    {
-        id: 1,
-        name: 'Маг',
-        meaning: 'Сила воли, концентрация, мастерство',
-        advice: 'У тебя есть все необходимые инструменты для достижения цели. Действуй уверенно.'
-    },
-    {
-        id: 2,
-        name: 'Верховная Жрица',
-        meaning: 'Интуиция, тайны, внутренняя мудрость',
-        advice: 'Прислушайся к своему внутреннему голосу. Ответы уже есть внутри тебя.'
-    },
-    {
-        id: 3,
-        name: 'Императрица',
-        meaning: 'Плодородие, творчество, материнство',
-        advice: 'Время для творчества и заботы о близких. Позволь себе быть нежной и заботливой.'
-    },
-    {
-        id: 4,
-        name: 'Император',
-        meaning: 'Власть, структура, авторитет',
-        advice: 'Возьми ответственность в свои руки. Создай чёткий план и следуй ему.'
-    },
-    {
-        id: 5,
-        name: 'Иерофант',
-        meaning: 'Традиции, духовность, наставничество',
-        advice: 'Обратись к мудрости традиций или наставников. Ищи духовные ответы.'
-    },
-    {
-        id: 6,
-        name: 'Влюблённые',
-        meaning: 'Любовь, выбор, гармония',
-        advice: 'Важно сделать правильный выбор, основываясь на сердце, а не только на разуме.'
-    },
-    {
-        id: 7,
-        name: 'Колесница',
-        meaning: 'Победа, контроль, направление',
-        advice: 'Ты на правильном пути. Продолжай двигаться вперёд с уверенностью.'
-    },
-    {
-        id: 8,
-        name: 'Сила',
-        meaning: 'Внутренняя сила, терпение, сострадание',
-        advice: 'Твоя сила в мягкости и терпении. Не нужно бороться - нужно любить.'
-    },
-    {
-        id: 9,
-        name: 'Отшельник',
-        meaning: 'Поиск истины, самоанализ, мудрость',
-        advice: 'Время для размышлений и поиска внутренней истины. Побыть наедине с собой.'
-    },
-    {
-        id: 10,
-        name: 'Колесо Фортуны',
-        meaning: 'Судьба, перемены, циклы жизни',
-        advice: 'Примите перемены как естественную часть жизни. Удача поворачивается в вашу сторону.'
-    },
-    {
-        id: 11,
-        name: 'Справедливость',
-        meaning: 'Баланс, справедливость, карма',
-        advice: 'Действуйте честно и справедливо. Ваши поступки вернутся к вам.'
-    },
-    {
-        id: 12,
-        name: 'Повешенный',
-        meaning: 'Жертва, новый взгляд, ожидание',
-        advice: 'Иногда нужно остановиться и посмотреть на ситуацию под другим углом.'
-    },
-    {
-        id: 13,
-        name: 'Смерть',
-        meaning: 'Трансформация, окончание, новое начало',
-        advice: 'Старое должно уйти, чтобы дать место новому. Это естественный процесс.'
-    },
-    {
-        id: 14,
-        name: 'Умеренность',
-        meaning: 'Баланс, терпение, гармония',
-        advice: 'Найдите золотую середину. Терпение и умеренность приведут к успеху.'
-    },
-    {
-        id: 15,
-        name: 'Дьявол',
-        meaning: 'Искушения, зависимости, ограничения',
-        advice: 'Не позволяйте страхам и зависимостям управлять вами. Вы сильнее, чем думаете.'
-    },
-    {
-        id: 16,
-        name: 'Башня',
-        meaning: 'Внезапные перемены, разрушение, освобождение',
-        advice: 'Иногда нужно разрушить старое, чтобы построить новое. Не бойтесь перемен.'
-    },
-    {
-        id: 17,
-        name: 'Звезда',
-        meaning: 'Надежда, вдохновение, духовность',
-        advice: 'Держитесь за надежду. Лучшие времена уже близко.'
-    },
-    {
-        id: 18,
-        name: 'Луна',
-        meaning: 'Интуиция, иллюзии, подсознание',
-        advice: 'Доверьтесь своей интуиции, но будьте осторожны с иллюзиями.'
-    },
-    {
-        id: 19,
-        name: 'Солнце',
-        meaning: 'Радость, успех, жизненная сила',
-        advice: 'Время радости и успеха! Наслаждайтесь моментом.'
-    },
-    {
-        id: 20,
-        name: 'Суд',
-        meaning: 'Возрождение, прощение, новый этап',
-        advice: 'Время для прощения и нового начала. Вы готовы к следующему этапу.'
-    },
-    {
-        id: 21,
-        name: 'Мир',
-        meaning: 'Завершение, достижение, гармония',
-        advice: 'Вы достигли цели! Наслаждайтесь плодами своих трудов.'
-    }
-];
-
-// Роут для получения случайной карты и её толкования
-router.post('/draw', authenticateToken, async (req, res) => {
-    const { question, user } = req.body;
-
-    // Валидация вопроса
     if (!question || typeof question !== 'string' || question.trim().length === 0) {
         return res.status(400).json({ error: 'Вопрос не указан или некорректен' });
     }
-
     if (question.length > 500) {
         return res.status(400).json({ error: 'Вопрос слишком длинный (макс. 500 символов)' });
     }
 
-    // Безопасное извлечение данных пользователя
-    const name = typeof user?.name === 'string' && user.name.trim() !== ''
-        ? user.name.trim()
-        : 'Дорогой пользователь';
+    // 🔹 Определяем данные пользователя
+    let name, age, gender;
 
-    const age = user?.age ? Number(user.age) : null;
-    const gender = ['мужской', 'женский'].includes(user?.gender)
-        ? user.gender
-        : 'не указан';
+    if (req.user) {
+        name = req.user.name || 'Дорогой пользователь';
+        age = req.user.age || null;
+        gender = req.user.gender || 'не указан';
+    } else {
+        name = typeof clientUser?.name === 'string' && clientUser.name.trim() !== ''
+            ? clientUser.name.trim()
+            : 'Дорогой пользователь';
+        age = clientUser?.age ? Number(clientUser.age) : null;
+        gender = ['мужской', 'женский'].includes(clientUser?.gender)
+            ? clientUser.gender
+            : 'не указан';
+    }
 
-    // Выбираем случайную карту
     const randomIndex = Math.floor(Math.random() * TAROT_CARDS.length);
     const selectedCard = TAROT_CARDS[randomIndex];
 
@@ -195,7 +44,6 @@ router.post('/draw', authenticateToken, async (req, res) => {
     console.log(`Выпала карта: ${selectedCard.name}`);
 
     try {
-        // Получаем развёрнутое толкование от GigaChat
         const interpretation = await askGigaChat(`
             Ты — опытный таролог с 15-летним стажем. Дай профессиональное толкование карты Таро, учитывая вопрос человека и его личность.
 

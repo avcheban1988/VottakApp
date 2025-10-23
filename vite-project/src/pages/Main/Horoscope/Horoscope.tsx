@@ -34,7 +34,7 @@ const Horoscope = () => {
     const [horoscopeData, setHoroscopeData] = useState<HoroscopeResponse | null>(null);
     const [selectedDay, setSelectedDay] = useState<'yesterday' | 'today' | 'tomorrow' | 'tomorrow02'>('today');
 
-    const { handleRequest, requestCount, resetRequestCount, setIsModalOpen } = useRequestContext();
+    const { /*requestCount*/ resetRequestCount, /*setIsModalOpen*/ } = useRequestContext();
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -48,14 +48,14 @@ const Horoscope = () => {
         setSelectedSign(sign);
         setIsLoading(true);
 
-        const currentUserAuthenticated = !!localStorage.getItem('token');
-        handleRequest(currentUserAuthenticated);
-
-        if (!currentUserAuthenticated && requestCount >= 1) {
-            setIsModalOpen(true);
-            setIsLoading(false);
-            return;
-        }
+        /*Убрал, чтоб гороскоп могли все смотреть*/
+        // const currentUserAuthenticated = !!localStorage.getItem('token');
+        // handleRequest(currentUserAuthenticated);
+        // if (!currentUserAuthenticated && requestCount >= 1) {
+        //     setIsModalOpen(true);
+        //     setIsLoading(false);
+        //     return;
+        // }
 
         try {
             const response = await fetch(`${API_CONFIG.baseURL}/api/horoscope`);
