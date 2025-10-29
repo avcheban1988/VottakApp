@@ -25,7 +25,7 @@ const Start = () => {
                     className={style.header}
                 />
                 <CommonText
-                    children='Приложение которое знает'
+                    children='Приложение, которое знает'
                     className={style.CommonText}
                 />
                 <Link to={'/MainPage'}>

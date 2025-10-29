@@ -15,5 +15,10 @@ router.post('/reset-password', authController.resetPassword);
 
 router.get('/getUserByToken', authController.getUserByToken);
 
+router.post('/updateStars', authController.updateUserStars);
+
+router.post('/saveResult', authController.saveResult);
+
+router.get('/share/:shareId', authController.getSharedResult);
 
 module.exports = router;

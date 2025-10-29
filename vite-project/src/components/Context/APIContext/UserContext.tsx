@@ -8,6 +8,7 @@ interface UserData {
   name: string;
   email: string;
   premium: boolean;
+  stars?: number;
   gender?: string;
   age?: number;
 }

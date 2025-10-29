@@ -134,9 +134,9 @@
 
 .actionsRow {
     display: flex;
+    flex-direction: column;
     gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
+    align-items: center;
     font-family: Montserrat, sans-serif;
     text-transform: uppercase;
 }
@@ -197,6 +197,28 @@
 }
 
 /* Адаптивность */
+.copyButton {
+    background: linear-gradient(135deg, #28a745, #20c997) !important;
+    color: white !important;
+    font-family: Montserrat, sans-serif;
+    text-transform: uppercase;
+}
+
+.copyButton:hover {
+    background: linear-gradient(135deg, #218838, #1ea080) !important;
+}
+
+.shareButton {
+    background: linear-gradient(135deg, #17a2b8, #138496) !important;
+    color: white !important;
+    font-family: Montserrat, sans-serif;
+    text-transform: uppercase;
+}
+
+.shareButton:hover {
+    background: linear-gradient(135deg, #138496, #117a8b) !important;
+}
+
 @media (max-width: 768px) {
     .taroContent {
         padding: 15px;

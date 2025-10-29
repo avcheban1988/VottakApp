@@ -51,6 +51,9 @@ class AuthController {
         this.sendEmail = this.sendEmail.bind(this);
         this.resetPassword = this.resetPassword.bind(this);
         this.getUserByToken = this.getUserByToken.bind(this);
+        this.updateUserStars = this.updateUserStars.bind(this);
+        this.saveResult = this.saveResult.bind(this);
+        this.getSharedResult = this.getSharedResult.bind(this);
     }
 
     async registration(req, res) {
@@ -230,17 +233,50 @@ class AuthController {
             await transporter.verify();
 
             const token = jwt.sign({ id: userId }, process.env.JWT_KEY, { expiresIn: '15m' });
-            const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${token}`;
+            const baseUrl = process.env.CLIENT_URL.replace('http://', 'https://');
+            const resetLink = `${baseUrl}/reset-password?token=${token}`;
 
             const mailOptions = {
-                from: `"Password Recovery" <${process.env.EMAIL_FROM}>`,
+                from: `"ВотТак - Восстановление пароля" <${process.env.EMAIL_FROM}>`,
                 to: toEmail,
-                subject: 'Восстановление пароля',
+                subject: 'ВотТак - Восстановление пароля',
                 html: `
-                    <p>Вы запросили восстановление пароля.</p>
-                    <p>Нажмите на ссылку ниже, чтобы создать новый пароль:</p>
-                    <a href="${resetLink}">${resetLink}</a>
-                    <p>Ссылка будет действовать 15 минут.</p>
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="utf-8">
+                        <style>
+                            body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; }
+                            .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+                            .header { background: linear-gradient(135deg, #03174C, #1f265e); color: white; padding: 30px; text-align: center; }
+                            .content { padding: 30px; }
+                            .button { display: inline-block; background: linear-gradient(135deg, #4A90E2, #357ABD); color: white; padding: 15px 30px; text-decoration: none; border-radius: 25px; font-weight: bold; margin: 20px 0; }
+                            .footer { background: #f8f9fa; padding: 20px; text-align: center; color: #666; font-size: 12px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="container">
+                            <div class="header">
+                                <h1>ВотТак</h1>
+                                <p>Восстановление пароля</p>
+                            </div>
+                            <div class="content">
+                                <h2>Здравствуйте!</h2>
+                                <p>Вы запросили восстановление пароля для вашего аккаунта в приложении <strong>ВотТак</strong>.</p>
+                                <p>Нажмите на кнопку ниже, чтобы создать новый пароль:</p>
+                                <div style="text-align: center;">
+                                    <a href="${resetLink}" class="button">Восстановить пароль</a>
+                                </div>
+                                <p><strong>Важно:</strong> Ссылка действительна только 15 минут.</p>
+                                <p>Если вы не запрашивали восстановление пароля, просто проигнорируйте это письмо.</p>
+                            </div>
+                            <div class="footer">
+                                <p>Это письмо отправлено автоматически из приложения ВотТак</p>
+                                <p>Анализ снов • Гороскоп • Карты Таро</p>
+                            </div>
+                        </div>
+                    </body>
+                    </html>
                 `
             };
 
@@ -325,7 +361,7 @@ class AuthController {
             }
 
             await checkConnection();
-            const query = 'SELECT user_id as id, username as name, email, premium, gender, birthdate FROM users WHERE user_id = ?';
+            const query = 'SELECT user_id as id, username as name, email, premium, premium as stars, gender, birthdate FROM users WHERE user_id = ?';
             pool.query(query, [decoded.id], (error, results) => {
                 if (error) {
                     console.error('DB Error:', error);
@@ -352,6 +388,124 @@ class AuthController {
                 message: 'Ошибка получения данных пользователя',
                 error: e.message
             });
+        }
+    }
+
+    async updateUserStars(req, res) {
+        try {
+            const token = req.headers.authorization?.split(' ')[1];
+            if (!token) {
+                return res.status(401).json({ message: "Токен не предоставлен" });
+            }
+
+            let decoded;
+            try {
+                decoded = jwt.verify(token, process.env.JWT_KEY);
+            } catch (err) {
+                return res.status(401).json({ message: "Недействительный токен" });
+            }
+
+            const { starsChange } = req.body;
+            if (typeof starsChange !== 'number') {
+                return res.status(400).json({ message: "Некорректное количество звезд" });
+            }
+
+            await checkConnection();
+            const updateQuery = 'UPDATE users SET premium = GREATEST(0, premium + ?) WHERE user_id = ?';
+            pool.query(updateQuery, [starsChange, decoded.id], (error, results) => {
+                if (error) {
+                    console.error('DB Error:', error);
+                    return res.status(500).json({ message: "Ошибка обновления звезд" });
+                }
+
+                if (results.affectedRows === 0) {
+                    return res.status(404).json({ message: "Пользователь не найден" });
+                }
+
+                // Получаем обновленное количество звезд
+                const selectQuery = 'SELECT premium as stars FROM users WHERE user_id = ?';
+                pool.query(selectQuery, [decoded.id], (error, results) => {
+                    if (error) {
+                        console.error('DB Error:', error);
+                        return res.status(500).json({ message: "Ошибка получения звезд" });
+                    }
+
+                    res.status(200).json({ 
+                        message: "Звезды обновлены",
+                        stars: results[0].stars
+                    });
+                });
+            });
+        } catch (e) {
+            console.error('Server Error:', e);
+            res.status(500).json({ message: 'Ошибка обновления звезд' });
+        }
+    }
+
+    async saveResult(req, res) {
+        try {
+            const { type, content } = req.body;
+            const shareId = Math.random().toString(36).substring(2, 15);
+            
+            const shareData = {
+                id: shareId,
+                type: type,
+                content: content,
+                created_at: new Date().toISOString()
+            };
+            
+            await checkConnection();
+            const insertQuery = 'INSERT INTO users (username, email, password_hash, birthdate, result) VALUES (?, ?, ?, ?, ?)';
+            
+            pool.query(insertQuery, [
+                `share_${shareId}`,
+                `${shareId}@share.local`,
+                'shared_result',
+                '2000-01-01',
+                JSON.stringify(shareData)
+            ], (error, results) => {
+                if (error) {
+                    console.error('DB Error in saveResult:', error);
+                    return res.status(500).json({ message: 'Ошибка сохранения результата' });
+                }
+                
+                res.status(200).json({ 
+                    shareId,
+                    shareUrl: `${process.env.CLIENT_URL}/share/${shareId}`
+                });
+            });
+        } catch (e) {
+            console.error('Server Error in saveResult:', e);
+            res.status(500).json({ message: 'Ошибка сохранения результата' });
+        }
+    }
+
+    async getSharedResult(req, res) {
+        try {
+            const { shareId } = req.params;
+            
+            await checkConnection();
+            const query = 'SELECT result FROM users WHERE username = ?';
+            
+            pool.query(query, [`share_${shareId}`], (error, results) => {
+                if (error) {
+                    console.error('DB Error:', error);
+                    return res.status(500).json({ message: 'Ошибка базы данных' });
+                }
+                
+                if (results.length === 0 || !results[0].result) {
+                    return res.status(404).json({ message: 'Результат не найден' });
+                }
+                
+                const shareData = JSON.parse(results[0].result);
+                res.status(200).json({
+                    type: shareData.type,
+                    content: shareData.content
+                });
+            });
+        } catch (e) {
+            console.error('Server Error:', e);
+            res.status(500).json({ message: 'Ошибка получения результата' });
         }
     }
 }

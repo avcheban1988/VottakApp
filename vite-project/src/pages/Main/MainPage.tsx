@@ -11,12 +11,14 @@ import Modal from "../ModalWindow/Modal.tsx";
 import { useRequestContext } from "../../components/RequestContext/RequestContext.tsx";
 import { useUser } from '../../components/Context/APIContext/UserContext.tsx';
 import { useNavigate } from 'react-router-dom';
+import { useStars } from '../../components/Context/StarsContext/StarsContext.tsx';
 
 type ActiveButton = 'horoscope' | 'dreams' | 'taro' | null;
 
 const MainPageContent = () => {
     const { isModalOpen, setIsModalOpen } = useRequestContext();
     const { userData, updateUserData, isAuthenticated, isLoading } = useUser();
+    const { stars } = useStars();
     const [activeButton, setActiveButton] = useState<ActiveButton>(null);
     const navigate = useNavigate();
 
@@ -42,6 +44,12 @@ const MainPageContent = () => {
 
     return (
         <div className={styles.mainPage}>
+            {/* Счетчик звезд */}
+            <div className={styles.starsCounter}>
+                <span className={styles.starIcon}>⭐</span>
+                <span className={styles.starsCount}>{stars}</span>
+            </div>
+            
             <div className={styles.image}>
                 <img src={image} alt='background' />
             </div>

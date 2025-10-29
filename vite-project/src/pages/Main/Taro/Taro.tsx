@@ -10,7 +10,8 @@ import { useNotification } from '../../../components/Notification/NotificationCo
 import Loader from '../../Loader/Loader';
 import Modal from '../../ModalWindow/Modal';
 import { API_CONFIG } from '../../../config/api';
-import { useRequestContext } from '../../../components/RequestContext/RequestContext.tsx';
+import { useStars } from '../../../components/Context/StarsContext/StarsContext.tsx';
+import { useNavigate } from 'react-router-dom';
 
 const getCardImage = (cardName: string): string => {
     const imageMap: { [key: string]: string } = {
@@ -50,7 +51,9 @@ interface TarotCard {
 const Taro = () => {
     const { userData, isLoading: userLoading } = useUser();
     const { showNotification } = useNotification();
-    const { handleRequest, requestCount, setIsModalOpen } = useRequestContext();
+
+    const { stars, useStars: spendStars } = useStars();
+    const navigate = useNavigate();
 
     const [question, setQuestion] = useState('');
     const [selectedCard, setSelectedCard] = useState<TarotCard | null>(null);
@@ -60,6 +63,7 @@ const Taro = () => {
     const [isFormFadingOut, setIsFormFadingOut] = useState(false);
     const [isResultFadingOut, setIsResultFadingOut] = useState(false);
     const [isPremiumModal, setIsPremiumModal] = useState(false);
+    const [isStarsModal, setIsStarsModal] = useState(false);
     const [err, setErr] = useState(false);
     const formRef = useRef<HTMLDivElement | null>(null);
 
@@ -70,7 +74,6 @@ const Taro = () => {
     }
 
     const isPremium = !!userData?.premium;
-    const isGuest = !userData;
     const currentUserAuthenticated = !!userData;
 
     const handleQuestionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -98,13 +101,23 @@ const Taro = () => {
             return;
         }
 
-        // Гость: проверяем лимит ДО отправки
-        if (isGuest) {
-            if (requestCount >= 1) {
-                setIsModalOpen(true);
+        // Проверяем количество звезд
+        if (stars < 1) {
+            setIsStarsModal(true);
+            return;
+        }
+
+        // Используем одну звезду
+        try {
+            const starsUsed = await spendStars(1);
+            if (!starsUsed) {
+                showNotification('Не удалось списать звезды');
                 return;
             }
-            handleRequest(); // увеличиваем счётчик
+        } catch (error) {
+            console.error('Ошибка списания звезд:', error);
+            showNotification('Не удалось списать звезды');
+            return;
         }
 
         // Формируем заголовки БЕЗ Authorization для гостей
@@ -145,6 +158,7 @@ const Taro = () => {
             const data = await response.json();
             setSelectedCard(data.card);
             setInterpretation(data.interpretation);
+            setQuestion(''); // Очищаем текст после успешного запроса
 
             setIsFormFadingOut(true);
             setTimeout(() => {
@@ -176,6 +190,10 @@ const Taro = () => {
 
     const handleClosePremiumModal = () => {
         setIsPremiumModal(false);
+    };
+
+    const handleCloseStarsModal = () => {
+        setIsStarsModal(false);
     };
 
     return (
@@ -242,6 +260,42 @@ const Taro = () => {
                                 <Button onClick={resetReading}>
                                     Задать новый вопрос
                                 </Button>
+                                
+                                <Button className={styles.copyButton} onClick={() => {
+                                    const fullResult = `Карта: ${selectedCard?.name}\n\n${interpretation}`;
+                                    navigator.clipboard.writeText(fullResult);
+                                    showNotification('Результат скопирован!');
+                                }}>
+                                    скопировать результат
+                                </Button>
+                                
+                                <Button className={styles.shareButton} onClick={async () => {
+                                    try {
+                                        const response = await fetch(`${API_CONFIG.baseURL}/auth/saveResult`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({
+                                                type: 'tarot',
+                                                content: {
+                                                    card: selectedCard?.name,
+                                                    interpretation: interpretation
+                                                }
+                                            })
+                                        });
+                                        
+                                        if (response.ok) {
+                                            const data = await response.json();
+                                            navigator.clipboard.writeText(data.shareUrl);
+                                            showNotification('Ссылка для поделиться скопирована!');
+                                        } else {
+                                            showNotification('Ошибка создания ссылки');
+                                        }
+                                    } catch (error) {
+                                        showNotification('Ошибка создания ссылки');
+                                    }
+                                }}>
+                                    поделиться результатом
+                                </Button>
                             </div>
                         </div>
                     )}
@@ -268,6 +322,29 @@ const Taro = () => {
                         }
                         isOpen={isPremiumModal}
                         onClose={handleClosePremiumModal}
+                    />
+
+                    {/* Модалка: недостаточно звезд */}
+                    <Modal
+                        text={
+                            <>
+                                У вас недостаточно звезд для гадания на картах.<br />
+                                <strong>Зарегистрируйтесь и купите звезды</strong>, чтобы продолжить.<br /><br />
+                                <a
+                                    href="#register"
+                                    className={styles.fakeLink}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setIsStarsModal(false);
+                                        navigate('/Auth');
+                                    }}
+                                >
+                                    Регистрация
+                                </a>
+                            </>
+                        }
+                        isOpen={isStarsModal}
+                        onClose={handleCloseStarsModal}
                     />
                 </div>
             </div>

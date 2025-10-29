@@ -3,7 +3,7 @@
 import { useState, useRef, useMemo } from 'react';
 import CommonText from '../../../components/CommonText/CommonText';
 import styles from './Dreams.module.css';
-import { Form } from 'react-router-dom';
+import { Form, useNavigate } from 'react-router-dom';
 import Button from '../../../components/Button/Button';
 import { useNotification } from '../../../components/Notification/NotificationContext';
 import { useUser } from '../../../components/Context/APIContext/UserContext';
@@ -11,12 +11,14 @@ import TextArea from '../../../components/TextArea/TextArea.tsx';
 import Loader from '../../Loader/Loader.tsx';
 import Modal from '../../ModalWindow/Modal.tsx';
 import { API_CONFIG } from '../../../config/api';
-import { useRequestContext } from '../../../components/RequestContext/RequestContext.tsx';
+import { useStars } from '../../../components/Context/StarsContext/StarsContext.tsx';
 
 const Dreams = () => {
     const { showNotification } = useNotification();
     const { userData, isLoading: userLoading } = useUser();
-    const { handleRequest, requestCount, setIsModalOpen } = useRequestContext();
+
+    const { stars, useStars: spendStars } = useStars();
+    const navigate = useNavigate();
     const [dreamsDescription, setDreamsDescription] = useState('');
     const [err, setErr] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -25,6 +27,7 @@ const Dreams = () => {
     const [isFormFadingOut, setIsFormFadingOut] = useState(false);
     const [isResultFadingOut, setIsResultFadingOut] = useState(false);
     const [isPremiumModal, setIsPremiumModal] = useState(false);
+    const [isStarsModal, setIsStarsModal] = useState(false);
     const formRef = useRef<HTMLDivElement | null>(null);
 
     const premiumModalShown = useRef(false);
@@ -34,7 +37,6 @@ const Dreams = () => {
     }
 
     const isPremium = !!userData?.premium;
-    const isGuest = !userData;
     const currentUserAuthenticated = !!userData;
 
     const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -62,13 +64,23 @@ const Dreams = () => {
             return;
         }
 
-        // Гость: проверяем лимит ДО отправки
-        if (isGuest) {
-            if (requestCount >= 1) {
-                setIsModalOpen(true);
+        // Проверяем количество звезд
+        if (stars < 1) {
+            setIsStarsModal(true);
+            return;
+        }
+
+        // Используем одну звезду
+        try {
+            const starsUsed = await spendStars(1);
+            if (!starsUsed) {
+                showNotification('Не удалось списать звезды');
                 return;
             }
-            handleRequest(); // увеличиваем счётчик
+        } catch (error) {
+            console.error('Ошибка списания звезд:', error);
+            showNotification('Не удалось списать звезды');
+            return;
         }
 
         // Формируем заголовки БЕЗ Authorization для гостей
@@ -108,6 +120,7 @@ const Dreams = () => {
 
             const data = await response.json();
             setResultText(data.result);
+            setDreamsDescription(''); // Очищаем текст после успешного анализа
 
             setIsFormFadingOut(true);
             setTimeout(() => {
@@ -144,6 +157,10 @@ const Dreams = () => {
         setIsPremiumModal(false);
     };
 
+    const handleCloseStarsModal = () => {
+        setIsStarsModal(false);
+    };
+
     return (
         <div className={styles.Dreams}>
             <div className="container">
@@ -155,27 +172,14 @@ const Dreams = () => {
                     {showForm && (
                         <div ref={formRef} className={`${styles.formWrapper} ${isFormFadingOut ? styles.fadeOut : ''}`}>
                             <Form onSubmit={handleSubmit}>
-                                <div className={styles.textareaGroup}>
-                                    <TextArea
-                                        value={dreamsDescription}
-                                        onChange={handleTextChange}
-                                        placeholder="Мне приснилось..."
-                                        error={err}
-                                        helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
-                                        className={styles.dreamsTextArea}
-                                    />
-
-                                    <Button
-                                        type="button"
-                                        className={styles.clearButton}
-                                        onClick={() => {
-                                            setDreamsDescription('');
-                                            setErr(false);
-                                        }}
-                                    >
-                                        очистить
-                                    </Button>
-                                </div>
+                                <TextArea
+                                    value={dreamsDescription}
+                                    onChange={handleTextChange}
+                                    placeholder="Мне приснилось..."
+                                    error={err}
+                                    helperText={err ? 'Расскажи, что тебе приснилось' : undefined}
+                                    className={styles.dreamsTextArea}
+                                />
 
                                 {loading ? (
                                     <Loader />
@@ -210,6 +214,38 @@ const Dreams = () => {
                                 }}>
                                     попробовать еще раз
                                 </Button>
+                                
+                                <Button className={styles.copyButton} onClick={() => {
+                                    navigator.clipboard.writeText(resultText);
+                                    showNotification('Результат скопирован!');
+                                }}>
+                                    скопировать результат
+                                </Button>
+                                
+                                <Button className={styles.shareButton} onClick={async () => {
+                                    try {
+                                        const response = await fetch(`${API_CONFIG.baseURL}/auth/saveResult`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({
+                                                type: 'dream',
+                                                content: { text: resultText }
+                                            })
+                                        });
+                                        
+                                        if (response.ok) {
+                                            const data = await response.json();
+                                            navigator.clipboard.writeText(data.shareUrl);
+                                            showNotification('Ссылка для поделиться скопирована!');
+                                        } else {
+                                            showNotification('Ошибка создания ссылки');
+                                        }
+                                    } catch (error) {
+                                        showNotification('Ошибка создания ссылки');
+                                    }
+                                }}>
+                                    поделиться результатом
+                                </Button>
                             </div>
                         </div>
                     )}
@@ -236,6 +272,29 @@ const Dreams = () => {
                         }
                         isOpen={isPremiumModal}
                         onClose={handleClosePremiumModal}
+                    />
+
+                    {/* Модалка: недостаточно звезд */}
+                    <Modal
+                        text={
+                            <>
+                                У вас недостаточно звезд для анализа сна.<br />
+                                <strong>Зарегистрируйтесь и купите звезды</strong>, чтобы продолжить.<br /><br />
+                                <a
+                                    href="#register"
+                                    className={styles.fakeLink}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setIsStarsModal(false);
+                                        navigate('/Auth');
+                                    }}
+                                >
+                                    Регистрация
+                                </a>
+                            </>
+                        }
+                        isOpen={isStarsModal}
+                        onClose={handleCloseStarsModal}
                     />
                 </div>
             </div>

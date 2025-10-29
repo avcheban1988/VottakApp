@@ -1,0 +1,65 @@
+.container {
+    min-height: 100vh;
+    background-color: #03174C;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.content {
+    background-color: #1f265e;
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+}
+
+.result {
+    background-color: rgba(74, 85, 162, 0.1);
+    border: 1px solid rgba(74, 85, 162, 0.3);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: left;
+}
+
+.dreamResult {
+    color: white;
+}
+
+.tarotResult {
+    color: white;
+}
+
+.cardName {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #F6F1FB;
+    margin-bottom: 15px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.interpretation {
+    margin-top: 15px;
+}
+
+.paragraph {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    color: white;
+}
+
+.actions {
+    margin-top: 30px;
+}
+
+.tryText {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}

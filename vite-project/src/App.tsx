@@ -12,6 +12,8 @@ import Taro from "./pages/Main/Taro/Taro.tsx";
 import { NotificationProvider } from "./components/Notification/NotificationContext.tsx";
 import { UserProvider } from "./components/Context/APIContext/UserContext.tsx";
 import { RequestProvider } from "./components/RequestContext/RequestContext.tsx";
+import { StarsProvider } from "./components/Context/StarsContext/StarsContext.tsx";
+import SharedResult from "./pages/SharedResult/SharedResult.tsx";
 import { API_CONFIG } from "./config/api";
 // import ComingSoon from "./components/ComingSoon/ComingSoon.tsx";
 
@@ -63,6 +65,10 @@ const router = createBrowserRouter([
     {
         path: '/reset-password',
         element: <ResetPassword/>,
+    },
+    {
+        path: '/share/:shareId',
+        element: <SharedResult/>,
     }
 ]);
 
@@ -70,9 +76,11 @@ const App = () => {
     return (
         <NotificationProvider>
             <UserProvider>
-                <RequestProvider>
-                    <RouterProvider router={router} />
-                </RequestProvider>
+                <StarsProvider>
+                    <RequestProvider>
+                        <RouterProvider router={router} />
+                    </RequestProvider>
+                </StarsProvider>
             </UserProvider>
         </NotificationProvider>
     )
