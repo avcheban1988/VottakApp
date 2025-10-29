@@ -7,7 +7,7 @@
 /* Кнопка "домой" */
 .homeButton {
     position: absolute;
-    top: 45px;
+    top: 70px;
     right: 20px;
     z-index: 10;
     text-decoration: none;
@@ -15,27 +15,30 @@
 }
 
 .homeIcon {
-    width: 50px;
-    height: 50px;
-    background: linear-gradient(135deg, #4A90E2, #357ABD);
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+    font-size: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     transition: all 0.3s ease;
+    color: white;
+    min-width: 45px;
+    min-height: 45px;
 }
 
 .homeButton:hover .homeIcon {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
-    background: linear-gradient(135deg, #357ABD, #2E6BA8);
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
 }
 
 .homeButton:active .homeIcon {
-    transform: translateY(0);
-    box-shadow: 0 3px 10px rgba(74, 144, 226, 0.3);
+    transform: scale(1);
 }
 
 
@@ -96,7 +99,7 @@
 /* Маленькие экраны: телефоны */
 @media (max-width: 768px) {
     .homeButton {
-        top: 40px;
+        top: 65px;
         right: 15px;
     }
     
@@ -104,6 +107,8 @@
         width: 45px;
         height: 45px;
         font-size: 20px;
+        min-width: 45px;
+        min-height: 45px;
     }
 
     .choose {
@@ -140,14 +145,16 @@
 /* Очень маленькие экраны */
 @media (max-width: 480px) {
     .homeButton {
-        top: 35px;
+        top: 60px;
         right: 10px;
     }
     
     .homeIcon {
-        width: 40px;
-        height: 40px;
-        font-size: 18px;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+        min-width: 45px;
+        min-height: 45px;
     }
 
     .link {

@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import { Link } from 'react-router-dom';
 import styles from './ForgotPassword.module.css';
 import cloud from '../../../assets/img/ForgotPassword/bg.svg';
 import Loader from '../../Loader/Loader.tsx';
@@ -165,6 +166,10 @@ const ForgotPassword = () => {
 
                         </div>
                     </div>
+                    
+                    <Link to="/Auth" className={styles.backButton}>
+                        ← Назад
+                    </Link>
                 </div>
             </div>
             {isLoading && <Loader/>}
