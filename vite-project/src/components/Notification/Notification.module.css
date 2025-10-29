@@ -1,15 +1,15 @@
 /* components/Notification/Notification.module.css */
 .notification {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  top: 300px;
+  left: 50%;
+  transform: translateX(-50%) translateX(100%);
   padding: 15px 20px;
   background-color: #ffffff;
   border-left: 4px solid #8E97FD;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   border-radius: 4px;
   z-index: 1000;
-  transform: translateX(100%);
   opacity: 0;
   transition: all 0.3s ease;
   max-width: 300px;
@@ -18,12 +18,12 @@
 }
 
 .notification.show {
-  transform: translateX(0);
+  transform: translateX(-50%);
   opacity: 1;
 }
 
 .notification.hide {
-  transform: translateX(100%);
+  transform: translateX(-50%) translateX(100%);
   opacity: 0;
 }
 

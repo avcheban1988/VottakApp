@@ -9,9 +9,7 @@
 
 /* Счетчик звезд */
 .starsCounter {
-    position: absolute;
-    top: 20px;
-    right: 20px;
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -52,6 +50,42 @@
     animation: starsAttention 1s ease-in-out infinite;
 }
 
+.topRightIcons {
+    position: absolute;
+    top: 45px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    z-index: 10;
+}
+
+.authIcon {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.authIcon:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+    text-decoration: none;
+}
+
+.userIcon {
+    font-size: 20px;
+    filter: grayscale(1) brightness(2);
+}
+
 @keyframes starsAttention {
     0%, 100% {
         transform: scale(1);
@@ -88,7 +122,7 @@
 .topSection {
     position: relative; /* Меняем на relative */
     z-index: 1;
-    margin-top: -20vh; /* Уменьшаем отрицательный отступ */
+    margin-top: calc(-20vh + 25px); /* Уменьшаем отрицательный отступ и опускаем на 25px */
     padding: 20px;
     border-radius: 20px 20px 0 0; /* Закругляем углы */
     /* box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.2); Тень для плавного перехода */
@@ -126,25 +160,25 @@
 
 @media (min-width: 800px) {
     .topSection {
-        margin-top: -35vh;
+        margin-top: calc(-35vh + 25px);
     }
 }
 
 @media (min-width: 1000px) {
     .topSection {
-        margin-top: -45vh;
+        margin-top: calc(-45vh + 25px);
     }
 }
 
 @media (min-width: 1200px) {
     .topSection {
-        margin-top: -55vh;
+        margin-top: calc(-55vh + 25px);
     }
 }
 
 @media (min-width: 1600px) {
     .topSection {
-        margin-top: -110vh;
+        margin-top: calc(-110vh + 25px);
     }
 }
 

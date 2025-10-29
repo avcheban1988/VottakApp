@@ -50,10 +50,10 @@ const MainPageContent = () => {
                     showNotification('Кликните на звезды в правом верхнем углу, чтобы купить еще!');
                     setShowStarsAnimation(true);
                     
-                    // Останавливаем анимацию через 5 секунд
+                    // Останавливаем анимацию через 10 секунд
                     setTimeout(() => {
                         setShowStarsAnimation(false);
-                    }, 5000);
+                    }, 10000);
                     
                     localStorage.setItem('hasSeenStarsNotification', 'true');
                 }, 1000);
@@ -68,12 +68,20 @@ const MainPageContent = () => {
     return (
         <div className={styles.mainPage}>
             {/* Счетчик звезд */}
-            <Link to="/buy-stars" className={styles.starsCounterLink}>
-                <div className={`${styles.starsCounter} ${showStarsAnimation ? styles.starsAnimation : ''}`}>
-                    <span className={styles.starIcon}>⭐</span>
-                    <span className={styles.starsCount}>{stars}</span>
-                </div>
-            </Link>
+            <div className={styles.topRightIcons}>
+                <Link to="/buy-stars" className={styles.starsCounterLink}>
+                    <div className={`${styles.starsCounter} ${showStarsAnimation ? styles.starsAnimation : ''}`}>
+                        <span className={styles.starIcon}>⭐</span>
+                        <span className={styles.starsCount}>{stars}</span>
+                    </div>
+                </Link>
+                
+                {!isAuthenticated && (
+                    <Link to="/Auth" className={styles.authIcon}>
+                        <span className={styles.userIcon}>👤</span>
+                    </Link>
+                )}
+            </div>
             
             <div className={styles.image}>
                 <img src={image} alt='background' />

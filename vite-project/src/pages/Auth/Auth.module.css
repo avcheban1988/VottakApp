@@ -7,8 +7,8 @@
 /* Кнопка "домой" */
 .homeButton {
     position: absolute;
-    top: 20px;
-    left: 20px;
+    top: 45px;
+    right: 20px;
     z-index: 10;
     text-decoration: none;
     transition: all 0.3s ease;
@@ -96,8 +96,8 @@
 /* Маленькие экраны: телефоны */
 @media (max-width: 768px) {
     .homeButton {
-        top: 15px;
-        left: 15px;
+        top: 40px;
+        right: 15px;
     }
     
     .homeIcon {
@@ -140,8 +140,8 @@
 /* Очень маленькие экраны */
 @media (max-width: 480px) {
     .homeButton {
-        top: 10px;
-        left: 10px;
+        top: 35px;
+        right: 10px;
     }
     
     .homeIcon {

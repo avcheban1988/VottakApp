@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import styles from './BuyStars.module.css';
 import CommonText from '../../components/CommonText/CommonText';
 import Button from '../../components/Button/Button';
 import { useNotification } from '../../components/Notification/NotificationContext';
+import { useUser } from '../../components/Context/APIContext/UserContext';
+import Modal from '../ModalWindow/Modal';
 
 interface StarPackage {
     id: number;
@@ -16,7 +18,10 @@ interface StarPackage {
 
 const BuyStars = () => {
     const { showNotification } = useNotification();
+    const { isAuthenticated } = useUser();
+    const navigate = useNavigate();
     const [selectedPackage, setSelectedPackage] = useState<number | null>(null);
+    const [showAuthModal, setShowAuthModal] = useState(!isAuthenticated);
 
     const packages: StarPackage[] = [
         {
@@ -28,24 +33,24 @@ const BuyStars = () => {
         {
             id: 2,
             stars: 25,
-            price: 200,
+            price: 220,
             originalPrice: 250,
-            discount: 20
+            discount: 12
         },
         {
             id: 3,
             stars: 50,
-            price: 350,
+            price: 400,
             originalPrice: 500,
-            discount: 30,
+            discount: 20,
             popular: true
         },
         {
             id: 4,
             stars: 100,
-            price: 600,
+            price: 700,
             originalPrice: 1000,
-            discount: 40
+            discount: 30
         }
     ];
 
@@ -53,7 +58,14 @@ const BuyStars = () => {
         setSelectedPackage(packageId);
     };
 
+
+
     const handlePurchase = () => {
+        if (!isAuthenticated) {
+            setShowAuthModal(true);
+            return;
+        }
+        
         if (!selectedPackage) {
             showNotification('Выберите пакет звезд');
             return;
@@ -138,6 +150,28 @@ const BuyStars = () => {
                             <p>• Звезды не сгорают</p>
                         </div>
                     </div>
+                    
+                    {/* Модалка авторизации */}
+                    <Modal
+                        text={
+                            <>
+                                Для покупки звезд необходимо войти в аккаунт.<br /><br />
+                                <a
+                                    href="#auth"
+                                    className={styles.authLink}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setShowAuthModal(false);
+                                        navigate('/Auth');
+                                    }}
+                                >
+                                    Перейти к авторизации
+                                </a>
+                            </>
+                        }
+                        isOpen={showAuthModal}
+                        onClose={() => setShowAuthModal(false)}
+                    />
                 </div>
             </div>
         </div>
