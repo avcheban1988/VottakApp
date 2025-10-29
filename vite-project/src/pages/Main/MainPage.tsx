@@ -12,6 +12,7 @@ import { useRequestContext } from "../../components/RequestContext/RequestContex
 import { useUser } from '../../components/Context/APIContext/UserContext.tsx';
 import { useNavigate } from 'react-router-dom';
 import { useStars } from '../../components/Context/StarsContext/StarsContext.tsx';
+import { useNotification } from '../../components/Notification/NotificationContext.tsx';
 
 type ActiveButton = 'horoscope' | 'dreams' | 'taro' | null;
 
@@ -19,7 +20,9 @@ const MainPageContent = () => {
     const { isModalOpen, setIsModalOpen } = useRequestContext();
     const { userData, updateUserData, isAuthenticated, isLoading } = useUser();
     const { stars } = useStars();
+    const { showNotification } = useNotification();
     const [activeButton, setActiveButton] = useState<ActiveButton>(null);
+    const [showStarsAnimation, setShowStarsAnimation] = useState(false);
     const navigate = useNavigate();
 
     const handleButtonClick = (buttonName: ActiveButton) => {
@@ -38,6 +41,26 @@ const MainPageContent = () => {
         updateUserData();
     }, [updateUserData]);
 
+    // Показываем уведомление о звездах для новых пользователей
+    useEffect(() => {
+        if (isAuthenticated && userData && !isLoading) {
+            const hasSeenStarsNotification = localStorage.getItem('hasSeenStarsNotification');
+            if (!hasSeenStarsNotification) {
+                setTimeout(() => {
+                    showNotification('Кликните на звезды в правом верхнем углу, чтобы купить еще!');
+                    setShowStarsAnimation(true);
+                    
+                    // Останавливаем анимацию через 5 секунд
+                    setTimeout(() => {
+                        setShowStarsAnimation(false);
+                    }, 5000);
+                    
+                    localStorage.setItem('hasSeenStarsNotification', 'true');
+                }, 1000);
+            }
+        }
+    }, [isAuthenticated, userData, isLoading, showNotification]);
+
     if (isLoading) {
         return <div className={styles.mainPage}>Загрузка...</div>;
     }
@@ -45,10 +68,12 @@ const MainPageContent = () => {
     return (
         <div className={styles.mainPage}>
             {/* Счетчик звезд */}
-            <div className={styles.starsCounter}>
-                <span className={styles.starIcon}>⭐</span>
-                <span className={styles.starsCount}>{stars}</span>
-            </div>
+            <Link to="/buy-stars" className={styles.starsCounterLink}>
+                <div className={`${styles.starsCounter} ${showStarsAnimation ? styles.starsAnimation : ''}`}>
+                    <span className={styles.starIcon}>⭐</span>
+                    <span className={styles.starsCount}>{stars}</span>
+                </div>
+            </Link>
             
             <div className={styles.image}>
                 <img src={image} alt='background' />
