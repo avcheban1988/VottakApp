@@ -132,12 +132,37 @@ router.post('/draw', optionalAuth, async (req, res) => {
     }
 
     // 🔹 Определяем данные пользователя
-    let name, age, gender;
+    let name, age, gender, userHistory = [];
 
     if (req.user) {
         name = req.user.name || 'Дорогой пользователь';
         age = req.user.age || null;
         gender = req.user.gender || 'не указан';
+        
+        // Получаем последний результат
+        try {
+            const { checkConnection, pool } = require('../db.js');
+            await checkConnection();
+            const historyResult = await new Promise((resolve, reject) => {
+                pool.query('SELECT result FROM users WHERE user_id = ?', [req.user.id], (error, results) => {
+                    if (error) reject(error);
+                    else resolve(results);
+                });
+            });
+            
+            if (historyResult.length > 0 && historyResult[0].result) {
+                try {
+                    const lastResult = JSON.parse(historyResult[0].result);
+                    if (lastResult && lastResult.type && lastResult.input) {
+                        userHistory = [lastResult];
+                    }
+                } catch (e) {
+                    console.log('Ошибка парсинга result:', e);
+                }
+            }
+        } catch (error) {
+            console.log('Ошибка получения последнего результата:', error);
+        }
     } else {
         name = typeof clientUser?.name === 'string' && clientUser.name.trim() !== ''
             ? clientUser.name.trim()
@@ -153,35 +178,77 @@ router.post('/draw', optionalAuth, async (req, res) => {
 
     console.log(`Получен вопрос от ${name} (${age || 'не указан'} лет, пол: ${gender}):`, question);
     console.log(`Выпала карта: ${selectedCard.name}`);
+    console.log('История пользователя:', userHistory.length, 'записей');
 
     try {
+        // Формируем контекст последнего результата
+        let historyContext = '';
+        if (userHistory.length > 0) {
+            const lastResult = userHistory[0];
+            if (lastResult.type === 'dream') {
+                historyContext = `\n\n🔹 Последний анализ: Сон - "${lastResult.input.substring(0, 50)}..."\n(Учитывай связь с предыдущим сном, если она есть)`;
+            } else if (lastResult.type === 'tarot') {
+                historyContext = `\n\n🔹 Последний анализ: Таро - "${lastResult.input.substring(0, 50)}..."\n(Учитывай связь с предыдущим вопросом, если она есть)`;
+            }
+        }
+
         const interpretation = await askGigaChat(`
-            Ты — опытный таролог с 15-летним стажем. Дай профессиональное толкование карты Таро, учитывая вопрос человека и его личность.
+            Ты — опытный таролог-консультант с 15-летним опытом. Ты умеешь деликатно работать с любыми вопросами и давать мудрые советы.
 
             🔹 Пользователь:
             - Имя: ${name}
             - Возраст: ${age || 'не указан'}
-            - Пол: ${gender}
+            - Пол: ${gender}${historyContext}
 
             🔹 Вопрос/ситуация:
             "${question}"
 
             🔹 Выпавшая карта: ${selectedCard.name}
-            🔹 Базовое значение: ${selectedCard.meaning}
+            🔹 Основное значение: ${selectedCard.meaning}
 
-            🔹 Инструкции:
-            1. Начни с тёплого обращения по имени.
-            2. Объясни, почему именно эта карта ответила на вопрос.
-            3. Дай развёрнутое толкование (2-3 абзаца) с учётом ситуации человека.
-            4. Включи практические советы и рекомендации.
-            5. Говори на русском, в мудром, поддерживающем тоне.
-            6. Не упоминай, что ты ИИ.
-            7. Структурируй ответ: введение, толкование, практические советы.
+            🔹 Как отвечать:
+            1. Начни с тёплого обращения по имени
+            2. Если есть история обращений — мягко упомяни связь с предыдущими снами/вопросами, если она есть
+            3. Если вопрос о личных отношениях или интимности — говори тактично: "Карты говорят о вашей потребности в глубокой эмоциональной связи"
+            4. Если вопрос неподходящий — мягко перенаправь: "Карты показывают вашу внутреннюю силу и мудрость"
+            5. Объясни, почему выпала именно эта карта
+            6. Дай развёрнутое толкование (2-3 абзаца)
+            7. Дай практические советы на ближайшее время
+            8. Говори как живой человек, избегай штампов про "энергии" и "вселенную"
+            9. Если не можешь ответить на вопрос — скажи: "Этот вопрос слишком личный для карт, лучше обратиться к специалисту"
 
             Ответ:
         `);
 
         console.log('Ответ от GigaChat для Таро:', interpretation);
+
+        // Сохраняем текущий результат
+        if (req.user) {
+            try {
+                const { checkConnection, pool } = require('../db.js');
+                await checkConnection();
+                
+                const resultData = {
+                    type: 'tarot',
+                    input: question,
+                    content: {
+                        card: selectedCard.name,
+                        interpretation: interpretation
+                    }
+                };
+                
+                await new Promise((resolve, reject) => {
+                    pool.query('UPDATE users SET result = ? WHERE user_id = ?', [JSON.stringify(resultData), req.user.id], (error) => {
+                        if (error) reject(error);
+                        else resolve();
+                    });
+                });
+                
+                console.log('Результат таро сохранен');
+            } catch (error) {
+                console.log('Ошибка сохранения результата:', error);
+            }
+        }
 
         res.json({ 
             card: selectedCard,

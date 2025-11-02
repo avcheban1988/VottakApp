@@ -480,6 +480,8 @@ class AuthController {
         }
     }
 
+
+
     async getSharedResult(req, res) {
         try {
             const { shareId } = req.params;

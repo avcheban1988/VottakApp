@@ -20,13 +20,38 @@ router.post('/submit', optionalAuth, async (req, res) => {
     }
 
     // 🔹 Определяем данные пользователя: сначала из токена (если есть), потом из тела запроса
-    let name, age, gender;
+    let name, age, gender, userHistory = [];
 
     if (req.user) {
         // Авторизованный — берём из токена
         name = req.user.name || 'Дорогой пользователь';
         age = req.user.age || null;
         gender = req.user.gender || 'не указан';
+        
+        // Получаем последний результат пользователя
+        try {
+            const { checkConnection, pool } = require('../db.js');
+            await checkConnection();
+            const historyResult = await new Promise((resolve, reject) => {
+                pool.query('SELECT result FROM users WHERE user_id = ?', [req.user.id], (error, results) => {
+                    if (error) reject(error);
+                    else resolve(results);
+                });
+            });
+            
+            if (historyResult.length > 0 && historyResult[0].result) {
+                try {
+                    const lastResult = JSON.parse(historyResult[0].result);
+                    if (lastResult && lastResult.type && lastResult.input) {
+                        userHistory = [lastResult]; // Только последний результат
+                    }
+                } catch (e) {
+                    console.log('Ошибка парсинга result:', e);
+                }
+            }
+        } catch (error) {
+            console.log('Ошибка получения последнего результата:', error);
+        }
     } else {
         // Гость — берём из тела запроса (как раньше)
         name = typeof clientUser?.name === 'string' && clientUser.name.trim() !== ''
@@ -43,31 +68,71 @@ router.post('/submit', optionalAuth, async (req, res) => {
     if (age && age > 60) ageGroup = 'пожилой';
 
     console.log(`Получен сон от ${name} (${age || 'не указан'} лет, пол: ${gender}):`, dream);
+    console.log('История пользователя:', userHistory.length, 'записей');
 
     try {
+        // Формируем контекст последнего результата
+        let historyContext = '';
+        if (userHistory.length > 0) {
+            const lastResult = userHistory[0];
+            if (lastResult.type === 'dream') {
+                historyContext = `\n\n🔹 Последний анализ: Сон - "${lastResult.input.substring(0, 50)}..."\n(Учитывай связь с предыдущим сном, если она есть)`;
+            } else if (lastResult.type === 'tarot') {
+                historyContext = `\n\n🔹 Последний анализ: Таро - "${lastResult.input.substring(0, 50)}..."\n(Учитывай связь с предыдущим вопросом, если она есть)`;
+            }
+        }
+
         const analysis = await askGigaChat(`
-            Ты — толкователь снов с 10-летним опытом. Проанализируй сон, учитывая личность человека.
+            Ты — опытный толкователь снов, работающий с людьми уже 10 лет. Твоя задача — дать мудрое и деликатное толкование сна.
 
             🔹 Пользователь:
             - Имя: ${name}
             - Возраст: ${age || 'не указан'} (${ageGroup})
-            - Пол: ${gender}
+            - Пол: ${gender}${historyContext}
 
             🔹 Сон:
             "${dream}"
 
-            🔹 Инструкции:
-            1. Начни с тёплого обращения по имени.
-            2. Учти возраст и пол: например, полёт у ребёнка — свобода, у взрослого — карьерный рост.
-            3. Объясни символику кратко, в одном абзаце (не более 5 предложений).
-            4. Говори на русском, в поддерживающем, спокойном тоне.
-            5. Не используй шаблонные фразы вроде "символизирует подсознательное желание".
-            6. Не упоминай, что ты ИИ.
+            🔹 Как отвечать:
+            1. Начни с тёплого обращения по имени
+            2. Если есть история обращений — мягко упомяни связь с предыдущими снами/вопросами, если она есть
+            3. Если сон содержит интимные или деликатные темы — говори об этом тактично, как психолог: "Такие сны часто отражают потребность в близости и принятии"
+            4. Если тема неподходящая — мягко переведи на символический уровень: "Этот образ в снах обычно говорит о..."
+            5. Учитывай возраст: детям — проще, взрослым — глубже
+            6. Объясни символику в 2-3 предложениях, дай практический совет
+            7. Говори как живой человек, избегай штампов про "подсознание" и "символы"
+            8. Если не можешь толковать — скажи: "Этот сон слишком личный, лучше обратиться к специалисту"
 
             Ответ:
         `);
 
         console.log('Ответ от GigaChat:', analysis);
+        
+        // Сохраняем текущий результат
+        if (req.user) {
+            try {
+                const { checkConnection, pool } = require('../db.js');
+                await checkConnection();
+                
+                const resultData = {
+                    type: 'dream',
+                    input: dream,
+                    content: analysis
+                };
+                
+                await new Promise((resolve, reject) => {
+                    pool.query('UPDATE users SET result = ? WHERE user_id = ?', [JSON.stringify(resultData), req.user.id], (error) => {
+                        if (error) reject(error);
+                        else resolve();
+                    });
+                });
+                
+                console.log('Результат анализа сна сохранен');
+            } catch (error) {
+                console.log('Ошибка сохранения результата:', error);
+            }
+        }
+        
         res.json({ result: analysis });
     } catch (error) {
         console.error('Ошибка при анализе сна:', error.message);
