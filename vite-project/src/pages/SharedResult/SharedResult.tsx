@@ -104,7 +104,7 @@ const SharedResult = () => {
                         Хотите получить свой анализ?
                     </CommonText>
                     <Link to="/">
-                        <Button>Попробовать ВотТак</Button>
+                        <Button className={styles.tryButton}>ПОПРОБОВАТЬ ВОТ ТАК</Button>
                     </Link>
                 </div>
             </div>

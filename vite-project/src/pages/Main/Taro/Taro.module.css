@@ -225,6 +225,36 @@
     background: linear-gradient(135deg, #138496, #117a8b) !important;
 }
 
+.shareUrl {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #333;
+    word-break: break-all;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+.copyUrlButton {
+    background: linear-gradient(135deg, #4A90E2, #357ABD);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.copyUrlButton:hover {
+    background: linear-gradient(135deg, #357ABD, #2E6BA8);
+    transform: translateY(-1px);
+}
+
 @media (max-width: 768px) {
     .taroContent {
         padding: 15px;

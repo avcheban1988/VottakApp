@@ -126,18 +126,47 @@ app.get('*', (req, res) => {
 });
 
 
-// Простая задача обновления каждые 24 часа (совместимо с Node.js 14)
-setInterval(() => {
-    downloadAndConvert()
-        .then((success) => {
-            if (success) {
-                console.log('Ежедневное обновление прошло успешно');
-            } else {
-                console.log('Ежедневное обновление завершено с использованием fallback данных');
-            }
-        })
-        .catch((err) => console.error('Критическая ошибка ежедневного обновления:', err));
-}, 24 * 60 * 60 * 1000); // 24 часа в миллисекундах
+// Функция для вычисления времени до следующего обновления (в полночь по МСК)
+const getTimeUntilMidnight = () => {
+    const now = new Date();
+    const moscowTime = new Date(now.getTime() + (3 * 60 * 60 * 1000));
+    
+    // Следующая полночь по МСК
+    const nextMidnight = new Date(moscowTime);
+    nextMidnight.setUTCHours(21, 0, 0, 0); // 00:00 МСК = 21:00 UTC
+    
+    // Если уже прошла полночь, берем следующий день
+    if (nextMidnight <= now) {
+        nextMidnight.setDate(nextMidnight.getDate() + 1);
+    }
+    
+    return nextMidnight.getTime() - now.getTime();
+};
+
+// Обновление гороскопа каждые 24 часа в полночь по МСК
+const scheduleHoroscopeUpdate = () => {
+    const timeUntilMidnight = getTimeUntilMidnight();
+    console.log(`Следующее обновление гороскопа через ${Math.round(timeUntilMidnight / 1000 / 60)} минут`);
+    
+    setTimeout(() => {
+        console.log('Плановое обновление гороскопа в полночь по МСК...');
+        downloadAndConvert()
+            .then((success) => {
+                if (success) {
+                    console.log('Гороскоп обновлен успешно');
+                } else {
+                    console.log('Гороскоп обновлен с fallback данными');
+                }
+            })
+            .catch((err) => console.error('Ошибка обновления гороскопа:', err));
+        
+        // Планируем следующее обновление
+        scheduleHoroscopeUpdate();
+    }, timeUntilMidnight);
+};
+
+// Запускаем планировщик обновлений
+scheduleHoroscopeUpdate();
 
 // Сервер
 const PORT = process.env.PORT || 5000;
@@ -146,18 +175,19 @@ const start = async () => {
     try {
         await checkConnection();
 
-        // Обновляем гороскоп при старте сервера (асинхронно, не блокируем старт)
+        // Обновляем гороскоп при старте сервера
+        console.log('Обновление гороскопа при запуске сервера...');
         downloadAndConvert()
             .then((success) => {
                 if (success) {
                     console.log('Гороскоп успешно обновлён при запуске');
                 } else {
-                    console.log('Гороскоп загружен с fallback данными при запуске');
+                    console.log('Гороскоп обновлен с fallback данными при запуске');
                 }
             })
             .catch((err) => {
                 console.error('Ошибка при обновлении гороскопа при запуске:', err);
-                console.log('Сервер продолжает работу с существующими данными гороскопа');
+                console.log('Сервер продолжает работу с fallback данными');
             });
 
         app.listen(PORT, () => {

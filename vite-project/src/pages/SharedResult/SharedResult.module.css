@@ -59,7 +59,26 @@
     margin-top: 30px;
 }
 
+.actions a {
+    text-decoration: none !important;
+}
+
+.actions a:hover {
+    text-decoration: none !important;
+}
+
 .tryText {
     margin-bottom: 15px;
     font-size: 1.1rem;
+}
+
+.tryButton {
+    text-decoration: none !important;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.tryButton:hover {
+    text-decoration: none !important;
 }

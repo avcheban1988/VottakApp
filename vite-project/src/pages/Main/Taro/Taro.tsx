@@ -64,6 +64,7 @@ const Taro = () => {
     const [isResultFadingOut, setIsResultFadingOut] = useState(false);
     const [isPremiumModal, setIsPremiumModal] = useState(false);
     const [isStarsModal, setIsStarsModal] = useState(false);
+    const [shareModal, setShareModal] = useState({ isOpen: false, url: '' });
     const [err, setErr] = useState(false);
     const formRef = useRef<HTMLDivElement | null>(null);
 
@@ -261,10 +262,25 @@ const Taro = () => {
                                     Задать новый вопрос
                                 </Button>
                                 
-                                <Button className={styles.copyButton} onClick={() => {
-                                    const fullResult = `Карта: ${selectedCard?.name}\n\n${interpretation}`;
-                                    navigator.clipboard.writeText(fullResult);
-                                    showNotification('Результат скопирован!');
+                                <Button className={styles.copyButton} onClick={async () => {
+                                    try {
+                                        const fullResult = `Карта: ${selectedCard?.name}\n\n${interpretation}`;
+                                        if (navigator.clipboard) {
+                                            await navigator.clipboard.writeText(fullResult);
+                                        } else {
+                                            // Fallback для старых браузеров
+                                            const textArea = document.createElement('textarea');
+                                            textArea.value = fullResult;
+                                            document.body.appendChild(textArea);
+                                            textArea.select();
+                                            document.execCommand('copy');
+                                            document.body.removeChild(textArea);
+                                        }
+                                        showNotification('Результат скопирован!');
+                                    } catch (error) {
+                                        console.error('Ошибка копирования:', error);
+                                        showNotification('Ошибка копирования');
+                                    }
                                 }}>
                                     скопировать результат
                                 </Button>
@@ -285,8 +301,7 @@ const Taro = () => {
                                         
                                         if (response.ok) {
                                             const data = await response.json();
-                                            navigator.clipboard.writeText(data.shareUrl);
-                                            showNotification('Ссылка для поделиться скопирована!');
+                                            setShareModal({ isOpen: true, url: data.shareUrl });
                                         } else {
                                             showNotification('Ошибка создания ссылки');
                                         }
@@ -345,6 +360,43 @@ const Taro = () => {
                         }
                         isOpen={isStarsModal}
                         onClose={handleCloseStarsModal}
+                    />
+
+                    {/* Модалка с ссылкой для поделиться */}
+                    <Modal
+                        text={
+                            <>
+                                Ссылка на ваш анализ!<br /><br />
+                                <div className={styles.shareUrl}>
+                                    {shareModal.url}
+                                </div>
+                                <br />
+                                <button
+                                    className={styles.copyUrlButton}
+                                    onClick={async () => {
+                                        try {
+                                            if (navigator.clipboard) {
+                                                await navigator.clipboard.writeText(shareModal.url);
+                                            } else {
+                                                const textArea = document.createElement('textarea');
+                                                textArea.value = shareModal.url;
+                                                document.body.appendChild(textArea);
+                                                textArea.select();
+                                                document.execCommand('copy');
+                                                document.body.removeChild(textArea);
+                                            }
+                                            showNotification('Ссылка скопирована!');
+                                        } catch (error) {
+                                            showNotification('Ошибка копирования');
+                                        }
+                                    }}
+                                >
+                                    Скопировать ссылку
+                                </button>
+                            </>
+                        }
+                        isOpen={shareModal.isOpen}
+                        onClose={() => setShareModal({ isOpen: false, url: '' })}
                     />
                 </div>
             </div>
