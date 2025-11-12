@@ -23,12 +23,108 @@
 }
 
 .card h2 {
-    margin: 0 0 20px 0;
+    margin: 0 0 10px 0;
     font-size: 1.5rem;
 }
 
-.card p {
-    margin: 0;
+.description {
+    margin: 0 0 30px 0;
     color: #ccc;
-    line-height: 1.6;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.squareContainer {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.square {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+}
+
+.slider {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #4A90E2;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+    transition: all 0.05s ease-out;
+}
+
+/* Фаза 0: вдох (снизу вверх по левой стороне) */
+.square[style*="--phase: 0"] .slider {
+    left: -6px;
+    bottom: calc(-6px + var(--progress) * 2.06px);
+}
+
+/* Фаза 1: держать (слева направо по верхней стороне) */
+.square[style*="--phase: 1"] .slider {
+    top: -6px;
+    left: calc(-6px + var(--progress) * 2.06px);
+}
+
+/* Фаза 2: выдох (сверху вниз по правой стороне) */
+.square[style*="--phase: 2"] .slider {
+    right: -6px;
+    top: calc(-6px + var(--progress) * 2.06px);
+}
+
+/* Фаза 3: держать (справа налево по нижней стороне) */
+.square[style*="--phase: 3"] .slider {
+    bottom: -6px;
+    right: calc(-6px + var(--progress) * 2.06px);
+}
+
+.phaseText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #4A90E2;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    transition: opacity 0.3s ease-in-out;
+}
+
+.controls {
+    margin-top: 20px;
+}
+
+.startBtn, .stopBtn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.startBtn {
+    background: linear-gradient(135deg, #4A90E2, #357ABD);
+    color: white;
+}
+
+.startBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+}
+
+.stopBtn {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+}
+
+.stopBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
 }
