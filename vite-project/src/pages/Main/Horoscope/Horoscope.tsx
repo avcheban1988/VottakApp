@@ -112,13 +112,14 @@ const Horoscope = () => {
             {horoscopeData && selectedSign && (
                 <div className={styles.answer}>
                     <div className={styles.daySelector}>
-                        {renderDayTab('yesterday', 'Вчера')}
-                        <span className={styles.divider}>|</span>
-                        {renderDayTab('today', 'Сегодня')}
-                        <span className={styles.divider}>|</span>
-                        {renderDayTab('tomorrow', 'Завтра')}
-                        <span className={styles.divider}>|</span>
-                        {renderDayTab('tomorrow02', 'Послезавтра')}
+                        <div className={styles.dayRow}>
+                            {renderDayTab('yesterday', 'Вчера')}
+                            {renderDayTab('today', 'Сегодня')}
+                        </div>
+                        <div className={styles.dayRow}>
+                            {renderDayTab('tomorrow', 'Завтра')}
+                            {renderDayTab('tomorrow02', 'Послезавтра')}
+                        </div>
                     </div>
 
                     <div className={styles.date}>

@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStars } from '../../components/Context/StarsContext/StarsContext.tsx';
 import { useNotification } from '../../components/Notification/NotificationContext.tsx';
 
-type ActiveButton = 'horoscope' | 'dreams' | 'taro' | null;
+type ActiveButton = 'horoscope' | 'dreams' | 'taro' | 'audio' | 'breathing' | null;
 
 const MainPageContent = () => {
     const { isModalOpen, setIsModalOpen } = useRequestContext();
@@ -23,10 +23,31 @@ const MainPageContent = () => {
     const { showNotification } = useNotification();
     const [activeButton, setActiveButton] = useState<ActiveButton>(null);
     const [showStarsAnimation, setShowStarsAnimation] = useState(false);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [touchStart, setTouchStart] = useState(0);
     const navigate = useNavigate();
 
     const handleButtonClick = (buttonName: ActiveButton) => {
         setActiveButton(prev => prev === buttonName ? null : buttonName);
+    };
+
+    const handleTouchStart = (e: React.TouchEvent) => {
+        setTouchStart(e.touches[0].clientX);
+    };
+
+    const handleTouchEnd = (e: React.TouchEvent) => {
+        const touchEnd = e.changedTouches[0].clientX;
+        const diff = touchStart - touchEnd;
+        
+        if (Math.abs(diff) > 80) { // Увеличиваем минимальное расстояние
+            if (diff > 0) {
+                // Свайп влево - к следующей странице
+                setCurrentPage(1);
+            } else {
+                // Свайп вправо - к первой странице
+                setCurrentPage(0);
+            }
+        }
     };
 
     const getTimeBasedGreeting = (): string => {
@@ -104,40 +125,91 @@ const MainPageContent = () => {
                     </div>
                 )}
 
-                <div className={styles.choosing}>
-                    <Link to='/MainPage/horoscope' className={styles.noUnderline}>
-                        <IconButton
-                            icon={horoscopeIcon}
-                            altText="Гороскоп"
-                            text="Гороскоп"
-                            size={70}
-                            textSize={14}
-                            isActive={activeButton === 'horoscope'}
-                            onClick={() => handleButtonClick('horoscope')}
+                <div 
+                    className={styles.carouselContainer}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                >
+                    <div className={styles.carousel} style={{ transform: `translateX(-${currentPage * 50}%)` }}>
+                        {/* Страница 1: Мистика */}
+                        <div className={styles.carouselPage}>
+                            <div className={styles.choosing}>
+                                <Link to='/MainPage/horoscope' className={styles.noUnderline}>
+                                    <IconButton
+                                        icon={horoscopeIcon}
+                                        altText="Гороскоп"
+                                        text="Гороскоп"
+                                        size={70}
+                                        textSize={14}
+                                        isActive={activeButton === 'horoscope'}
+                                        onClick={() => handleButtonClick('horoscope')}
+                                    />
+                                </Link>
+                                <Link to='/MainPage/Dreams' className={styles.noUnderline}>
+                                    <IconButton
+                                        icon={dreamsIcon}
+                                        altText="Сонник"
+                                        text="Сонник"
+                                        size={70}
+                                        textSize={14}
+                                        isActive={activeButton === 'dreams'}
+                                        onClick={() => handleButtonClick('dreams')}
+                                    />
+                                </Link>
+                                <Link to='/MainPage/Taro' className={styles.noUnderline}>
+                                    <IconButton
+                                        icon={taroIcon}
+                                        altText="Таро"
+                                        text="Карты Таро"
+                                        size={70}
+                                        textSize={14}
+                                        isActive={activeButton === 'taro'}
+                                        onClick={() => handleButtonClick('taro')}
+                                    />
+                                </Link>
+                            </div>
+                        </div>
+                        
+                        {/* Страница 2: Релакс */}
+                        <div className={styles.carouselPage}>
+                            <div className={styles.choosingCentered}>
+                                <Link to='/MainPage/audio' className={styles.noUnderline}>
+                                    <IconButton
+                                        icon="/src/assets/icons/MainPage/audio.svg"
+                                        altText="Аудио"
+                                        text="Аудио для сна"
+                                        size={70}
+                                        textSize={14}
+                                        isActive={activeButton === 'audio'}
+                                        onClick={() => handleButtonClick('audio')}
+                                    />
+                                </Link>
+                                <Link to='/MainPage/breathing' className={styles.noUnderline}>
+                                    <IconButton
+                                        icon="/src/assets/icons/MainPage/breathing.svg"
+                                        altText="Дыхание"
+                                        text="Дыхание"
+                                        size={70}
+                                        textSize={14}
+                                        isActive={activeButton === 'breathing'}
+                                        onClick={() => handleButtonClick('breathing')}
+                                    />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Индикаторы страниц */}
+                    <div className={styles.pageIndicators}>
+                        <div 
+                            className={`${styles.indicator} ${currentPage === 0 ? styles.active : ''}`}
+                            onClick={() => setCurrentPage(0)}
                         />
-                    </Link>
-                    <Link to='/MainPage/Dreams' className={styles.noUnderline}>
-                        <IconButton
-                            icon={dreamsIcon}
-                            altText="Сонник"
-                            text="Сонник"
-                            size={70}
-                            textSize={14}
-                            isActive={activeButton === 'dreams'}
-                            onClick={() => handleButtonClick('dreams')}
+                        <div 
+                            className={`${styles.indicator} ${currentPage === 1 ? styles.active : ''}`}
+                            onClick={() => setCurrentPage(1)}
                         />
-                    </Link>
-                    <Link to='/MainPage/Taro' className={styles.noUnderline}>
-                        <IconButton
-                            icon={taroIcon}
-                            altText="Таро"
-                            text="Карты Таро"
-                            size={70}
-                            textSize={14}
-                            isActive={activeButton === 'taro'}
-                            onClick={() => handleButtonClick('taro')}
-                        />
-                    </Link>
+                    </div>
                 </div>
             </div>
 

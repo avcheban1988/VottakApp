@@ -46,15 +46,26 @@ const IconButton: React.FC<IconButtonProps> = ({
                 }}
                 aria-label={altText}
             >
-                <img
-                    src={icon}
-                    alt={altText}
-                    className={styles.icon}
-                    style={{
-                        width: `${size * 0.6}px`,
-                        height: `${size * 0.6}px`,
-                    }}
-                />
+                {icon.startsWith('http') || icon.startsWith('/') || icon.includes('.') ? (
+                    <img
+                        src={icon}
+                        alt={altText}
+                        className={styles.icon}
+                        style={{
+                            width: `${size * 0.6}px`,
+                            height: `${size * 0.6}px`,
+                        }}
+                    />
+                ) : (
+                    <span 
+                        className={styles.emoji}
+                        style={{
+                            fontSize: `${size * 0.5}px`,
+                        }}
+                    >
+                        {icon}
+                    </span>
+                )}
             </button>
             {text && (
                 <span

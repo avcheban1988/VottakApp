@@ -149,13 +149,62 @@
 .bottomSection {
     flex: 1;
     padding: 20px;
+    min-height: 500px;
+}
+
+.carouselContainer {
+    overflow: hidden;
+    width: 100%;
+    margin-top: 20px;
+    position: relative;
+}
+
+.carousel {
+    display: flex;
+    transition: transform 0.3s ease;
+    width: 200%;
+    height: auto;
+}
+
+.carouselPage {
+    width: 50%;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
 }
 
 .choosing {
     display: flex;
     gap: 30px;
-    margin-top: 20px;
     justify-content: center;
+}
+
+.choosingCentered {
+    display: flex;
+    gap: 50px;
+    justify-content: center;
+    align-items: center;
+}
+
+.pageIndicators {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.indicator.active {
+    background-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.2);
 }
 
 @media (min-width: 800px) {
