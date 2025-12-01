@@ -166,9 +166,20 @@ const scheduleHoroscopeUpdate = () => {
 };
 
 const { cleanupOldShares, startCleanupScheduler } = require('./cleanup');
+const { initializeBot, botAPI } = require('./botIntegration');
 
 // Запускаем планировщик очистки
 startCleanupScheduler();
+
+// Инициализируем Telegram бота
+const bot = initializeBot();
+if (bot) {
+    console.log('✅ Telegram бот успешно инициализирован');
+    // Делаем botAPI доступным для других модулей
+    app.locals.botAPI = botAPI;
+} else {
+    console.log('⚠️  Telegram бот не инициализирован');
+}
 
 // Запускаем планировщик обновлений
 scheduleHoroscopeUpdate();
