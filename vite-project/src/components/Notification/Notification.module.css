@@ -33,6 +33,22 @@
   gap: 10px;
 }
 
+.message {
+  color: #03174C;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.message a {
+  color: #4A90E2;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.message a:hover {
+  color: #2e6ba8;
+}
+
 .closeButton {
   align-self: flex-end;
   padding: 5px 15px;

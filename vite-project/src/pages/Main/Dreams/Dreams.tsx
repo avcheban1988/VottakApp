@@ -144,14 +144,7 @@ const Dreams = () => {
 
     const formattedResult = useMemo(() => {
         if (!resultText) return null;
-        const chunks = resultText
-            .split(/\n\n+/)
-            .flatMap(part => part.split(/\n+/))
-            .map(s => s.trim())
-            .filter(Boolean);
-        return chunks.map((para, idx) => (
-            <p key={idx} className={styles.paragraph}>{para}</p>
-        ));
+        return resultText;
     }, [resultText]);
 
     const handleClosePremiumModal = () => {
@@ -199,7 +192,11 @@ const Dreams = () => {
                     {resultText && (
                         <div className={`${styles.answer} ${isResultFadingOut ? styles.fadeOut : ''}`}>
                             <div className={styles.prediction}>
-                                <CommonText className={styles.noUpperCase}>{formattedResult}</CommonText>
+                                {formattedResult?.split('\n').map((paragraph, index) => (
+                                    <p key={index} className={styles.paragraph}>
+                                        {paragraph}
+                                    </p>
+                                ))}
                             </div>
                             <div className={styles.actionsRow}>
                                 <Button className={styles.againButton} onClick={() => {

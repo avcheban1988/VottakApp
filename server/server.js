@@ -165,6 +165,11 @@ const scheduleHoroscopeUpdate = () => {
     }, timeUntilMidnight);
 };
 
+const { cleanupOldShares, startCleanupScheduler } = require('./cleanup');
+
+// Запускаем планировщик очистки
+startCleanupScheduler();
+
 // Запускаем планировщик обновлений
 scheduleHoroscopeUpdate();
 
@@ -189,6 +194,9 @@ const start = async () => {
                 console.error('Ошибка при обновлении гороскопа при запуске:', err);
                 console.log('Сервер продолжает работу с fallback данными');
             });
+
+        // Очищаем старые ссылки при запуске
+        cleanupOldShares();
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

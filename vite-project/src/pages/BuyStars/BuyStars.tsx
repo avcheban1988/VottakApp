@@ -18,7 +18,7 @@ interface StarPackage {
 
 const BuyStars = () => {
     const { showNotification } = useNotification();
-    const { isAuthenticated } = useUser();
+    const { isAuthenticated, userData } = useUser();
     const navigate = useNavigate();
     const [selectedPackage, setSelectedPackage] = useState<number | null>(null);
     const [showAuthModal, setShowAuthModal] = useState(!isAuthenticated);
@@ -58,7 +58,16 @@ const BuyStars = () => {
         setSelectedPackage(packageId);
     };
 
-
+    const handleCopyPromoCode = async () => {
+        if (!userData?.promoCode) return;
+        try {
+            await navigator.clipboard.writeText(userData.promoCode);
+            showNotification('Промокод скопирован');
+        } catch (error) {
+            console.error('Ошибка копирования промокода:', error);
+            showNotification('Не удалось скопировать промокод');
+        }
+    };
 
     const handlePurchase = () => {
         if (!isAuthenticated) {
@@ -149,6 +158,46 @@ const BuyStars = () => {
                             <p>• Безопасная оплата</p>
                             <p>• Звезды не сгорают</p>
                         </div>
+                    </div>
+
+                    <div className={styles.referralSection}>
+                        <CommonText className={styles.referralTitle}>
+                            Реферальная программа
+                        </CommonText>
+                        <p className={styles.referralText}>
+                            Делись своим промокодом — ты и новый пользователь получите по <strong>5 звезд</strong>.
+                            Приглашать друзей можно без ограничений.
+                        </p>
+
+                        {userData ? (
+                            <>
+                                <div className={styles.promoCodeBox}>
+                                    <span className={styles.promoCodeValue}>
+                                        {userData.promoCode || '— — — — — — — —'}
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        className={styles.copyPromoButton}
+                                        onClick={handleCopyPromoCode}
+                                        disabled={!userData.promoCode}
+                                    >
+                                        Скопировать
+                                    </Button>
+                                </div>
+                                <ul className={styles.referralList}>
+                                    <li>Скопируй код и отправь другу</li>
+                                    <li>Пусть он введёт его при регистрации</li>
+                                    <li>Оба получаете бонусные звезды</li>
+                                </ul>
+                            </>
+                        ) : (
+                            <div className={styles.referralCta}>
+                                <p>Войди или зарегистрируйся, чтобы получить персональный промокод.</p>
+                                <Link to="/Auth" className={styles.authLinkButton}>
+                                    Перейти к регистрации
+                                </Link>
+                            </div>
+                        )}
                     </div>
                     
                     {/* Модалка авторизации */}

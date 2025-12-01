@@ -6,7 +6,7 @@ const Breathing = () => {
     const [phase, setPhase] = useState(0);
     const [progress, setProgress] = useState(0);
     const audioRef = useRef<HTMLAudioElement>(null);
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
+    const intervalRef = useRef<number | null>(null);
     const currentPhaseRef = useRef(0);
     const currentProgressRef = useRef(0);
 

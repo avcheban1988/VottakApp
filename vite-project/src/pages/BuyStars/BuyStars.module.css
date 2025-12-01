@@ -213,6 +213,108 @@
     color: #357ABD;
 }
 
+.referralSection {
+    margin-top: 50px;
+    padding: 25px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.referralTitle {
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.referralText {
+    color: #d9defc;
+    text-align: center;
+    margin-bottom: 20px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.promoCodeBox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    border-radius: 20px;
+    background: rgba(10, 16, 60, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+}
+
+.promoCodeValue {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+}
+
+.copyPromoButton {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #4A90E2, #357ABD);
+    border-radius: 20px;
+    border: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.copyPromoButton:hover {
+    background: linear-gradient(135deg, #357ABD, #2E6BA8);
+    transform: translateY(-1px);
+}
+
+.referralList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: #d9defc;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.referralList li {
+    margin: 6px 0;
+    position: relative;
+    padding-left: 18px;
+}
+
+.referralList li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #4A90E2;
+}
+
+.referralCta {
+    text-align: center;
+    color: #d9defc;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.authLinkButton {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.authLinkButton:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
 /* Анимации */
 @keyframes pulse {
     0%, 100% { transform: scale(1); }

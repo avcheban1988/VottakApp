@@ -31,6 +31,17 @@ const MainPageContent = () => {
         setActiveButton(prev => prev === buttonName ? null : buttonName);
     };
 
+    const handleSupportClick = () => {
+        showNotification(
+            <>
+                По любым вопросам{' '}
+                <a href="mailto:webneo@list.ru" target="_blank" rel="noopener noreferrer">
+                    пишите
+                </a>
+            </>
+        );
+    };
+
     const handleTouchStart = (e: React.TouchEvent) => {
         setTouchStart(e.touches[0].clientX);
     };
@@ -96,6 +107,15 @@ const MainPageContent = () => {
                         <span className={styles.starsCount}>{stars}</span>
                     </div>
                 </Link>
+
+                <button
+                    type="button"
+                    className={styles.supportIcon}
+                    onClick={handleSupportClick}
+                    aria-label="Связаться с поддержкой"
+                >
+                    ✉️
+                </button>
                 
                 {!isAuthenticated && (
                     <Link to="/Auth" className={styles.authIcon}>
@@ -177,7 +197,7 @@ const MainPageContent = () => {
                                     <IconButton
                                         icon="/src/assets/icons/MainPage/audio.svg"
                                         altText="Аудио"
-                                        text="Аудио для сна"
+                                        text="Аудио"
                                         size={70}
                                         textSize={14}
                                         isActive={activeButton === 'audio'}
@@ -225,7 +245,11 @@ const MainPageContent = () => {
                     <>
                         Беcплатно можно делать только 1 запрос в месяц.
                         <br /><br />
-                        Если нужно больше, вы можете приобрести звезды.
+                        Чтобы получить больше запросов:
+                        <br />
+                        • Купите звезды
+                        <br />
+                        • Пригласите друга и получите по 5 звезд каждый!
                         <br /><br />
                         <span
                             style={{ color: '#4A90E2', cursor: 'pointer', textDecoration: 'underline' }}

@@ -21,7 +21,7 @@ const Audio = () => {
     const [timeLeft, setTimeLeft] = useState<number | null>(null);
     
     const audioRef = useRef<HTMLAudioElement>(null);
-    const timerRef = useRef<NodeJS.Timeout | null>(null);
+    const timerRef = useRef<number | null>(null);
 
     // ПЛЕЙЛИСТ - ЗАМЕНИТЕ ПУТИ НА РЕАЛЬНЫЕ
     const tracks: Track[] = [
@@ -170,7 +170,7 @@ const Audio = () => {
                     <audio
                         ref={audioRef}
                         src={currentTrack.src}
-                        volume={volume}
+
                         onPlay={() => setIsPlaying(true)}
                         onPause={() => setIsPlaying(false)}
                     />
@@ -203,24 +203,28 @@ const Audio = () => {
                         onClick={handleStop}
                         disabled={!currentTrack}
                     >
-                        ⏹️
+                        <img src="/icons/stop.svg" alt="Стоп" className={styles.controlIcon} />
                     </button>
                     <button 
                         className={`${styles.controlBtn} ${styles.playBtn}`}
                         onClick={isPlaying ? handlePause : handlePlay}
                     >
-                        {isPlaying ? '⏸️' : '▶️'}
+                        <img 
+                            src={isPlaying ? "/icons/pause.svg" : "/icons/play.svg"} 
+                            alt={isPlaying ? "Пауза" : "Воспроизвести"} 
+                            className={styles.controlIcon} 
+                        />
                     </button>
                     <button 
                         className={styles.controlBtn}
                         onClick={() => setShowPlaylist(true)}
                     >
-                        📋
+                        <img src="/icons/playlist.svg" alt="Плейлист" className={styles.controlIcon} />
                     </button>
                 </div>
 
                 <div className={styles.volumeContainer}>
-                    <span>🔊</span>
+                    <img src="/icons/volume.svg" alt="Громкость" className={styles.volumeIcon} />
                     <input
                         type="range"
                         min="0"

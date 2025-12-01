@@ -248,18 +248,16 @@ const Taro = () => {
                             </div>
                             
                             <div className={styles.interpretation}>
-                                <div className={styles.interpretationText}>
-                                    {interpretation.split('\n').map((paragraph, index) => (
-                                        <p key={index} className={styles.paragraph}>
-                                            {paragraph}
-                                        </p>
-                                    ))}
-                                </div>
+                                {interpretation.split('\n').map((paragraph, index) => (
+                                    <p key={index} className={styles.paragraph}>
+                                        {paragraph}
+                                    </p>
+                                ))}
                             </div>
                             
                             <div className={styles.actionsRow}>
                                 <Button onClick={resetReading}>
-                                    Задать новый вопрос
+                                    ЗАДАТЬ НОВЫЙ ВОПРОС
                                 </Button>
                                 
                                 <Button className={styles.copyButton} onClick={async () => {

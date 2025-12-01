@@ -162,3 +162,11 @@
     cursor: pointer;
     text-decoration: underline;
 }
+
+.helperText {
+    font-family: Montserrat, sans-serif;
+    font-size: 0.9rem;
+    color: #cdd3ff;
+    text-align: center;
+    margin-top: 6px;
+}

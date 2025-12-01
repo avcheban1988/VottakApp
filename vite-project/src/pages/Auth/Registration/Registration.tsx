@@ -17,6 +17,7 @@ type FormData = {
     confirmPassword: string;
     birthdate: string;
     gender: string;
+    promoCode: string;
     agreed: boolean;
 };
 
@@ -32,6 +33,7 @@ const RegistrationForm = () => {
         confirmPassword: '',
         birthdate: '',
         gender: '',
+        promoCode: '',
         agreed: false,
     });
 
@@ -42,6 +44,7 @@ const RegistrationForm = () => {
         confirmPassword: '',
         birthdate: '',
         gender: '',
+        promoCode: '',
         agreed: '',
     });
 
@@ -52,6 +55,7 @@ const RegistrationForm = () => {
         confirmPassword: false,
         birthdate: false,
         gender: false,
+        promoCode: false,
         agreed: false,
     });
 
@@ -134,6 +138,8 @@ const RegistrationForm = () => {
                 return validateBirthDate(value);
             case 'gender':
                 return value === '' ? 'Укажите пол.' : '';
+            case 'promoCode':
+                return '';
             case 'agreed':
                 return value ? '' : 'Вы должны согласиться.';
             default:
@@ -247,7 +253,9 @@ const RegistrationForm = () => {
 
         const val = target.type === 'checkbox'
             ? (target as HTMLInputElement).checked
-            : target.value;
+            : target.name === 'promoCode'
+                ? target.value.toUpperCase()
+                : target.value;
 
         setFormData((prev) => ({ ...prev, [target.name]: val }));
 
@@ -305,7 +313,14 @@ const RegistrationForm = () => {
             const response = await fetch(`${API_CONFIG.baseURL}/auth/registration`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({
+                    username: formData.username.trim(),
+                    email: formData.email.trim(),
+                    password: formData.password,
+                    birthdate: formData.birthdate,
+                    gender: formData.gender,
+                    promoCode: formData.promoCode.trim() || undefined
+                }),
             });
 
             if (!response.ok) {
@@ -386,6 +401,25 @@ const RegistrationForm = () => {
                         required
                     />
                     {renderError('email')}
+                </div>
+
+                <div className={styles['form-group']}>
+                    <label htmlFor="promoCode" className={styles.label}>Промокод друга (необязательно):</label>
+                    <input
+                        id="promoCode"
+                        type="text"
+                        name="promoCode"
+                        value={formData.promoCode}
+                        onChange={handleInputChange}
+                        onBlur={handleBlur}
+                        className={styles.input}
+                        placeholder="Например, ABCD1234"
+                        maxLength={8}
+                        autoComplete="off"
+                    />
+                    <div className={styles.helperText}>
+                        Если у тебя есть код, введи его сейчас и получите +5 звезд оба
+                    </div>
                 </div>
 
                 <div className={styles['form-group']}>

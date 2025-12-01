@@ -10,6 +10,7 @@ import openEyeIcon from '../../../assets/icons/open-eye-icon.png';
 import closedEyeIcon from '../../../assets/icons/closed-eye-icon.png';
 import classNames from 'classnames';
 import { API_CONFIG } from '../../../config/api';
+import { useUser } from '../../../components/Context/APIContext/UserContext';
 
 const Authorization = () => {
     const [formData, setFormData] = useState({
@@ -33,6 +34,7 @@ const Authorization = () => {
     const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate();
+    const { updateUserData } = useUser();
 
     const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -98,6 +100,7 @@ const Authorization = () => {
                 const token = data.token;
                 if (token) {
                     localStorage.setItem('token', token);
+                    await updateUserData();
                     navigate('/MainPage');
                 } else {
                     setModalText('Ошибка: токен не получен');

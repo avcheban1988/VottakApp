@@ -11,6 +11,8 @@ interface UserData {
   stars?: number;
   gender?: string;
   age?: number;
+  promoCode?: string;
+  usedPromoCode?: string | null;
 }
 
 interface UserContextType {

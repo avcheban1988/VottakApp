@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import styles from './Notification.module.css';
 
 interface NotificationProps {
-  message: string;
+  message: React.ReactNode;
   onClose: () => void;
 }
 
@@ -30,7 +30,9 @@ const Notification: React.FC<NotificationProps> = ({ message, onClose }) => {
   return (
     <div className={`${styles.notification} ${isVisible ? styles.show : styles.hide}`}>
       <div className={styles.content}>
-        <p>{message}</p>
+        <div className={styles.message}>
+          {message}
+        </div>
         <button onClick={handleClose} className={styles.closeButton}>OK</button>
       </div>
     </div>

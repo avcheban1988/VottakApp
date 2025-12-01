@@ -4,15 +4,15 @@ import Notification from './Notification';
 import ReactDOM from 'react-dom';
 
 interface NotificationContextType {
-  showNotification: (message: string) => void;
+  showNotification: (message: React.ReactNode) => void;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [notification, setNotification] = useState<{ message: string; isOpen: boolean } | null>(null);
+  const [notification, setNotification] = useState<{ message: React.ReactNode; isOpen: boolean } | null>(null);
 
-  const showNotification = (message: string) => {
+  const showNotification = (message: React.ReactNode) => {
     setNotification({ message, isOpen: true });
   };
 

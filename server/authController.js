@@ -43,6 +43,17 @@ const generateToken = (id, premium) => {
     return jwt.sign(payload, process.env.JWT_KEY, { expiresIn: '14d' });
 }
 
+const generatePromoCode = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < 8; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
+
+const REFERRAL_BONUS = 5;
+
 class AuthController {
     constructor() {
         this.registration = this.registration.bind(this);
@@ -58,7 +69,7 @@ class AuthController {
 
     async registration(req, res) {
         try {
-            const { username, password, email, birthdate, premium, gender } = req.body;
+            const { username, password, email, birthdate, premium, gender, promoCode } = req.body;
 
             if (!username || !password || !email || !birthdate || !gender) {
                 return res.status(400).json({ message: "Неверные данные для регистрации" });
@@ -66,6 +77,8 @@ class AuthController {
 
             await checkConnection();
             const checkQuery = 'SELECT * FROM users WHERE email = ?';
+            const normalizedPromoCode = promoCode ? promoCode.trim().toUpperCase() : null;
+            const baseStars = Number(premium) || 0;
 
             pool.query(checkQuery, [email], (error, results) => {
                 if (error) {
@@ -78,40 +91,71 @@ class AuthController {
                 }
 
                 const hashPassword = bcrypt.hashSync(password, 3);
+                const newPromoCode = generatePromoCode();
                 const insertQuery = 'INSERT INTO users SET ?';
 
-                pool.query(insertQuery, {
-                    username,
-                    password_hash: hashPassword,
-                    email,
-                    birthdate,
-                    premium: premium || false,
-                    gender
-                }, (error, results) => {
+                const handleUserCreation = (starsValue) => (error, results) => {
                     if (error) {
                         console.error(error);
                         return res.status(500).json({ message: "Ошибка создания пользователя" });
                     }
 
-                    const user = {
-                        id: results.insertId,
-                        email,
-                        username,
-                        premium: premium || false
-                    };
-
                     res.status(201).json({
                         message: "Пользователь успешно зарегистрирован",
                         user: {
-                            id: user.id,
-                            email: user.email,
-                            premium: user.premium,
-                            name: user.username,
-                            gender: gender,
-                            birthdate: birthdate
+                            id: results.insertId,
+                            email,
+                            premium: Boolean(starsValue),
+                            stars: starsValue,
+                            name: username,
+                            gender,
+                            birthdate,
+                            promoCode: newPromoCode,
+                            usedPromoCode: normalizedPromoCode
                         }
                     });
-                });
+                };
+
+                if (normalizedPromoCode) {
+                    const referralQuery = 'SELECT user_id FROM users WHERE promo_code = ?';
+                    pool.query(referralQuery, [normalizedPromoCode], (refError, refResults) => {
+                        let bonusStars = 0;
+                        if (!refError && refResults.length > 0) {
+                            bonusStars = REFERRAL_BONUS;
+                            const referrerId = refResults[0].user_id;
+                            
+                            // Даем бонус рефереру
+                            const updateReferrerQuery = 'UPDATE users SET premium = premium + ? WHERE user_id = ?';
+                            pool.query(updateReferrerQuery, [REFERRAL_BONUS, referrerId]);
+                        }
+                        
+                        const finalStars = baseStars + bonusStars;
+                        
+                        pool.query(insertQuery, {
+                            username,
+                            password_hash: hashPassword,
+                            email,
+                            birthdate,
+                            premium: finalStars,
+                            gender,
+                            promo_code: newPromoCode,
+                            used_promo_code: normalizedPromoCode
+                        }, handleUserCreation(finalStars));
+                    });
+                } else {
+                    const finalStars = baseStars;
+                    
+                    pool.query(insertQuery, {
+                        username,
+                        password_hash: hashPassword,
+                        email,
+                        birthdate,
+                        premium: finalStars,
+                        gender,
+                        promo_code: newPromoCode,
+                        used_promo_code: null
+                    }, handleUserCreation(finalStars));
+                }
             });
         } catch (e) {
             console.error(e);
@@ -150,12 +194,15 @@ class AuthController {
                     message: "Авторизация успешна",
                     token,
                     user: {
-                        id: user.id,
+                        id: user.user_id,
                         email: user.email,
-                        premium: user.premium,
+                        premium: Boolean(user.premium),
+                        stars: user.premium,
                         name: user.username,
                         gender: user.gender,
-                        birthdate: user.birthdate
+                        birthdate: user.birthdate,
+                        promoCode: user.promo_code,
+                        usedPromoCode: user.used_promo_code
                     }
                 });
             });
@@ -361,7 +408,7 @@ class AuthController {
             }
 
             await checkConnection();
-            const query = 'SELECT user_id as id, username as name, email, premium, premium as stars, gender, birthdate FROM users WHERE user_id = ?';
+            const query = 'SELECT user_id as id, username as name, email, premium, premium as stars, gender, birthdate, promo_code as promoCode, used_promo_code as usedPromoCode FROM users WHERE user_id = ?';
             pool.query(query, [decoded.id], (error, results) => {
                 if (error) {
                     console.error('DB Error:', error);
@@ -380,6 +427,8 @@ class AuthController {
                 }
 
                 const user = results[0];
+                user.premium = Boolean(user.premium);
+                user.stars = Number(user.stars) || 0;
                 res.status(200).json(user);
             });
         } catch (e) {
@@ -444,7 +493,7 @@ class AuthController {
 
     async saveResult(req, res) {
         try {
-            const { type, content } = req.body;
+            const { type, content, userId } = req.body;
             const shareId = Math.random().toString(36).substring(2, 15);
             
             const shareData = {
@@ -455,8 +504,19 @@ class AuthController {
             };
             
             await checkConnection();
-            const insertQuery = 'INSERT INTO users (username, email, password_hash, birthdate, result) VALUES (?, ?, ?, ?, ?)';
             
+            if (userId) {
+                // Сохраняем результат к пользователю
+                const updateQuery = 'UPDATE users SET result = ? WHERE user_id = ?';
+                pool.query(updateQuery, [JSON.stringify(shareData), userId], (error) => {
+                    if (error) {
+                        console.error('DB Error updating user result:', error);
+                    }
+                });
+            }
+            
+            // Создаем запись для поделиться
+            const insertQuery = 'INSERT INTO users (username, email, password_hash, birthdate, result) VALUES (?, ?, ?, ?, ?)';
             pool.query(insertQuery, [
                 `share_${shareId}`,
                 `${shareId}@share.local`,

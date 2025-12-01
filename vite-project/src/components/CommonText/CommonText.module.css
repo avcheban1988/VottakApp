@@ -9,3 +9,8 @@
     text-align: center;
     text-transform: uppercase;
 }
+
+.noUpperCase {
+    text-transform: none !important;
+    white-space: pre-wrap;
+}

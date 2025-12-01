@@ -141,6 +141,11 @@
     text-transform: uppercase;
 }
 
+.noUpperCase {
+    text-transform: none !important;
+    white-space: pre-wrap;
+}
+
 /* Анимации */
 @keyframes fadeIn {
     from {
