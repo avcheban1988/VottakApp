@@ -152,6 +152,29 @@
         font-size: 0.85rem;
         margin-left: 5px;
     }
+    
+    .policyLinks {
+        font-size: 0.85rem;
+        flex-direction: column;
+        gap: 2px;
+    }
+    
+    .policyLink {
+        font-size: 0.85rem;
+    }
+    
+    .promoCodeToggle {
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
+    
+    .promoCodeLabel {
+        font-size: 0.85rem;
+    }
+    
+    .promoCodeHelper {
+        font-size: 0.75rem;
+    }
 }
 
 .policytext {
@@ -161,6 +184,122 @@
     margin: 0;
     cursor: pointer;
     text-decoration: underline;
+}
+
+.policyLinks {
+    font-family: Montserrat, sans-serif;
+    text-align: center;
+    color: #F6F1FB;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.policyLink {
+    background: none;
+    border: none;
+    color: #F6F1FB;
+    text-decoration: underline;
+    cursor: pointer;
+    font-family: Montserrat, sans-serif;
+    font-size: inherit;
+    padding: 0;
+    margin: 0;
+    transition: color 0.2s ease;
+}
+
+.policyLink:hover {
+    color: #cdd3ff;
+}
+
+.modalContent {
+    text-align: left;
+    line-height: 1.5;
+}
+
+.modalContent h3 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.modalContent p {
+    margin-bottom: 12px;
+    color: #333;
+}
+
+.modalContent strong {
+    color: #2d89ef;
+}
+
+/* Стили для промокода */
+.promoCodeSection {
+    margin: 20px 0 15px 0;
+    text-align: center;
+}
+
+.promoCodeToggle {
+    background: none;
+    border: 1px solid #cdd3ff;
+    color: #cdd3ff;
+    padding: 8px 16px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-family: Montserrat, sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.promoCodeToggle:hover {
+    background-color: rgba(205, 211, 255, 0.1);
+    border-color: #F6F1FB;
+    color: #F6F1FB;
+}
+
+.promoCodeLabel {
+    font-family: Montserrat, sans-serif;
+    color: #cdd3ff;
+    font-size: 0.9rem;
+}
+
+.promoCodeInput {
+    height: 36px;
+    border-radius: 20px;
+    margin-top: 5px;
+    padding: 0 15px;
+    font-size: 14px;
+    font-family: Montserrat, sans-serif;
+    text-align: center;
+    background-color: #EBEAEC;
+    border: 1px solid #cdd3ff;
+}
+
+.promoCodeHelper {
+    font-family: Montserrat, sans-serif;
+    font-size: 0.8rem;
+    color: #cdd3ff;
+    text-align: center;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.promoCodeHide {
+    background: none;
+    border: none;
+    color: #cdd3ff;
+    font-family: Montserrat, sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    margin-top: 5px;
+}
+
+.promoCodeHide:hover {
+    color: #F6F1FB;
 }
 
 .helperText {

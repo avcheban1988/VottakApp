@@ -103,8 +103,13 @@ const SharedResult = () => {
                     <CommonText className={styles.tryText}>
                         Хотите получить свой анализ?
                     </CommonText>
+                    <a href="https://t.me/vottakappbot" target="_blank" rel="noopener noreferrer">
+                        <Button className={styles.botButton}>ПОПРОБОВАТЬ В БОТЕ</Button>
+                    </a>
+                      <a href="https://vittakapp.ru" target="_blank" rel="noopener noreferrer">
+                        <Button className={styles.botButton}>или на сайте</Button>
+                    </a>
                     <Link to="/">
-                        <Button className={styles.tryButton}>ПОПРОБОВАТЬ ВОТ ТАК</Button>
                     </Link>
                 </div>
             </div>

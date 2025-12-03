@@ -516,13 +516,15 @@ class AuthController {
             }
             
             // Создаем запись для поделиться
-            const insertQuery = 'INSERT INTO users (username, email, password_hash, birthdate, result) VALUES (?, ?, ?, ?, ?)';
+            const insertQuery = 'INSERT INTO users (username, email, password_hash, birthdate, result, gender, premium) VALUES (?, ?, ?, ?, ?, ?, ?)';
             pool.query(insertQuery, [
                 `share_${shareId}`,
                 `${shareId}@share.local`,
                 'shared_result',
                 '2000-01-01',
-                JSON.stringify(shareData)
+                JSON.stringify(shareData),
+                'other',
+                0
             ], (error, results) => {
                 if (error) {
                     console.error('DB Error in saveResult:', error);
