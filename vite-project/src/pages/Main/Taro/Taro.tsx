@@ -223,7 +223,7 @@ const Taro = () => {
                                     onClick={drawCard}
                                     disabled={isLoading || question.trim() === ''}
                                 >
-                                    Вытащить карту
+                                    ВЫТАЩИТЬ КАРТУ
                                 </Button>
                             )}
                         </div>
