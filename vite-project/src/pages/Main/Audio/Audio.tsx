@@ -1,12 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import styles from './Audio.module.css';
-import meditationAudio from '../../../assets/audio/Music/Meditation.mp3';
-import musicForDeepDreams from '../../../assets/audio/Music/music for deep dreams.mp3';
-import musicForDreams from '../../../assets/audio/Music/music for dreams.mp3';
-import rainInForest from '../../../assets/audio/Music/rain in forest.mp3';
-import seaBank from '../../../assets/audio/Music/sea bank.mp3';
-import soundOfNature from '../../../assets/audio/Music/sound of nature.mp3';
-import rainWithThunder from '../../../assets/audio/Music/SHum_dozhdya_i_grozy.mp3';
+import { API_CONFIG } from '../../../config/api';
 
 interface Track {
     id: number;
@@ -32,13 +26,13 @@ const Audio = () => {
 
     // ПЛЕЙЛИСТ
     const tracks: Track[] = [
-        { id: 1, title: 'Для медитации', duration: '36:29', src: meditationAudio },
-        { id: 2, title: 'Музыка для глубокого сна', duration: '87:00', src: musicForDeepDreams },
-        { id: 3, title: 'Музыка в Лесу', duration: '20:35', src: musicForDreams },
-        { id: 4, title: 'Дождь в Лесу', duration: '9:15', src: rainInForest },
-        { id: 5, title: 'Морской берег', duration: '9:36', src: seaBank },
-        { id: 6, title: 'Ночной океан', duration: '72:34', src: soundOfNature },
-        { id: 7, title: 'Дождь с грозой', duration: '60:00', src: rainWithThunder }
+        { id: 1, title: 'Для медитации', duration: '36:29', src: `${API_CONFIG.baseURL}/audio/Meditation.mp3` },
+        { id: 2, title: 'Музыка для глубокого сна', duration: '87:00', src: `${API_CONFIG.baseURL}/audio/music for deep dreams.mp3` },
+        { id: 3, title: 'Музыка в Лесу', duration: '20:35', src: `${API_CONFIG.baseURL}/audio/music for dreams.mp3` },
+        { id: 4, title: 'Дождь в Лесу', duration: '9:15', src: `${API_CONFIG.baseURL}/audio/rain in forest.mp3` },
+        { id: 5, title: 'Морской берег', duration: '9:36', src: `${API_CONFIG.baseURL}/audio/sea bank.mp3` },
+        { id: 6, title: 'Ночной океан', duration: '72:34', src: `${API_CONFIG.baseURL}/audio/sound of nature.mp3` },
+        { id: 7, title: 'Дождь с грозой', duration: '60:00', src: `${API_CONFIG.baseURL}/audio/SHum_dozhdya_i_grozy.mp3` }
     ];
 
     useEffect(() => {

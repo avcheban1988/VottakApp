@@ -95,6 +95,10 @@ if (staticPath && indexPath) {
     console.log('Содержимое текущей директории:', require('fs').readdirSync(__dirname));
 }
 
+// Статические аудиофайлы
+app.use('/audio', express.static(path.join(__dirname, 'public/audio')));
+console.log('✅ Аудиофайлы доступны по /audio');
+
 // Статические файлы React приложения
 if (staticPath) {
     app.use(express.static(staticPath));
