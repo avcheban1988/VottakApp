@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import styles from './Audio.module.css';
 import { API_CONFIG } from '../../../config/api';
+// Используем пути из public папки
+const stopIcon = '/icons/MainPage/Music/stop.png';
+const playIcon = '/icons/MainPage/Music/play.png';
+const pauseIcon = '/icons/MainPage/Music/pause.png';
+const playlistIcon = '/icons/MainPage/Music/playlist.png';
+const volumeIcon = '/icons/MainPage/Music/volume.png';
 
 interface Track {
     id: number;
@@ -219,14 +225,14 @@ const Audio = () => {
                         onClick={handleStop}
                         disabled={!currentTrack}
                     >
-                        <img src="/src/assets/icons/MainPage/Music/stop.png" alt="Стоп" className={styles.controlIcon} />
+                        <img src={stopIcon} alt="Стоп" className={styles.controlIcon} />
                     </button>
                     <button 
                         className={`${styles.controlBtn} ${styles.playBtn}`}
                         onClick={isPlaying ? handlePause : handlePlay}
                     >
                         <img 
-                            src={isPlaying ? "/src/assets/icons/MainPage/Music/pause.png" : "/src/assets/icons/MainPage/Music/play.png"} 
+                            src={isPlaying ? pauseIcon : playIcon} 
                             alt={isPlaying ? "Пауза" : "Воспроизвести"} 
                             className={styles.controlIcon} 
                         />
@@ -235,12 +241,12 @@ const Audio = () => {
                         className={styles.controlBtn}
                         onClick={() => setShowPlaylist(true)}
                     >
-                        <img src="/src/assets/icons/MainPage/Music/playlist.png" alt="Плейлист" className={styles.controlIcon} />
+                        <img src={playlistIcon} alt="Плейлист" className={styles.controlIcon} />
                     </button>
                 </div>
 
                 <div className={styles.volumeContainer}>
-                    <img src="/src/assets/icons/MainPage/Music/volume.png" alt="Громкость" className={styles.volumeIcon} />
+                    <img src={volumeIcon} alt="Громкость" className={styles.volumeIcon} />
                     <input
                         type="range"
                         min="0"

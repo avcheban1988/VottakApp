@@ -5,6 +5,9 @@ import IconButton from "../../components/IconButton/IconButton.tsx";
 import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
 import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
 import taroIcon from "../../assets/icons/MainPage/taro.svg";
+// Используем пути из public папки
+const musicIcon = '/icons/MainPage/music.png';
+const breathIcon = '/icons/MainPage/breath.png';
 import image from "../../assets/img/MainPage/TopImage.svg";
 import { Link, Outlet } from "react-router-dom";
 import Modal from "../ModalWindow/Modal.tsx";
@@ -195,7 +198,7 @@ const MainPageContent = () => {
                             <div className={styles.choosingCentered}>
                                 <Link to='/MainPage/audio' className={styles.noUnderline}>
                                     <IconButton
-                                        icon="/src/assets/icons/MainPage/music.png"
+                                        icon={musicIcon}
                                         altText="Аудио"
                                         text="Аудио"
                                         size={70}
@@ -206,7 +209,7 @@ const MainPageContent = () => {
                                 </Link>
                                 <Link to='/MainPage/breathing' className={styles.noUnderline}>
                                     <IconButton
-                                        icon="/src/assets/icons/MainPage/breath.png"
+                                        icon={breathIcon}
                                         altText="Дыхание"
                                         text="Дыхание"
                                         size={70}
