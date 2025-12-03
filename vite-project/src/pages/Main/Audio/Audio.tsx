@@ -1,5 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import styles from './Audio.module.css';
+import meditationAudio from '../../../assets/audio/Music/Meditation.mp3';
+import musicForDeepDreams from '../../../assets/audio/Music/music for deep dreams.mp3';
+import musicForDreams from '../../../assets/audio/Music/music for dreams.mp3';
+import rainInForest from '../../../assets/audio/Music/rain in forest.mp3';
+import seaBank from '../../../assets/audio/Music/sea bank.mp3';
+import soundOfNature from '../../../assets/audio/Music/sound of nature.mp3';
+import rainWithThunder from '../../../assets/audio/Music/SHum_dozhdya_i_grozy.mp3';
 
 interface Track {
     id: number;
@@ -23,13 +30,15 @@ const Audio = () => {
     const audioRef = useRef<HTMLAudioElement>(null);
     const timerRef = useRef<number | null>(null);
 
-    // ПЛЕЙЛИСТ - ЗАМЕНИТЕ ПУТИ НА РЕАЛЬНЫЕ
+    // ПЛЕЙЛИСТ
     const tracks: Track[] = [
-        { id: 1, title: 'Для Сна', duration: '30:00', src: '/audio/sleep.mp3' },
-        { id: 2, title: 'Для Медитации', duration: '45:00', src: '/audio/meditation.mp3' },
-        { id: 3, title: 'Лес', duration: '35:00', src: '/audio/forest.mp3' },
-        { id: 4, title: 'Костер', duration: '40:00', src: '/audio/fire.mp3' },
-        { id: 5, title: 'Дождь', duration: '50:00', src: '/audio/rain.mp3' }
+        { id: 1, title: 'Для медитации', duration: '36:29', src: meditationAudio },
+        { id: 2, title: 'Музыка для глубокого сна', duration: '87:00', src: musicForDeepDreams },
+        { id: 3, title: 'Музыка в Лесу', duration: '20:35', src: musicForDreams },
+        { id: 4, title: 'Дождь в Лесу', duration: '9:15', src: rainInForest },
+        { id: 5, title: 'Морской берег', duration: '9:36', src: seaBank },
+        { id: 6, title: 'Ночной океан', duration: '72:34', src: soundOfNature },
+        { id: 7, title: 'Дождь с грозой', duration: '60:00', src: rainWithThunder }
     ];
 
     useEffect(() => {
@@ -42,6 +51,9 @@ const Audio = () => {
         audio.addEventListener('timeupdate', updateTime);
         audio.addEventListener('loadedmetadata', updateDuration);
         audio.addEventListener('ended', handleTrackEnd);
+        
+        // Зацикливание музыки
+        audio.loop = true;
 
         return () => {
             audio.removeEventListener('timeupdate', updateTime);
@@ -108,6 +120,8 @@ const Audio = () => {
     };
 
     const handleTrackEnd = () => {
+        // Трек зациклен, поэтому это событие не должно срабатывать
+        // Оставляем для совместимости
         setIsPlaying(false);
         setCurrentTime(0);
     };
@@ -121,10 +135,18 @@ const Audio = () => {
     };
 
     const handleTrackSelect = (track: Track) => {
-        if (currentTrack?.id === track.id) return;
-        
-        handleStop();
-        setCurrentTrack(track);
+        if (currentTrack?.id !== track.id) {
+            handleStop();
+            setCurrentTrack(track);
+            // Автоматически запускаем воспроизведение нового трека
+            setTimeout(() => {
+                const audio = audioRef.current;
+                if (audio) {
+                    audio.play();
+                    setIsPlaying(true);
+                }
+            }, 100);
+        }
         closeModal();
     };
 
@@ -170,7 +192,7 @@ const Audio = () => {
                     <audio
                         ref={audioRef}
                         src={currentTrack.src}
-
+                        loop
                         onPlay={() => setIsPlaying(true)}
                         onPause={() => setIsPlaying(false)}
                     />
@@ -203,14 +225,14 @@ const Audio = () => {
                         onClick={handleStop}
                         disabled={!currentTrack}
                     >
-                        <img src="/icons/stop.svg" alt="Стоп" className={styles.controlIcon} />
+                        <img src="/src/assets/icons/MainPage/Music/stop.png" alt="Стоп" className={styles.controlIcon} />
                     </button>
                     <button 
                         className={`${styles.controlBtn} ${styles.playBtn}`}
                         onClick={isPlaying ? handlePause : handlePlay}
                     >
                         <img 
-                            src={isPlaying ? "/icons/pause.svg" : "/icons/play.svg"} 
+                            src={isPlaying ? "/src/assets/icons/MainPage/Music/pause.png" : "/src/assets/icons/MainPage/Music/play.png"} 
                             alt={isPlaying ? "Пауза" : "Воспроизвести"} 
                             className={styles.controlIcon} 
                         />
@@ -219,12 +241,12 @@ const Audio = () => {
                         className={styles.controlBtn}
                         onClick={() => setShowPlaylist(true)}
                     >
-                        <img src="/icons/playlist.svg" alt="Плейлист" className={styles.controlIcon} />
+                        <img src="/src/assets/icons/MainPage/Music/playlist.png" alt="Плейлист" className={styles.controlIcon} />
                     </button>
                 </div>
 
                 <div className={styles.volumeContainer}>
-                    <img src="/icons/volume.svg" alt="Громкость" className={styles.volumeIcon} />
+                    <img src="/src/assets/icons/MainPage/Music/volume.png" alt="Громкость" className={styles.volumeIcon} />
                     <input
                         type="range"
                         min="0"

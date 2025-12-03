@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import styles from './Breathing.module.css';
+import breathAudio from '../../../assets/audio/breath.mp3';
 
 const Breathing = () => {
     const [isActive, setIsActive] = useState(false);
@@ -24,8 +25,9 @@ const Breathing = () => {
                     
 
                     if (currentPhaseRef.current === 0 && audioRef.current) {
+                        audioRef.current.volume = 0.3;
                         audioRef.current.currentTime = 0;
-                        audioRef.current.play();
+                        audioRef.current.play().catch(e => console.log('Аудио не воспроизведено:', e));
                     }
                     
                     setPhase(currentPhaseRef.current);
@@ -46,15 +48,20 @@ const Breathing = () => {
         };
     }, [isActive]);
 
-    const handleStart = () => {
+    const handleStart = async () => {
         currentPhaseRef.current = 0;
         currentProgressRef.current = 0;
         setPhase(0);
         setProgress(0);
         setIsActive(true);
         if (audioRef.current) {
+            audioRef.current.volume = 0.3;
             audioRef.current.currentTime = 0;
-            audioRef.current.play();
+            try {
+                await audioRef.current.play();
+            } catch (error) {
+                console.log('Не удалось воспроизвести аудио:', error);
+            }
         }
     };
 
@@ -64,6 +71,10 @@ const Breathing = () => {
         currentProgressRef.current = 0;
         setProgress(0);
         setPhase(0);
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.currentTime = 0;
+        }
     };
 
     return (
@@ -99,10 +110,11 @@ const Breathing = () => {
                             СТОП
                         </button>
                     )}
+
                 </div>
 
                 <audio ref={audioRef} preload="auto">
-                    <source src="/audio/breath.mp3" type="audio/mpeg" />
+                    <source src={breathAudio} type="audio/mpeg" />
                 </audio>
             </div>
         </div>

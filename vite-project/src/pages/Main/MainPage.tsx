@@ -195,7 +195,7 @@ const MainPageContent = () => {
                             <div className={styles.choosingCentered}>
                                 <Link to='/MainPage/audio' className={styles.noUnderline}>
                                     <IconButton
-                                        icon="/src/assets/icons/MainPage/audio.svg"
+                                        icon="/src/assets/icons/MainPage/music.png"
                                         altText="Аудио"
                                         text="Аудио"
                                         size={70}
@@ -206,7 +206,7 @@ const MainPageContent = () => {
                                 </Link>
                                 <Link to='/MainPage/breathing' className={styles.noUnderline}>
                                     <IconButton
-                                        icon="/src/assets/icons/MainPage/breathing.svg"
+                                        icon="/src/assets/icons/MainPage/breath.png"
                                         altText="Дыхание"
                                         text="Дыхание"
                                         size={70}
