@@ -6,6 +6,7 @@ interface StarsContextType {
     stars: number;
     useStars: (amount: number) => Promise<boolean>;
     setStars: (amount: number) => void;
+    updateStars: () => Promise<void>;
 }
 
 const StarsContext = createContext<StarsContextType | undefined>(undefined);
@@ -101,8 +102,28 @@ export const StarsProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setStarsState(amount);
     };
 
+    const updateStars = async () => {
+        if (isAuthenticated && userData) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_CONFIG.baseURL}/auth/getUserByToken`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    setStarsState(data.stars || 0);
+                }
+            } catch (error) {
+                console.error('Ошибка обновления звезд:', error);
+            }
+        }
+    };
+
     return (
-        <StarsContext.Provider value={{ stars, useStars, setStars }}>
+        <StarsContext.Provider value={{ stars, useStars, setStars, updateStars }}>
             {children}
         </StarsContext.Provider>
     );

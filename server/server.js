@@ -17,7 +17,11 @@ const taroRouter = require('./routes/taro');
 
 // Middleware
 app.use((req, res, next) => {
-    console.log(`${req.method} ${req.path} from ${req.headers.origin}`);
+    if (req.path === '/api/webhook') {
+        console.log(`\n🔔 WEBHOOK REQUEST: ${req.method} ${req.path}`);
+        console.log(`📅 Time: ${new Date().toISOString()}`);
+        console.log(`🌐 Origin: ${req.headers.origin || 'unknown'}`);
+    }
     next();
 });
 
@@ -52,10 +56,13 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Роуты
+const paymentsRouter = require('./routes/payments');
+
 app.use('/auth', authRouter);
 app.use('/', horoscopeRouter);
 app.use('/dreams', dreamsRouter);
 app.use('/taro', taroRouter);
+app.use('/api', paymentsRouter);
 
 // Определяем путь к статическим файлам с несколькими вариантами
 const possiblePaths = [
@@ -80,52 +87,20 @@ for (const testPath of possiblePaths) {
     }
 }
 
-console.log('Проверяем возможные пути:');
-possiblePaths.forEach((testPath, index) => {
-    const exists = require('fs').existsSync(path.join(testPath, 'index.html'));
-    console.log(`  ${index + 1}. ${testPath} - ${exists ? 'НАЙДЕН' : 'не найден'}`);
-});
 
-if (staticPath && indexPath) {
-    console.log('✅ Используем путь:', staticPath);
-    console.log('✅ Файл index.html:', indexPath);
-} else {
-    console.error('❌ Не удалось найти папку с файлами приложения');
-    console.log('Текущая директория сервера:', __dirname);
-    console.log('Содержимое текущей директории:', require('fs').readdirSync(__dirname));
-}
 
-// Статические аудиофайлы
+// Статические файлы
 app.use('/audio', express.static(path.join(__dirname, 'public/audio')));
-console.log('✅ Аудиофайлы доступны по /audio');
-
-// Статические файлы React приложения
 if (staticPath) {
     app.use(express.static(staticPath));
-    console.log('✅ Статические файлы настроены для:', staticPath);
-} else {
-    console.error('❌ Не удалось настроить статические файлы');
 }
 
-// Обработка SPA маршрутов - все остальные запросы направляем на index.html
+// Обработка SPA маршрутов
 app.get('*', (req, res) => {
-    console.log('Запрос к SPA маршруту:', req.path);
-    
     if (indexPath && require('fs').existsSync(indexPath)) {
-        console.log('Отдаем index.html для маршрута:', req.path);
         res.sendFile(indexPath);
     } else {
-        console.error('Файл index.html не найден');
-        res.status(404).send(`
-            <h1>Файл не найден</h1>
-            <p>Путь к index.html: ${indexPath || 'не определен'}</p>
-            <p>Текущая директория: ${__dirname}</p>
-            <p>Запрошенный путь: ${req.path}</p>
-            <p>Возможные пути:</p>
-            <ul>
-                ${possiblePaths.map(p => `<li>${p}</li>`).join('')}
-            </ul>
-        `);
+        res.status(404).send('<h1>Файл не найден</h1>');
     }
 });
 

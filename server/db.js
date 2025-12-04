@@ -82,8 +82,22 @@ function closeConnection() {
   });
 }
 
+// Функция для выполнения запросов
+function executeQuery(query, params = []) {
+  return new Promise((resolve, reject) => {
+    pool.query(query, params, (error, results) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve(results);
+      }
+    });
+  });
+}
+
 module.exports = {
   checkConnection,
   pool,
-  closeConnection // Экспортируем новую функцию
+  closeConnection,
+  executeQuery
 };

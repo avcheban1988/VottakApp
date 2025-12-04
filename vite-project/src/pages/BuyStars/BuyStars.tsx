@@ -6,6 +6,7 @@ import Button from '../../components/Button/Button';
 import { useNotification } from '../../components/Notification/NotificationContext';
 import { useUser } from '../../components/Context/APIContext/UserContext';
 import Modal from '../ModalWindow/Modal';
+import { API_CONFIG } from '../../config/api';
 
 interface StarPackage {
     id: number;
@@ -71,7 +72,7 @@ const BuyStars = () => {
         }
     };
 
-    const handlePurchase = () => {
+    const handlePurchase = async () => {
         if (!isAuthenticated) {
             setShowAuthModal(true);
             return;
@@ -83,7 +84,34 @@ const BuyStars = () => {
         }
         
         const pkg = packages.find(p => p.id === selectedPackage);
-        showNotification(`Скоро будет доступна покупка ${pkg?.stars} звезд за ${pkg?.price}₽`);
+        if (!pkg) return;
+        
+        try {
+            const response = await fetch(`${API_CONFIG.baseURL}/api/create-payment`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    amount: pkg.price,
+                    description: `Покупка ${pkg.stars} звезд`,
+                    userId: userData?.id,
+                    userEmail: userData?.email
+                })
+            });
+            
+            const payment = await response.json();
+            
+            if (response.ok && payment.confirmation?.confirmation_url) {
+                window.open(payment.confirmation.confirmation_url, '_blank');
+            } else {
+                throw new Error(payment.error || 'Ошибка создания платежа');
+            }
+        } catch (error) {
+            console.error('Ошибка платежа:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Ошибка при создании платежа';
+            showNotification(errorMessage);
+        }
     };
 
     return (
