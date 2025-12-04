@@ -15,6 +15,7 @@
     text-align: center;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     font-family: 'Montserrat', sans-serif;
+    position: relative;
 }
 
 @keyframes fadeIn {
@@ -37,7 +38,9 @@
 .squareContainer {
     display: flex;
     justify-content: center;
+    align-items: center;
     margin-bottom: 30px;
+    position: relative;
 }
 
 .square {
@@ -55,7 +58,7 @@
     background: #4A90E2;
     border-radius: 50%;
     box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
-    transition: all 0.05s ease-out;
+    transition: none;
 }
 
 /* Фаза 0: вдох (снизу вверх по левой стороне) */
@@ -127,4 +130,37 @@
 .stopBtn:hover {
     transform: scale(1.05);
     box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+}
+
+.soundToggle {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+}
+
+.soundToggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+@media (max-width: 480px) {
+    .soundToggle {
+        top: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
 }

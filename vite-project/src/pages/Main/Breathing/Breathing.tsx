@@ -6,6 +6,7 @@ const Breathing = () => {
     const [isActive, setIsActive] = useState(false);
     const [phase, setPhase] = useState(0);
     const [progress, setProgress] = useState(0);
+    const [isSoundEnabled, setIsSoundEnabled] = useState(true);
     const audioRef = useRef<HTMLAudioElement>(null);
     const intervalRef = useRef<number | null>(null);
     const currentPhaseRef = useRef(0);
@@ -17,14 +18,14 @@ const Breathing = () => {
     useEffect(() => {
         if (isActive) {
             intervalRef.current = setInterval(() => {
-                currentProgressRef.current += 100 / (phaseDuration / 50);
+                currentProgressRef.current += 100 / (phaseDuration / 100);
                 
                 if (currentProgressRef.current >= 100) {
                     currentProgressRef.current = 0;
                     currentPhaseRef.current = (currentPhaseRef.current + 1) % 4;
                     
 
-                    if (currentPhaseRef.current === 0 && audioRef.current) {
+                    if (currentPhaseRef.current === 0 && audioRef.current && isSoundEnabled) {
                         audioRef.current.volume = 0.3;
                         audioRef.current.currentTime = 0;
                         audioRef.current.play().catch(e => console.log('Аудио не воспроизведено:', e));
@@ -34,7 +35,7 @@ const Breathing = () => {
                 }
                 
                 setProgress(currentProgressRef.current);
-            }, 50);
+            }, 100);
         } else {
             if (intervalRef.current) {
                 clearInterval(intervalRef.current);
@@ -54,7 +55,7 @@ const Breathing = () => {
         setPhase(0);
         setProgress(0);
         setIsActive(true);
-        if (audioRef.current) {
+        if (audioRef.current && isSoundEnabled) {
             audioRef.current.volume = 0.3;
             audioRef.current.currentTime = 0;
             try {
@@ -80,6 +81,22 @@ const Breathing = () => {
     return (
         <div className={styles.breathing}>
             <div className={styles.card}>
+                <button 
+                    className={styles.soundToggle}
+                    onClick={() => {
+                        setIsSoundEnabled(!isSoundEnabled);
+                        if (isActive) {
+                            if (audioRef.current) {
+                                audioRef.current.pause();
+                                audioRef.current.currentTime = 0;
+                            }
+                            handleStart();
+                        }
+                    }}
+                    title={isSoundEnabled ? 'Отключить звук' : 'Включить звук'}
+                >
+                    {isSoundEnabled ? '🔊' : '🔇'}
+                </button>
                 <h2>Дыхание по квадрату</h2>
                 <p className={styles.description}>
                     Техника Navy SEALs для быстрого снятия стресса
