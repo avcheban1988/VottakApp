@@ -79,6 +79,12 @@
     margin: 0;
     font-size: 1.1rem;
     color: #ccc;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.trackTitle:hover {
+    color: #4A90E2;
 }
 
 .progressContainer {

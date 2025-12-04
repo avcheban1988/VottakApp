@@ -52,7 +52,7 @@
 
 .topRightIcons {
     position: absolute;
-    top: 70px;
+    top: 100px;
     right: 20px;
     display: flex;
     gap: 10px;
@@ -158,6 +158,13 @@
     font-family: Montserrat, sans-serif;
 
 
+}
+
+/* Мобильные устройства */
+@media (max-width: 768px) {
+    .topSection {
+        padding: 50px 20px 20px 20px;
+    }
 }
 
 .topSection h2 {

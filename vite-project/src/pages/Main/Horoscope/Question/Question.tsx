@@ -42,6 +42,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('aries')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Telec}
@@ -50,6 +51,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('taurus')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Blizneci}
@@ -58,6 +60,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('gemini')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
 
                 {/* Ряд 2 */}
@@ -68,6 +71,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('cancer')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Lev}
@@ -76,6 +80,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('leo')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Deva}
@@ -84,6 +89,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('virgo')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
 
                 {/* Ряд 3 */}
@@ -94,6 +100,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('libra')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Scorpion}
@@ -102,6 +109,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('scorpio')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Strelec}
@@ -110,6 +118,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('sagittarius')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
 
                 {/* Ряд 4 */}
@@ -120,6 +129,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('capricorn')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Vodoley}
@@ -128,6 +138,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('aquarius')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
                 <IconButton
                     icon={Fish}
@@ -136,6 +147,7 @@ const Question = ({ onSignSelect }: QuestionProps) => {
                     onClick={() => handleSignClick('pisces')}
                     size={70}
                     textSize={14}
+                    className="zodiacIcon"
                 />
 
             </div>

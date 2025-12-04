@@ -313,7 +313,7 @@ const Dreams = () => {
                     <Modal
                         text={
                             <>
-                                Ссылка для поделиться создана!<br /><br />
+                                Этой ссыкой можно поделиться!<br /><br />
                                 <div className={styles.shareUrl}>
                                     {shareModal.url}
                                 </div>

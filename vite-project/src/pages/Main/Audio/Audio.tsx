@@ -199,7 +199,10 @@ const Audio = () => {
                 )}
 
                 <div className={styles.trackInfo}>
-                    <h3 className={styles.trackTitle}>
+                    <h3 
+                        className={styles.trackTitle}
+                        onClick={() => setShowPlaylist(true)}
+                    >
                         {currentTrack ? currentTrack.title : 'Выберите трек'}
                     </h3>
                 </div>

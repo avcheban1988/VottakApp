@@ -14,18 +14,21 @@
     align-items: center;
     border: none;
     border-radius: 12px;
-    background-color: #8E97FD;
+    background-color: #3a3d80;
     cursor: pointer;
     transition:
             background-color 0.2s ease,
-            transform 0.2s ease;
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
     padding: 0;
     margin-bottom: 5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .iconButton:hover {
-    background-color: #3a3d80;
+    background-color: #8E97FD;
     transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
 .iconButton:active {
@@ -41,6 +44,7 @@
 .icon {
     object-fit: contain;
     pointer-events: none;
+    filter: brightness(0) saturate(100%) invert(20%) sepia(12%) saturate(1000%) hue-rotate(220deg) brightness(95%) contrast(95%);
 }
 
 .emoji {
@@ -66,11 +70,12 @@
 }
 
 .spinForever {
-    background-color: #3a3d80 !important;
+    background-color: #8E97FD !important;
     animation:
             spin 0.5s ease-in-out,
             spin 2s linear 0.5s infinite;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 6px 20px rgba(142, 151, 253, 0.4), 0 0 15px rgba(142, 151, 253, 0.3);
+    transform: translateY(-2px);
 }
 
 @keyframes fadeInUp {
