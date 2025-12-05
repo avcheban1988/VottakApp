@@ -11,6 +11,12 @@ function initializeBot() {
         return null;
     }
 
+    // Запускаем бота только в продакшн среде
+    if (process.env.NODE_ENV !== 'production') {
+        console.log('⚠️  Telegram бот отключен в dev режиме');
+        return null;
+    }
+
     try {
         botInstance = new VotTakBot(token);
         botInstance.start();

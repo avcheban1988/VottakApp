@@ -4,6 +4,11 @@ const router = express.Router();
 const { executeQuery } = require('../db');
 const logger = require('../logger');
 
+// ⚠️ ВНИМАНИЕ: Используются ТЕСТОВЫЕ ключи ЮKassa
+// Shop ID: 1221706
+// Secret Key: test_mhzFZVkC5Xn9s-6eYn1rWfhWmnbNgx4Qvvpe_lUPADI
+// Для продакшна замените на боевые ключи в .env файлах
+
 // Создание платежа
 router.post('/create-payment', async (req, res) => {
     try {
