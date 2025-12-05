@@ -13,6 +13,7 @@ interface IconButtonProps {
     disabled?: boolean;
     textSize?: number;
     isActive?: boolean;
+    isDimmed?: boolean;
 }
 
 const IconButton: React.FC<IconButtonProps> = ({
@@ -26,6 +27,7 @@ const IconButton: React.FC<IconButtonProps> = ({
                                                    disabled = false,
                                                    textSize = 12,
                                                    isActive = false,
+                                                   isDimmed = false,
                                                }) => {
     const handleMouseEnter = () => {
         if (onHover && !disabled) {
@@ -36,7 +38,7 @@ const IconButton: React.FC<IconButtonProps> = ({
     return (
         <div className={`${styles.container} ${className}`}>
             <button
-                className={`${styles.iconButton} ${isActive ? styles.spinForever : ''}`}
+                className={`${styles.iconButton} ${isActive ? styles.spinForever : ''} ${isDimmed ? styles.inactive : ''}`}
                 onClick={onClick}
                 onMouseEnter={handleMouseEnter}
                 disabled={disabled}
@@ -50,7 +52,10 @@ const IconButton: React.FC<IconButtonProps> = ({
                     <img
                         src={icon}
                         alt={altText}
-                        className={styles.icon}
+                        className={
+                            className === 'zodiacIcon' ? styles.zodiacIcon :
+                            isDimmed ? styles.iconDimmed : styles.icon
+                        }
                         style={{
                             width: `${size * 0.6}px`,
                             height: `${size * 0.6}px`,

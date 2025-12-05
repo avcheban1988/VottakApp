@@ -118,11 +118,13 @@ router.post('/webhook', async (req, res) => {
         console.log('\n=== WEBHOOK ПОЛУЧЕН ===');
         console.log('Время:', new Date().toISOString());
         console.log('Данные:', JSON.stringify(req.body, null, 2));
+        
+        // В вебхуках ЮKassa поле называется `event`, а не `type`
+        const { event, object } = req.body;
+        console.log('Событие вебхука:', event, 'Статус платежа:', object?.status);
         console.log('========================');
         
-        const { type, object } = req.body;
-        
-        if (type === 'payment.succeeded') {
+        if (event === 'payment.succeeded') {
             const paymentId = object.id;
             const userId = object.metadata?.userId;
             const amount = parseFloat(object.amount.value);
@@ -284,6 +286,28 @@ router.post('/check-payment', async (req, res) => {
             error: error.message,
             stack: error.stack
         });
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Проверка статуса платежа для фронтенда
+router.post('/check-payment-status', async (req, res) => {
+    try {
+        const { paymentId } = req.body;
+        
+        // Проверяем статус в нашей БД
+        const payment = await executeQuery(
+            'SELECT status FROM payments WHERE payment_id = ?',
+            [paymentId]
+        );
+        
+        if (payment.length > 0) {
+            res.json({ status: payment[0].status });
+        } else {
+            res.json({ status: 'not_found' });
+        }
+    } catch (error) {
+        console.error('Ошибка проверки статуса:', error);
         res.status(500).json({ error: error.message });
     }
 });

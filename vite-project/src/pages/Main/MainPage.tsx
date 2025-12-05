@@ -165,6 +165,7 @@ const MainPageContent = () => {
                                         size={70}
                                         textSize={14}
                                         isActive={activeButton === 'horoscope'}
+                                        isDimmed={activeButton !== null && activeButton !== 'horoscope'}
                                         onClick={() => handleButtonClick('horoscope')}
                                     />
                                 </Link>
@@ -176,6 +177,7 @@ const MainPageContent = () => {
                                         size={70}
                                         textSize={14}
                                         isActive={activeButton === 'dreams'}
+                                        isDimmed={activeButton !== null && activeButton !== 'dreams'}
                                         onClick={() => handleButtonClick('dreams')}
                                     />
                                 </Link>
@@ -187,6 +189,7 @@ const MainPageContent = () => {
                                         size={70}
                                         textSize={14}
                                         isActive={activeButton === 'taro'}
+                                        isDimmed={activeButton !== null && activeButton !== 'taro'}
                                         onClick={() => handleButtonClick('taro')}
                                     />
                                 </Link>
@@ -204,6 +207,7 @@ const MainPageContent = () => {
                                         size={70}
                                         textSize={14}
                                         isActive={activeButton === 'audio'}
+                                        isDimmed={activeButton !== null && activeButton !== 'audio'}
                                         onClick={() => handleButtonClick('audio')}
                                     />
                                 </Link>
@@ -215,6 +219,7 @@ const MainPageContent = () => {
                                         size={70}
                                         textSize={14}
                                         isActive={activeButton === 'breathing'}
+                                        isDimmed={activeButton !== null && activeButton !== 'breathing'}
                                         onClick={() => handleButtonClick('breathing')}
                                     />
                                 </Link>

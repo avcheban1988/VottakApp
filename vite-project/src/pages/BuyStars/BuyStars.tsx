@@ -103,7 +103,7 @@ const BuyStars = () => {
             const payment = await response.json();
             
             if (response.ok && payment.confirmation?.confirmation_url) {
-                window.open(payment.confirmation.confirmation_url, '_blank');
+                window.location.href = payment.confirmation.confirmation_url;
             } else {
                 throw new Error(payment.error || 'Ошибка создания платежа');
             }
