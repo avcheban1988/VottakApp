@@ -57,13 +57,13 @@ const Breathing = () => {
         };
     }, [isActive]);
 
-    const handleStart = async () => {
+    const restartPractice = async () => {
         currentPhaseRef.current = 0;
         currentProgressRef.current = 0;
         setPhase(0);
         setProgress(0);
         setIsActive(true);
-        if (audioRef.current && isSoundEnabled) {
+        if (audioRef.current && isSoundEnabledRef.current) {
             audioRef.current.volume = 0.3;
             audioRef.current.currentTime = 0;
             try {
@@ -72,6 +72,10 @@ const Breathing = () => {
                 console.log('Не удалось воспроизвести аудио:', error);
             }
         }
+    };
+
+    const handleStart = async () => {
+        await restartPractice();
     };
 
     const handleStop = () => {
@@ -92,14 +96,16 @@ const Breathing = () => {
                 <button 
                     className={styles.soundToggle}
                     onClick={() => {
-                        setIsSoundEnabled(!isSoundEnabled);
-                        if (isActive) {
-                            if (audioRef.current) {
-                                audioRef.current.pause();
-                                audioRef.current.currentTime = 0;
-                            }
-                            handleStart();
+                        const next = !isSoundEnabled;
+                        setIsSoundEnabled(next);
+                        isSoundEnabledRef.current = next;
+
+                        // Всегда перезапускаем практику с начала при смене звука
+                        if (audioRef.current) {
+                            audioRef.current.pause();
+                            audioRef.current.currentTime = 0;
                         }
+                        restartPractice();
                     }}
                     title={isSoundEnabled ? 'Отключить звук' : 'Включить звук'}
                 >
