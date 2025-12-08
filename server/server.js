@@ -65,13 +65,15 @@ app.use('/taro', taroRouter);
 app.use('/api', paymentsRouter);
 
 // Определяем путь к статическим файлам с несколькими вариантами
+// Приоритет: основной фронт лежит в public_html рядом с папкой server
 const possiblePaths = [
-    path.join(__dirname, '../vite-project/dist'),           // Локальная разработка
-    path.join(__dirname, './dist'),                         // Если dist в папке server
-    path.join(__dirname, '../dist'),                        // Если dist на уровень выше
-    path.join(__dirname, '../../vite-project/dist'),       // Если server в подпапке
-    path.join(__dirname, './public'),                       // Альтернативное имя папки
-    path.join(__dirname, '../public')                       // Альтернативное имя папки
+    path.join(__dirname, '..'),                    // public_html (index.html, assets/)
+    path.join(__dirname, '../dist'),               // dist на уровень выше
+    path.join(__dirname, './dist'),                // dist внутри server (если понадобится)
+    path.join(__dirname, '../vite-project/dist'),  // локальная сборка
+    path.join(__dirname, '../../vite-project/dist'),
+    path.join(__dirname, './public'),
+    path.join(__dirname, '../public')
 ];
 
 let staticPath = null;
@@ -150,14 +152,19 @@ const { initializeBot, botAPI } = require('./botIntegration');
 // Запускаем планировщик очистки
 startCleanupScheduler();
 
-// Инициализируем Telegram бота
-const bot = initializeBot();
-if (bot) {
-    console.log('✅ Telegram бот успешно инициализирован');
-    // Делаем botAPI доступным для других модулей
-    app.locals.botAPI = botAPI;
+// Инициализируем Telegram бота при включенной настройке
+const botEnabled = String(process.env.BOT_ENABLED || '').toLowerCase() === 'true';
+if (botEnabled) {
+    const bot = initializeBot();
+    if (bot) {
+        console.log('✅ Telegram бот успешно инициализирован');
+        // Делаем botAPI доступным для других модулей
+        app.locals.botAPI = botAPI;
+    } else {
+        console.log('⚠️ Telegram бот не инициализирован');
+    }
 } else {
-    console.log('⚠️  Telegram бот не инициализирован');
+    console.log('ℹ️ Telegram бот отключен (BOT_ENABLED != true)');
 }
 
 // Запускаем планировщик обновлений

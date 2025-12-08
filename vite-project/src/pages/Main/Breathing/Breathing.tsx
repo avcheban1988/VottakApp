@@ -7,6 +7,7 @@ const Breathing = () => {
     const [phase, setPhase] = useState(0);
     const [progress, setProgress] = useState(0);
     const [isSoundEnabled, setIsSoundEnabled] = useState(true);
+    const isSoundEnabledRef = useRef(true);
     const audioRef = useRef<HTMLAudioElement>(null);
     const intervalRef = useRef<number | null>(null);
     const currentPhaseRef = useRef(0);
@@ -14,6 +15,14 @@ const Breathing = () => {
 
     const phases = ['ВДОХ', 'ДЕРЖАТЬ', 'ВЫДОХ', 'ДЕРЖАТЬ'];
     const phaseDuration = 4000;
+
+    useEffect(() => {
+        // Держим актуальное значение звука для интервала и гасим звук сразу при выключении
+        isSoundEnabledRef.current = isSoundEnabled;
+        if (!isSoundEnabled && audioRef.current) {
+            audioRef.current.pause();
+        }
+    }, [isSoundEnabled]);
 
     useEffect(() => {
         if (isActive) {
@@ -24,8 +33,7 @@ const Breathing = () => {
                     currentProgressRef.current = 0;
                     currentPhaseRef.current = (currentPhaseRef.current + 1) % 4;
                     
-
-                    if (currentPhaseRef.current === 0 && audioRef.current && isSoundEnabled) {
+                    if (currentPhaseRef.current === 0 && audioRef.current && isSoundEnabledRef.current) {
                         audioRef.current.volume = 0.3;
                         audioRef.current.currentTime = 0;
                         audioRef.current.play().catch(e => console.log('Аудио не воспроизведено:', e));
