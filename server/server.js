@@ -1,5 +1,7 @@
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+// Загружаем .env.production если NODE_ENV=production, иначе .env
+const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env';
+require('dotenv').config({ path: path.join(__dirname, envFile) });
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -154,6 +156,12 @@ startCleanupScheduler();
 
 // Инициализируем Telegram бота при включенной настройке
 const botEnabled = String(process.env.BOT_ENABLED || '').toLowerCase() === 'true';
+console.log('🤖 Настройки бота:', {
+    BOT_ENABLED: process.env.BOT_ENABLED,
+    botEnabled: botEnabled,
+    NODE_ENV: process.env.NODE_ENV
+});
+
 if (botEnabled) {
     const bot = initializeBot();
     if (bot) {
@@ -161,7 +169,7 @@ if (botEnabled) {
         // Делаем botAPI доступным для других модулей
         app.locals.botAPI = botAPI;
     } else {
-        console.log('⚠️ Telegram бот не инициализирован');
+        console.log('⚠️ Telegram бот не инициализирован - проверь логи выше');
     }
 } else {
     console.log('ℹ️ Telegram бот отключен (BOT_ENABLED != true)');

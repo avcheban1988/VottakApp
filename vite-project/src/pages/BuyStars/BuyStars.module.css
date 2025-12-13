@@ -17,20 +17,31 @@
     margin-bottom: 40px;
     position: relative;
     margin-top: 20px;
+    padding-top: 50px;
 }
 
 .backButton {
     position: absolute;
-    left: 20px;
+    left: 0;
     top: 0;
     color: white;
     text-decoration: none;
     font-family: 'Montserrat', sans-serif;
     font-size: 1rem;
-    padding: 10px 15px;
+    padding: 10px 20px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.1);
     transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.backButton:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    text-decoration: none;
+    transform: translateX(-3px);
 }
 
 .backButton:hover {

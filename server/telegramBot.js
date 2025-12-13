@@ -2,7 +2,22 @@ const TelegramBot = require('node-telegram-bot-api');
 
 class VotTakBot {
     constructor(token) {
-        this.bot = new TelegramBot(token, { polling: true });
+        this.bot = new TelegramBot(token, { 
+            polling: {
+                interval: 1000,
+                autoStart: true,
+                params: {
+                    timeout: 10
+                }
+            }
+        });
+        
+        // Обработка ошибок polling
+        this.bot.on('polling_error', (error) => {
+            console.error('❌ Ошибка polling Telegram бота:', error.message);
+            // Не прерываем работу, просто логируем
+        });
+        
         this.setupHandlers();
         
         // Варианты ответов для навигации к кнопке "Старт"
@@ -75,6 +90,7 @@ class VotTakBot {
 
     start() {
         console.log('🤖 Telegram бот ВотТак запущен!');
+        console.log('📡 Polling активен, бот готов принимать сообщения');
     }
 }
 

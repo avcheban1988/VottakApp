@@ -30,29 +30,29 @@ const BuyStars = () => {
         {
             id: 1,
             stars: 5,
-            price: 50,
-            originalPrice: 50
+            price: 100,
+            originalPrice: 100
         },
         {
             id: 2,
             stars: 25,
-            price: 220,
-            originalPrice: 250,
+            price: 440,
+            originalPrice: 500,
             discount: 12
         },
         {
             id: 3,
             stars: 50,
-            price: 400,
-            originalPrice: 500,
+            price: 800,
+            originalPrice: 1000,
             discount: 20,
             popular: true
         },
         {
             id: 4,
             stars: 100,
-            price: 700,
-            originalPrice: 1000,
+            price: 1400,
+            originalPrice: 2000,
             discount: 30
         }
     ];

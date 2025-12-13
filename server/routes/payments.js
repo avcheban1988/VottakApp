@@ -194,10 +194,10 @@ router.post('/webhook', async (req, res) => {
 
 // Функция расчета звезд по сумме
 function calculateStars(amount) {
-    if (amount >= 700) return 100;
-    if (amount >= 400) return 50;
-    if (amount >= 220) return 25;
-    if (amount >= 50) return 5;
+    if (amount >= 1400) return 100;
+    if (amount >= 800) return 50;
+    if (amount >= 440) return 25;
+    if (amount >= 100) return 5;
     return 0;
 }
 

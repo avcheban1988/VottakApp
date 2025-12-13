@@ -19,17 +19,17 @@
     transition:
             background-color 0.2s ease,
             transform 0.2s ease,
-            box-shadow 0.2s ease;
+            filter 0.2s ease;
     padding: 0;
     margin: 5px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
     overflow: visible;
 }
 
 .iconButton:hover {
     background-color: #A5AFFF;
     transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 20px rgba(142, 151, 253, 0.5));
 }
 
 .iconButton:active {
