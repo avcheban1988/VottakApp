@@ -17,6 +17,7 @@ import { RequestProvider } from "./components/RequestContext/RequestContext.tsx"
 import { StarsProvider } from "./components/Context/StarsContext/StarsContext.tsx";
 import SharedResult from "./pages/SharedResult/SharedResult.tsx";
 import BuyStars from "./pages/BuyStars/BuyStars.tsx";
+import Compatibility from "./pages/Main/Compatibility/Compatibility.tsx";
 import PaymentSuccess from "./pages/PaymentSuccess/PaymentSuccess.tsx";
 import { API_CONFIG } from "./config/api";
 // import ComingSoon from "./components/ComingSoon/ComingSoon.tsx";
@@ -67,6 +68,10 @@ const router = createBrowserRouter([
             {
                 path: '/MainPage/breathing',
                 element: <Breathing/>
+            },
+            {
+                path: '/MainPage/Compatibility',
+                element: <Compatibility/>
             }
         ]
     },

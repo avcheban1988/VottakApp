@@ -209,8 +209,9 @@
 
 .choosing {
     display: flex;
-    gap: 30px;
+    gap: 5px;
     justify-content: center;
+    padding: 15px;
 }
 
 .choosingCentered {

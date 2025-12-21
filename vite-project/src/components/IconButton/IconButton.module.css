@@ -29,7 +29,6 @@
 .iconButton:hover {
     background-color: #A5AFFF;
     transform: scale(1.05);
-    filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 20px rgba(142, 151, 253, 0.5));
 }
 
 .iconButton:active {
@@ -75,6 +74,11 @@
     color: white;
     margin-top: 5px;
     text-decoration: none;
+    line-height: 1.2;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 @keyframes spin {

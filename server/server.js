@@ -59,12 +59,14 @@ app.use(cookieParser());
 
 // Роуты
 const paymentsRouter = require('./routes/payments');
+const compatibilityRouter = require('./routes/compatibility');
 
 app.use('/auth', authRouter);
 app.use('/', horoscopeRouter);
 app.use('/dreams', dreamsRouter);
 app.use('/taro', taroRouter);
 app.use('/api', paymentsRouter);
+app.use('/api', compatibilityRouter);
 
 // Определяем путь к статическим файлам с несколькими вариантами
 // Приоритет: основной фронт лежит в public_html рядом с папкой server

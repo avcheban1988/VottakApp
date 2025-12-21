@@ -4,10 +4,11 @@ import styles from './MainPage.module.css';
 import IconButton from "../../components/IconButton/IconButton.tsx";
 import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
 import dreamsIcon from "../../assets/icons/MainPage/dreams.svg";
-import taroIcon from "../../assets/icons/MainPage/taro.svg";
+import compatibilityIcon from "../../assets/icons/MainPage/compatibility.svg";
 // Используем пути из public папки
 const musicIcon = '/icons/MainPage/music.png';
 const breathIcon = '/icons/MainPage/breath.png';
+import taroIcon from "../../assets/icons/MainPage/taro.png";
 import image from "../../assets/img/MainPage/TopImage.svg";
 import { Link, Outlet } from "react-router-dom";
 import Modal from "../ModalWindow/Modal.tsx";
@@ -17,7 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStars } from '../../components/Context/StarsContext/StarsContext.tsx';
 import { useNotification } from '../../components/Notification/NotificationContext.tsx';
 
-type ActiveButton = 'horoscope' | 'dreams' | 'taro' | 'audio' | 'breathing' | null;
+type ActiveButton = 'horoscope' | 'dreams' | 'taro' | 'compatibility' | 'audio' | 'breathing' | null;
 
 const MainPageContent = () => {
     const { isModalOpen, setIsModalOpen } = useRequestContext();
@@ -61,6 +62,7 @@ const MainPageContent = () => {
                 // Свайп вправо - к первой странице
                 setCurrentPage(0);
             }
+            setActiveButton(null); // Сбрасываем активную кнопку при смене страницы
         }
     };
 
@@ -181,6 +183,24 @@ const MainPageContent = () => {
                                         onClick={() => handleButtonClick('dreams')}
                                     />
                                 </Link>
+                                <Link to='/MainPage/Compatibility' className={styles.noUnderline}>
+                                    <IconButton
+                                        icon={compatibilityIcon}
+                                        altText="Я и ты"
+                                        text="Я и ты"
+                                        size={70}
+                                        textSize={14}
+                                        isActive={activeButton === 'compatibility'}
+                                        isDimmed={activeButton !== null && activeButton !== 'compatibility'}
+                                        onClick={() => handleButtonClick('compatibility')}
+                                    />
+                                </Link>
+                            </div>
+                        </div>
+                        
+                        {/* Страница 2: Релакс */}
+                        <div className={styles.carouselPage}>
+                            <div className={styles.choosing}>
                                 <Link to='/MainPage/Taro' className={styles.noUnderline}>
                                     <IconButton
                                         icon={taroIcon}
@@ -193,12 +213,6 @@ const MainPageContent = () => {
                                         onClick={() => handleButtonClick('taro')}
                                     />
                                 </Link>
-                            </div>
-                        </div>
-                        
-                        {/* Страница 2: Релакс */}
-                        <div className={styles.carouselPage}>
-                            <div className={styles.choosingCentered}>
                                 <Link to='/MainPage/audio' className={styles.noUnderline}>
                                     <IconButton
                                         icon={musicIcon}
@@ -231,11 +245,17 @@ const MainPageContent = () => {
                     <div className={styles.pageIndicators}>
                         <div 
                             className={`${styles.indicator} ${currentPage === 0 ? styles.active : ''}`}
-                            onClick={() => setCurrentPage(0)}
+                            onClick={() => {
+                                setCurrentPage(0);
+                                setActiveButton(null);
+                            }}
                         />
                         <div 
                             className={`${styles.indicator} ${currentPage === 1 ? styles.active : ''}`}
-                            onClick={() => setCurrentPage(1)}
+                            onClick={() => {
+                                setCurrentPage(1);
+                                setActiveButton(null);
+                            }}
                         />
                     </div>
                 </div>

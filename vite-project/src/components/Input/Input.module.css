@@ -12,10 +12,11 @@
     padding: 0 15px;
     font-size: 14px;
     font-family: Montserrat, sans-serif;
-    text-align: center;
+    text-align: left;
     background-color: #EBEAEC;
     color: #333;
     caret-color: #333;
+    box-sizing: border-box;
 }
 
 .input:focus {
@@ -45,5 +46,8 @@
 
 .label {
   font-family: Montserrat, sans-serif;
-  color: #F6F1FB;
+  color: rgba(246, 241, 251, 0.7);
+  font-size: 12px;
+  margin-bottom: 4px;
+  display: block;
 }
