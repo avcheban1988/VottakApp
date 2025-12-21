@@ -171,7 +171,7 @@ const Compatibility = () => {
                     ) : (
                         <>
                             <CommonText className={styles.description}>
-                                Мы спросили звёзды, а они сказали:
+                                Анализ ваших с партнёром звёздных карт — чтобы лучше понимать друг друга, чувствовать связь и укреплять отношения
                             </CommonText>
 
                     {isLoading && (
