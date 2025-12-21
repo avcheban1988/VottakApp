@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Compatibility.module.css';
 import CommonText from '../../../components/CommonText/CommonText';
@@ -9,6 +9,7 @@ import Loader from '../../Loader/Loader';
 import { useUser } from '../../../components/Context/APIContext/UserContext';
 import { useNotification } from '../../../components/Notification/NotificationContext';
 import { API_CONFIG } from '../../../config/api';
+import birdsCompatibility from '../../../assets/img/MainPage/Compatibility/birds.gif';
 
 const Compatibility = () => {
     const { isAuthenticated, userData } = useUser();
@@ -51,10 +52,6 @@ const Compatibility = () => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
 
-    const showTimeTooltip = () => {
-        showNotification('Указание времени рождения повышает точность астрологического анализа.');
-    };
-
     const showUserTimeTooltip = () => {
         showNotification('Желательно указать время рождения для более точного анализа совместимости.');
     };
@@ -76,7 +73,7 @@ const Compatibility = () => {
             return;
         }
 
-        if (!userData?.premium || userData.premium < 1) {
+        if (!userData?.premium || (typeof userData.premium === 'number' && userData.premium < 1)) {
             setShowStarsModal(true);
             return;
         }
@@ -117,8 +114,8 @@ const Compatibility = () => {
     };
 
     const formatUserBirthDate = () => {
-        if (!userData?.birthdate) return '';
-        return new Date(userData.birthdate).toLocaleDateString('ru-RU');
+        if (!(userData as any)?.birthdate) return '';
+        return new Date((userData as any).birthdate).toLocaleDateString('ru-RU');
     };
 
     return (
@@ -128,7 +125,7 @@ const Compatibility = () => {
                     {!isAuthenticated ? (
                         <div className={styles.authRequired}>
                             <div className={styles.authImagePlaceholder}>
-                                {/* Место для GIF */}
+                                <img src={birdsCompatibility} alt="Birds" className={styles.authGif} />
                             </div>
                             <CommonText className={styles.authTitle}>
                                 Для использования этой функции необходимо авторизоваться
