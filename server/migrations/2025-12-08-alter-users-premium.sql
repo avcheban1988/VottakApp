@@ -4,3 +4,4 @@ ALTER TABLE `users`
     MODIFY `premium` INT UNSIGNED NOT NULL DEFAULT 0;
 
 
+
