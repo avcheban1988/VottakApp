@@ -10,6 +10,7 @@ import { useUser } from '../../../components/Context/APIContext/UserContext';
 import { useNotification } from '../../../components/Notification/NotificationContext';
 import { API_CONFIG } from '../../../config/api';
 import birdsCompatibility from '../../../assets/img/MainPage/Compatibility/birds.gif';
+import MarkdownContent from '../../../components/MarkdownRenderer/MarkdownContent';
 
 const Compatibility = () => {
     const { isAuthenticated, userData } = useUser();
@@ -302,11 +303,9 @@ const Compatibility = () => {
                     {resultText && (
                         <div className={`${styles.answer} ${isResultFadingOut ? styles.fadeOut : ''}`}>
                             <div className={styles.prediction}>
-                                {resultText.split('\n').map((paragraph, index) => (
-                                    <p key={index} className={styles.paragraph}>
-                                        {paragraph}
-                                    </p>
-                                ))}
+                                <MarkdownContent>
+                                    {resultText}
+                                </MarkdownContent>
                             </div>
                             <div className={styles.actionsRow}>
                                 <Button className={styles.againButton} onClick={() => {

@@ -1,0 +1,59 @@
+/* src/components/MarkdownContent/MarkdownContent.module.css */
+.markdownContent {
+  color: white;
+  line-height: 1.6;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.markdownContent h1,
+.markdownContent h2,
+.markdownContent h3,
+.markdownContent h4,
+.markdownContent h5,
+.markdownContent h6 {
+  margin-top: 1.4rem;
+  margin-bottom: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.markdownContent h1 { font-size: 1.8rem; }
+.markdownContent h2 { font-size: 1.5rem; }
+.markdownContent h3 { font-size: 1.25rem; color: #e0e0ff; }
+.markdownContent h4 { font-size: 1.1rem; color: #c0c0ff; }
+
+.markdownContent p {
+  margin: 0 0 1rem 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.95rem;
+}
+
+.markdownContent strong {
+  color: #4fc3f7;
+  font-weight: 700;
+}
+
+.markdownContent ul,
+.markdownContent ol {
+  padding-left: 1.6rem;
+  margin: 0 0 1.2rem 0;
+}
+
+.markdownContent li {
+  margin: 0.4rem 0;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.markdownContent ul {
+  list-style-type: disc;
+}
+
+.markdownContent ol {
+  list-style-type: decimal;
+}
+
+/* Убираем лишний отступ в конце */
+.markdownContent > *:last-child {
+  margin-bottom: 0;
+}

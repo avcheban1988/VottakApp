@@ -12,6 +12,7 @@ import Loader from '../../Loader/Loader.tsx';
 import Modal from '../../ModalWindow/Modal.tsx';
 import { API_CONFIG } from '../../../config/api';
 import { useStars } from '../../../components/Context/StarsContext/StarsContext.tsx';
+import MarkdownContent from '../../../components/MarkdownRenderer/MarkdownContent.tsx';
 
 const Dreams = () => {
     const { showNotification } = useNotification();
@@ -192,11 +193,11 @@ const Dreams = () => {
                     {resultText && (
                         <div className={`${styles.answer} ${isResultFadingOut ? styles.fadeOut : ''}`}>
                             <div className={styles.prediction}>
-                                {formattedResult?.split('\n').map((paragraph, index) => (
-                                    <p key={index} className={styles.paragraph}>
-                                        {paragraph}
-                                    </p>
-                                ))}
+                                {formattedResult && (
+                                    <MarkdownContent>
+                                        {formattedResult}
+                                    </MarkdownContent>
+                                )}
                             </div>
                             <div className={styles.actionsRow}>
                                 <Button className={styles.againButton} onClick={() => {

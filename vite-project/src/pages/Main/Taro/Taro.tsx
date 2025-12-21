@@ -12,6 +12,7 @@ import Modal from '../../ModalWindow/Modal';
 import { API_CONFIG } from '../../../config/api';
 import { useStars } from '../../../components/Context/StarsContext/StarsContext.tsx';
 import { useNavigate } from 'react-router-dom';
+import MarkdownContent from '../../../components/MarkdownRenderer/MarkdownContent';
 
 const getCardImage = (cardName: string): string => {
     const imageMap: { [key: string]: string } = {
@@ -248,11 +249,9 @@ const Taro = () => {
                             </div>
                             
                             <div className={styles.interpretation}>
-                                {interpretation.split('\n').map((paragraph, index) => (
-                                    <p key={index} className={styles.paragraph}>
-                                        {paragraph}
-                                    </p>
-                                ))}
+                                <MarkdownContent>
+                                    {interpretation}
+                                </MarkdownContent>
                             </div>
                             
                             <div className={styles.actionsRow}>
