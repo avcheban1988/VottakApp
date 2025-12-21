@@ -170,7 +170,7 @@ const Compatibility = () => {
                     ) : (
                         <>
                             <CommonText className={styles.description}>
-                                Мы проанализируем данные второго человека и звёзды подскажут вашу совместимость.
+                                Мы спросили звёзды, а они сказали:
                             </CommonText>
 
                     {isLoading && (
@@ -229,7 +229,7 @@ const Compatibility = () => {
 
                                 <div className={styles.section}>
                                     <CommonText className={styles.sectionTitle}>
-                                        Данные партнера
+                                        Данные второго человека
                                     </CommonText>
                                     
                                     <div className={styles.inputGroup}>
@@ -406,7 +406,7 @@ const Compatibility = () => {
                         text={
                             <>
                                 У вас недостаточно звезд для анализа совместимости.<br />
-                                <strong>Купите звезды</strong>, чтобы продолжить.<br /><br />
+                                <strong>Купите звезды</strong>, чтобы продолжить. Это не дорого<br /><br />
                                 <a
                                     href="#buy-stars"
                                     className={styles.fakeLink}

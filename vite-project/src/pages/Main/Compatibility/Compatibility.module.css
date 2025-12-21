@@ -10,10 +10,9 @@
 
 .content {
     background-color: #1f265e;
-    padding: 20px 10px;
+    padding: 20px;
     border-radius: 20px;
     width: 100%;
-    max-width: 600px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;

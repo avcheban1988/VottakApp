@@ -1,17 +1,28 @@
 .Taro {
     display: flex;
     justify-content: center;
+    width: 100%;
     animation: fadeIn 1s ease-in-out forwards;
-    padding: 20px 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
+.taroContainer {
+    display: flex;
+    width: 90%;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+
 .taroContent {
     background-color: #1f265e;
-    padding: 20px 10px;
+    padding: 20px;
     border-radius: 20px;
     width: 100%;
-    max-width: 600px;
+    max-width: 800px; /* Добавляем максимальную ширину */
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -19,6 +30,7 @@
     justify-content: center;
     margin: 0 auto;
 }
+
 
 .formWrapper {
     display: flex;
@@ -52,8 +64,11 @@
 .cardDisplay {
     display: flex;
     justify-content: center;
-    margin-bottom: 20px;
+    align-items: center;
+    width: 100%;
+    margin: 0;
 }
+
 
 .card {
     background: linear-gradient(135deg, #2a2d5a, #1a1d3a);
@@ -263,7 +278,6 @@
 @media (max-width: 768px) {
     .taroContent {
         padding: 15px;
-        margin: 10px;
     }
     
     .card {

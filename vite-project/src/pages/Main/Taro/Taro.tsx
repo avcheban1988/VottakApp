@@ -199,7 +199,7 @@ const Taro = () => {
 
     return (
         <div className={styles.Taro}>
-            <div className="container">
+            <div className={'container' + styles.taroContainer}>
                 <div className={styles.taroContent}>
                     <CommonText>
                         {userData?.name || 'Гость'}, расскажи мне о своей ситуации или задай вопрос

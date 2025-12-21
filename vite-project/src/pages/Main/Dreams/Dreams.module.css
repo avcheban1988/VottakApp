@@ -8,15 +8,14 @@
 
 .dreamsContent {
     background-color: #1f265e;
-    padding: 20px 10px;
+    padding: 20px;
     border-radius: 20px;
     width: 100%;
-    max-width: 600px; /* Максимальная ширина контента */
     box-sizing: border-box;
-    display: flex; /* Добавляем flexbox */
-    flex-direction: column; /* Вертикальное расположение */
-    align-items: center; /* Центрируем по горизонтали */
-    justify-content: center; /* Центрируем по вертикали (если нужно) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     margin: 0 auto;
 }
 
