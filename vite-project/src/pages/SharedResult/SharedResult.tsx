@@ -69,11 +69,13 @@ const SharedResult = () => {
         <div className={styles.container}>
             <div className={styles.content}>
                 <CommonText>
-                    {type === 'dream' ? 'Анализ сна' : 'Гадание на картах Таро'}
+                    {type === 'dream' ? 'Анализ сна' : 
+                     type === 'compatibility' ? 'Анализ совместимости' : 
+                     'Гадание на картах Таро'}
                 </CommonText>
                 
                 <div className={styles.result}>
-                    {type === 'dream' && content.text && (
+                    {(type === 'dream' || type === 'compatibility') && content.text && (
                         <div className={styles.dreamResult}>
                             {content.text.split('\n').map((paragraph, index) => (
                                 <p key={index} className={styles.paragraph}>

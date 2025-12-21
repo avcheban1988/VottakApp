@@ -237,9 +237,15 @@ const Dreams = () => {
                                 
                                 <Button className={styles.shareButton} onClick={async () => {
                                     try {
+                                        const token = localStorage.getItem('token');
+                                        const headers: HeadersInit = { 'Content-Type': 'application/json' };
+                                        if (token) {
+                                            headers['Authorization'] = `Bearer ${token}`;
+                                        }
+                                        
                                         const response = await fetch(`${API_CONFIG.baseURL}/auth/saveResult`, {
                                             method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
+                                            headers,
                                             body: JSON.stringify({
                                                 type: 'dream',
                                                 content: { text: resultText }
