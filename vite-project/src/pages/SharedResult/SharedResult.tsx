@@ -108,7 +108,7 @@ const SharedResult = () => {
                     <a href="https://t.me/vottakappbot" target="_blank" rel="noopener noreferrer">
                         <Button className={styles.botButton}>ПОПРОБОВАТЬ В БОТЕ</Button>
                     </a>
-                      <a href="https://vittakapp.ru" target="_blank" rel="noopener noreferrer">
+                      <a href="https://vottakapp.ru" target="_blank" rel="noopener noreferrer">
                         <Button className={styles.botButton}>или на сайте</Button>
                     </a>
                     <Link to="/">

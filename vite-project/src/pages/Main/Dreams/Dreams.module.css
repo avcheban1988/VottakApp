@@ -8,7 +8,7 @@
 
 .dreamsContent {
     background-color: #1f265e;
-    padding: 20px;
+    padding: 20px 10px;
     border-radius: 20px;
     width: 100%;
     max-width: 600px; /* Максимальная ширина контента */

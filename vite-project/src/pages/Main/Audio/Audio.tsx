@@ -186,7 +186,6 @@ const Audio = () => {
     return (
         <div className={styles.audioPlayer}>
             <div className={styles.playerCard}>
-                <h2 className={styles.title}>Аудио для сна</h2>
                 
                 {currentTrack && (
                     <audio

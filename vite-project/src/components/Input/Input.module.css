@@ -3,20 +3,24 @@
     padding: 12px 16px;
     font-size: 16px;
     border: 1px solid #ccc;
-    border-radius: 8px;
+    border-radius: 20px;
     outline: none;
     transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-    height: 36px;
-    border-radius: 20px;
+    height: 48px;
     margin-top: 5px;
     padding: 0 15px;
-    font-size: 14px;
+    font-size: 16px;
     font-family: Montserrat, sans-serif;
     text-align: left;
     background-color: #EBEAEC;
     color: #333;
     caret-color: #333;
     box-sizing: border-box;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    line-height: normal;
+    vertical-align: top;
 }
 
 .input:focus {
@@ -50,4 +54,28 @@
   font-size: 12px;
   margin-bottom: 4px;
   display: block;
+}
+
+/* Мобильные устройства */
+@media (max-width: 768px) {
+  .input {
+    font-size: 16px !important;
+    height: 48px;
+    padding: 0 15px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  .input:focus {
+    transform: none;
+    zoom: 1;
+  }
+}
+
+/* iOS Safari фиксы */
+@supports (-webkit-touch-callout: none) {
+  .input {
+    -webkit-appearance: none;
+    border-radius: 20px;
+  }
 }

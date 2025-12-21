@@ -10,7 +10,7 @@
 
 .content {
     background-color: #1f265e;
-    padding: 20px;
+    padding: 20px 10px;
     border-radius: 20px;
     width: 100%;
     max-width: 600px;
@@ -89,13 +89,20 @@
     width: 100%;
     padding: 12px 16px;
     border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
+    border-radius: 20px;
+    background: #EBEAEC;
+    color: #333;
     font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     backdrop-filter: blur(10px);
     transition: all 0.3s ease;
+    height: 48px;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    line-height: normal;
+    vertical-align: top;
 }
 
 .select:focus {
@@ -358,5 +365,13 @@
         align-self: flex-end;
         margin-top: -30px;
         margin-right: 10px;
+    }
+    
+    .select {
+        font-size: 16px !important;
+        height: 48px;
+        -webkit-appearance: none;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
     }
 }

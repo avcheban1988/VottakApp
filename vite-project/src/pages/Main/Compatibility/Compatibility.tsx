@@ -73,6 +73,36 @@ const Compatibility = () => {
             return;
         }
 
+        if (!formData.partnerName.trim()) {
+            showNotification('Укажите имя партнера');
+            return;
+        }
+
+        if (!formData.partnerZodiacSign) {
+            showNotification('Выберите знак зодиака партнера');
+            return;
+        }
+
+        // Валидация возраста партнера
+        const birthDate = new Date(formData.partnerBirthDate);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        
+        if (birthDate > today) {
+            showNotification('Дата рождения не может быть в будущем');
+            return;
+        }
+        
+        if (age < 10 || age > 120) {
+            showNotification('Возраст партнера должен быть от 10 до 120 лет');
+            return;
+        }
+
         if (!userData?.premium || (typeof userData.premium === 'number' && userData.premium < 1)) {
             setShowStarsModal(true);
             return;
@@ -209,6 +239,7 @@ const Compatibility = () => {
                                             placeholder="Имя партнера"
                                             value={formData.partnerName}
                                             onChange={(e) => handleInputChange('partnerName', e.target.value)}
+                                            required
                                         />
                                     </div>
                                     
@@ -220,6 +251,8 @@ const Compatibility = () => {
                                             placeholder="Дата рождения"
                                             value={formData.partnerBirthDate}
                                             onChange={(e) => handleInputChange('partnerBirthDate', e.target.value)}
+                                            min={new Date(new Date().getFullYear() - 120, 0, 1).toISOString().split('T')[0]}
+                                            max={new Date().toISOString().split('T')[0]}
                                             required
                                         />
                                     </div>
@@ -247,6 +280,7 @@ const Compatibility = () => {
                                             className={styles.select}
                                             value={formData.partnerZodiacSign}
                                             onChange={(e) => handleInputChange('partnerZodiacSign', e.target.value)}
+                                            required
                                         >
                                             <option value="">Знак</option>
                                             {zodiacSigns.map(sign => (
