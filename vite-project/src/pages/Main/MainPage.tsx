@@ -1,5 +1,5 @@
 // MainPageContent.tsx
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import styles from './MainPage.module.css';
 import IconButton from "../../components/IconButton/IconButton.tsx";
 import horoscopeIcon from "../../assets/icons/MainPage/horoscope.svg";
@@ -29,11 +29,18 @@ const MainPageContent = () => {
     const [showStarsAnimation, setShowStarsAnimation] = useState(false);
     const [currentPage, setCurrentPage] = useState(0);
     const [touchStart, setTouchStart] = useState(0);
+    const [touchStartY, setTouchStartY] = useState(0)
     const navigate = useNavigate();
 
     const handleButtonClick = (buttonName: ActiveButton) => {
         setActiveButton(prev => prev === buttonName ? null : buttonName);
     };
+
+
+
+
+
+
 
     const handleSupportClick = () => {
         showNotification(
@@ -48,12 +55,14 @@ const MainPageContent = () => {
 
     const handleTouchStart = (e: React.TouchEvent) => {
         setTouchStart(e.touches[0].clientX);
+        setTouchStartY(e.touches[0].clientY);
+        
     };
 
     const handleTouchEnd = (e: React.TouchEvent) => {
         const touchEnd = e.changedTouches[0].clientX;
         const diff = touchStart - touchEnd;
-        
+
         if (Math.abs(diff) > 80) { // Увеличиваем минимальное расстояние
             if (diff > 0) {
                 // Свайп влево - к следующей странице
@@ -86,12 +95,12 @@ const MainPageContent = () => {
                 setTimeout(() => {
                     showNotification('Кликните на звезды в правом верхнем углу, чтобы купить еще!');
                     setShowStarsAnimation(true);
-                    
+
                     // Останавливаем анимацию через 10 секунд
                     setTimeout(() => {
                         setShowStarsAnimation(false);
                     }, 10000);
-                    
+
                     localStorage.setItem('hasSeenStarsNotification', 'true');
                 }, 1000);
             }
@@ -121,14 +130,14 @@ const MainPageContent = () => {
                 >
                     ✉️
                 </button>
-                
+
                 {!isAuthenticated && (
                     <Link to="/Auth" className={styles.authIcon}>
                         <span className={styles.userIcon}>👤</span>
                     </Link>
                 )}
             </div>
-            
+
             <div className={styles.image}>
                 <img src={image} alt='background' />
             </div>
@@ -138,11 +147,11 @@ const MainPageContent = () => {
                     {getTimeBasedGreeting()},{' '}
                     {isAuthenticated ? userData?.name : 'Гость'}!
                 </h2>
-                
+
                 {!isAuthenticated && (
                     <div className={styles.authButtonContainer}>
-                        <Link 
-                            to="/Auth" 
+                        <Link
+                            to="/Auth"
                             className={styles.authButton}
                         >
                             Войти
@@ -150,7 +159,7 @@ const MainPageContent = () => {
                     </div>
                 )}
 
-                <div 
+                <div
                     className={styles.carouselContainer}
                     onTouchStart={handleTouchStart}
                     onTouchEnd={handleTouchEnd}
@@ -197,7 +206,7 @@ const MainPageContent = () => {
                                 </Link>
                             </div>
                         </div>
-                        
+
                         {/* Страница 2: Релакс */}
                         <div className={styles.carouselPage}>
                             <div className={styles.choosing}>
@@ -240,17 +249,17 @@ const MainPageContent = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     {/* Индикаторы страниц */}
                     <div className={styles.pageIndicators}>
-                        <div 
+                        <div
                             className={`${styles.indicator} ${currentPage === 0 ? styles.active : ''}`}
                             onClick={() => {
                                 setCurrentPage(0);
                                 setActiveButton(null);
                             }}
                         />
-                        <div 
+                        <div
                             className={`${styles.indicator} ${currentPage === 1 ? styles.active : ''}`}
                             onClick={() => {
                                 setCurrentPage(1);
@@ -286,8 +295,8 @@ const MainPageContent = () => {
                                 navigate('/Auth/Registration');
                             }}
                         >
-                        РЕГИСТРАЦИЯ
-                    </span>
+                            РЕГИСТРАЦИЯ
+                        </span>
                     </>
                 }
             />
