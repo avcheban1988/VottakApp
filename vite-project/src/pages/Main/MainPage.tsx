@@ -29,18 +29,12 @@ const MainPageContent = () => {
     const [showStarsAnimation, setShowStarsAnimation] = useState(false);
     const [currentPage, setCurrentPage] = useState(0);
     const [touchStart, setTouchStart] = useState(0);
-    const [touchStartY, setTouchStartY] = useState(0)
+    const [touchStartY, setTouchStartY] = useState(0);
     const navigate = useNavigate();
 
     const handleButtonClick = (buttonName: ActiveButton) => {
         setActiveButton(prev => prev === buttonName ? null : buttonName);
     };
-
-
-
-
-
-
 
     const handleSupportClick = () => {
         showNotification(
@@ -56,22 +50,50 @@ const MainPageContent = () => {
     const handleTouchStart = (e: React.TouchEvent) => {
         setTouchStart(e.touches[0].clientX);
         setTouchStartY(e.touches[0].clientY);
-        
     };
 
-    const handleTouchEnd = (e: React.TouchEvent) => {
-        const touchEnd = e.changedTouches[0].clientX;
-        const diff = touchStart - touchEnd;
 
-        if (Math.abs(diff) > 80) { // Увеличиваем минимальное расстояние
-            if (diff > 0) {
-                // Свайп влево - к следующей странице
-                setCurrentPage(1);
+    // Устанавливаем обработчики событий как не пассивные
+    useEffect(() => {
+        const carouselContainer = document.getElementById('carousel-container');
+        if (carouselContainer) {
+            const touchMoveHandler = (e: TouchEvent) => {
+                const currentX = e.touches[0].clientX;
+                const currentY = e.touches[0].clientY;
+                const diffX = Math.abs(touchStart - currentX);
+                const diffY = Math.abs(touchStartY - currentY);
+
+                // Блокируем вертикальную прокрутку только при горизонтальном свайпе
+                if (diffX > diffY && diffX > 10) {
+                    e.preventDefault();
+                }
+            };
+            
+            carouselContainer.addEventListener('touchmove', touchMoveHandler, { passive: false });
+            
+            return () => {
+                carouselContainer.removeEventListener('touchmove', touchMoveHandler);
+            };
+        }
+    }, [touchStart, touchStartY]);
+
+    const handleTouchEnd = (event: React.TouchEvent) => {
+        // Определяем направление свайпа и переключаем страницу
+        const touchEnd = event.changedTouches[0].clientX;
+        const touchEndY = event.changedTouches[0].clientY;
+        const diffX = touchStart - touchEnd;
+        const diffY = touchStartY - touchEndY;
+        
+        // Определяем, был ли это горизонтальный свайп достаточной длины
+        if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+            if (diffX > 0) {
+                // Свайп влево - переходим на следующую страницу
+                setCurrentPage(prev => Math.min(prev + 1, 1));
             } else {
-                // Свайп вправо - к первой странице
-                setCurrentPage(0);
+                // Свайп вправо - переходим на предыдущую страницу
+                setCurrentPage(prev => Math.max(prev - 1, 0));
             }
-            setActiveButton(null); // Сбрасываем активную кнопку при смене страницы
+            setActiveButton(null);
         }
     };
 
@@ -160,6 +182,7 @@ const MainPageContent = () => {
                 )}
 
                 <div
+                    id="carousel-container"
                     className={styles.carouselContainer}
                     onTouchStart={handleTouchStart}
                     onTouchEnd={handleTouchEnd}

@@ -22,7 +22,8 @@
 
 .backButton {
     position: absolute;
-    left: 0;
+    left: 50%;
+    transform: translateX(-50%);
     top: 0;
     color: white;
     text-decoration: none;
@@ -41,7 +42,7 @@
     background: rgba(255, 255, 255, 0.2);
     color: white;
     text-decoration: none;
-    transform: translateX(-3px);
+    transform: translateX(-50%) scale(1.05);
 }
 
 .backButton:hover {
