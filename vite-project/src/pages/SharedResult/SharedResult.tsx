@@ -4,6 +4,7 @@ import { API_CONFIG } from '../../config/api';
 import styles from './SharedResult.module.css';
 import CommonText from '../../components/CommonText/CommonText';
 import Button from '../../components/Button/Button';
+import MarkdownContent from '../../components/MarkdownRenderer/MarkdownContent';
 
 interface SharedContent {
     text?: string;
@@ -22,7 +23,7 @@ const SharedResult = () => {
         const fetchSharedResult = async () => {
             try {
                 const response = await fetch(`${API_CONFIG.baseURL}/auth/share/${shareId}`);
-                
+
                 if (response.ok) {
                     const data = await response.json();
                     setType(data.type);
@@ -69,38 +70,30 @@ const SharedResult = () => {
         <div className={styles.container}>
             <div className={styles.content}>
                 <CommonText>
-                    {type === 'dream' ? 'Анализ сна' : 
-                     type === 'compatibility' ? 'Анализ совместимости' : 
-                     'Гадание на картах Таро'}
+                    {type === 'dream' ? 'Анализ сна' :
+                        type === 'compatibility' ? 'Анализ совместимости' :
+                            'Гадание на картах Таро'}
                 </CommonText>
-                
+
                 <div className={styles.result}>
                     {(type === 'dream' || type === 'compatibility') && content.text && (
                         <div className={styles.dreamResult}>
-                            {content.text.split('\n').map((paragraph, index) => (
-                                <p key={index} className={styles.paragraph}>
-                                    {paragraph}
-                                </p>
-                            ))}
+                            {content.text && <MarkdownContent children={content.text} />}
                         </div>
                     )}
-                    
+
                     {type === 'tarot' && (
                         <div className={styles.tarotResult}>
                             <div className={styles.cardName}>
                                 Карта: {content.card}
                             </div>
                             <div className={styles.interpretation}>
-                                {content.interpretation?.split('\n').map((paragraph, index) => (
-                                    <p key={index} className={styles.paragraph}>
-                                        {paragraph}
-                                    </p>
-                                ))}
+                                {content.interpretation && <MarkdownContent children={content.interpretation} />}
                             </div>
                         </div>
                     )}
                 </div>
-                
+
                 <div className={styles.actions}>
                     <CommonText className={styles.tryText}>
                         Хотите получить свой анализ?
@@ -108,7 +101,7 @@ const SharedResult = () => {
                     <a href="https://t.me/vottakappbot" target="_blank" rel="noopener noreferrer">
                         <Button className={styles.botButton}>ПОПРОБОВАТЬ В БОТЕ</Button>
                     </a>
-                      <a href="https://vottakapp.ru" target="_blank" rel="noopener noreferrer">
+                    <a href="https://vottakapp.ru" target="_blank" rel="noopener noreferrer">
                         <Button className={styles.botButton}>или на сайте</Button>
                     </a>
                     <Link to="/">
