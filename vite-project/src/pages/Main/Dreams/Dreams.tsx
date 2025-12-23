@@ -183,7 +183,7 @@ const Dreams = () => {
                                         type="submit"
                                         disabled={loading || dreamsDescription.trim() === ''}
                                     >
-                                        ОТПРАВИТЬ
+                                        ОТПРАВИТЬ ⭐
                                     </Button>
                                 )}
                             </Form>

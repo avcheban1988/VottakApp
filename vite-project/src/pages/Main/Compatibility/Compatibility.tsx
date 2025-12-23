@@ -294,7 +294,7 @@ const Compatibility = () => {
                                 </div>
 
                                 <Button type="submit" className={styles.submitButton}>
-                                    ОТПРАВИТЬ
+                                    ОТПРАВИТЬ ⭐
                                 </Button>
                             </form>
                         </div>
