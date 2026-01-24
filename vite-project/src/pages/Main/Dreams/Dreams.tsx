@@ -18,7 +18,7 @@ const Dreams = () => {
     const { showNotification } = useNotification();
     const { userData, isLoading: userLoading } = useUser();
 
-    const { stars, useStars: spendStars } = useStars();
+    const { stars, updateStars, useStars: spendStars } = useStars();
     const navigate = useNavigate();
     const [dreamsDescription, setDreamsDescription] = useState('');
     const [err, setErr] = useState(false);
@@ -66,22 +66,9 @@ const Dreams = () => {
             return;
         }
 
-        // Проверяем количество звезд
+        // Проверяем количество звезд (только для проверки, списание будет на бэкенде)
         if (stars < 1) {
             setIsStarsModal(true);
-            return;
-        }
-
-        // Используем одну звезду
-        try {
-            const starsUsed = await spendStars(1);
-            if (!starsUsed) {
-                showNotification('Не удалось списать звезды');
-                return;
-            }
-        } catch (error) {
-            console.error('Ошибка списания звезд:', error);
-            showNotification('Не удалось списать звезды');
             return;
         }
 
@@ -117,12 +104,31 @@ const Dreams = () => {
                     statusText: response.statusText,
                 });
                 const errorData = await response.json().catch(() => ({}));
+                
+                // Если недостаточно звёзд, обновляем баланс и показываем модалку
+                if (response.status === 402) {
+                    if (userData) {
+                        await updateStars();
+                    }
+                    setIsStarsModal(true);
+                    return;
+                }
+                
                 throw new Error(errorData.error || 'Не удалось обработать сон');
             }
 
             const data = await response.json();
             setResultText(data.result);
             setDreamsDescription(''); // Очищаем текст после успешного анализа
+            
+            // Обновляем баланс звёзд после успешного списания
+            if (userData) {
+                // Для авторизованных - обновляем с сервера
+                await updateStars();
+            } else {
+                // Для гостей - списываем из localStorage
+                await spendStars(1);
+            }
 
             setIsFormFadingOut(true);
             setTimeout(() => {

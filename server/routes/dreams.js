@@ -19,6 +19,27 @@ router.post('/submit', optionalAuth, async (req, res) => {
         return res.status(400).json({ error: 'Сон слишком длинный (макс. 500 символов)' });
     }
 
+    // Проверяем баланс звёзд для авторизованных пользователей
+    if (req.user) {
+        try {
+            const { checkConnection, pool } = require('../db.js');
+            await checkConnection();
+            const userBalance = await new Promise((resolve, reject) => {
+                pool.query('SELECT premium FROM users WHERE user_id = ?', [req.user.id], (error, results) => {
+                    if (error) reject(error);
+                    else resolve(results);
+                });
+            });
+            
+            if (userBalance.length > 0 && userBalance[0].premium < 1) {
+                return res.status(402).json({ error: 'Недостаточно звёзд для запроса' });
+            }
+        } catch (error) {
+            console.error('Ошибка проверки баланса:', error);
+            return res.status(500).json({ error: 'Ошибка проверки баланса' });
+        }
+    }
+
     // 🔹 Определяем данные пользователя: сначала из токена (если есть), потом из тела запроса
     let name, age, gender, userHistory = [];
 
@@ -141,12 +162,34 @@ router.post('/submit', optionalAuth, async (req, res) => {
 
         console.log('Ответ от GigaChat:', analysis);
         
-        // Сохраняем текущий результат
+        // Списываем звёзды и сохраняем результат (только после успешного ответа)
+        let newStarsBalance = null;
         if (req.user) {
             try {
                 const { checkConnection, pool } = require('../db.js');
                 await checkConnection();
                 
+                // Списываем 1 звезду
+                await new Promise((resolve, reject) => {
+                    pool.query('UPDATE users SET premium = premium - 1 WHERE user_id = ? AND premium >= 1', [req.user.id], (error, results) => {
+                        if (error) reject(error);
+                        else resolve(results);
+                    });
+                });
+                
+                // Получаем новый баланс
+                const balanceResult = await new Promise((resolve, reject) => {
+                    pool.query('SELECT premium FROM users WHERE user_id = ?', [req.user.id], (error, results) => {
+                        if (error) reject(error);
+                        else resolve(results);
+                    });
+                });
+                
+                if (balanceResult.length > 0) {
+                    newStarsBalance = balanceResult[0].premium;
+                }
+                
+                // Сохраняем результат
                 const resultData = {
                     type: 'dream',
                     input: dream,
@@ -160,13 +203,16 @@ router.post('/submit', optionalAuth, async (req, res) => {
                     });
                 });
                 
-                console.log('Результат анализа сна сохранен');
+                console.log('Результат анализа сна сохранен, звёзды списаны');
             } catch (error) {
-                console.log('Ошибка сохранения результата:', error);
+                console.log('Ошибка сохранения результата или списания звёзд:', error);
             }
         }
         
-        res.json({ result: analysis });
+        res.json({ 
+            result: analysis,
+            stars: newStarsBalance // Возвращаем новый баланс звёзд
+        });
     } catch (error) {
         console.error('Ошибка при анализе сна:', error.message);
         res.status(500).json({ error: 'Не удалось проанализировать сон' });
