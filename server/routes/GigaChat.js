@@ -10,27 +10,37 @@ let tokenExpiry = null; // будем считать, что токен живё
 
 
 // Добавьте проверку в начале getAccessToken()
-console.log('GIGACHAT_CLIENT_ID:', process.env.GIGACHAT_CLIENT_ID ? 'установлен' : 'отсутствует');
-console.log('GIGACHAT_CLIENT_SECRET:', process.env.GIGACHAT_CLIENT_SECRET ? 'установлен' : 'отсутствует');
+console.log('GIGACHAT_AUTH_KEY:', process.env.GIGACHAT_AUTH_KEY ? 'установлен' : 'отсутствует');
+console.log('GIGACHAT_SCOPE:', process.env.GIGACHAT_SCOPE || 'не указан');
 
 async function getAccessToken() {
     // ✅ Проверяем, есть ли валидный токен в кэше
 
-    if (!process.env.GIGACHAT_CLIENT_ID || !process.env.GIGACHAT_CLIENT_SECRET || !process.env.GIGACHAT_SCOPE) {
-        console.error("❌ Отсутствуют GIGACHAT_CLIENT_ID, GIGACHAT_CLIENT_SECRET или GIGACHAT_SCOPE!");
-        throw new Error('Неполные учетные данные GigaChat');
+    // Для B2B используем Authorization key напрямую, для PERS - Client ID:Secret
+    const useAuthKey = process.env.GIGACHAT_AUTH_KEY && process.env.GIGACHAT_SCOPE === 'GIGACHAT_API_B2B';
+    
+    if (useAuthKey) {
+        if (!process.env.GIGACHAT_AUTH_KEY || !process.env.GIGACHAT_SCOPE) {
+            console.error("❌ Отсутствуют GIGACHAT_AUTH_KEY или GIGACHAT_SCOPE для B2B!");
+            throw new Error('Неполные учетные данные GigaChat B2B');
+        }
+    } else {
+        if (!process.env.GIGACHAT_CLIENT_ID || !process.env.GIGACHAT_CLIENT_SECRET || !process.env.GIGACHAT_SCOPE) {
+            console.error("❌ Отсутствуют GIGACHAT_CLIENT_ID, GIGACHAT_CLIENT_SECRET или GIGACHAT_SCOPE!");
+            throw new Error('Неполные учетные данные GigaChat');
+        }
     }
-
-
 
     if (tokenCache && tokenExpiry > Date.now()) {
         return tokenCache;
     }
 
     const url = 'https://ngw.devices.sberbank.ru:9443/api/v2/oauth';
-    const credentials = Buffer.from(
-        `${process.env.GIGACHAT_CLIENT_ID}:${process.env.GIGACHAT_CLIENT_SECRET}`
-    ).toString('base64');
+    
+    // Для B2B используем Authorization key напрямую, для PERS формируем из Client ID:Secret
+    const authHeader = useAuthKey 
+        ? `Basic ${process.env.GIGACHAT_AUTH_KEY}`
+        : `Basic ${Buffer.from(`${process.env.GIGACHAT_CLIENT_ID}:${process.env.GIGACHAT_CLIENT_SECRET}`).toString('base64')}`;
 
     try {
         const response = await axios.post(
@@ -40,7 +50,7 @@ async function getAccessToken() {
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'Accept': 'application/json',
-                    'Authorization': `Basic ${credentials}`,
+                    'Authorization': authHeader,
                     'RqUID': generateRqUID(),
                 },
                 httpsAgent: new https.Agent({ rejectUnauthorized: false }),

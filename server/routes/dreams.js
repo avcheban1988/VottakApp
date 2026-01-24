@@ -23,34 +23,66 @@ router.post('/submit', optionalAuth, async (req, res) => {
     let name, age, gender, userHistory = [];
 
     if (req.user) {
-        // Авторизованный — берём из токена
-        name = req.user.name || 'Дорогой пользователь';
-        age = req.user.age || null;
-        gender = req.user.gender || 'не указан';
-        
-        // Получаем последний результат пользователя
+        // Загружаем данные пользователя из БД
         try {
             const { checkConnection, pool } = require('../db.js');
             await checkConnection();
-            const historyResult = await new Promise((resolve, reject) => {
-                pool.query('SELECT result FROM users WHERE user_id = ?', [req.user.id], (error, results) => {
+            
+            // Получаем данные пользователя из БД
+            const userResult = await new Promise((resolve, reject) => {
+                pool.query('SELECT username, birthdate, gender, result FROM users WHERE user_id = ?', [req.user.id], (error, results) => {
                     if (error) reject(error);
                     else resolve(results);
                 });
             });
             
-            if (historyResult.length > 0 && historyResult[0].result) {
-                try {
-                    const lastResult = JSON.parse(historyResult[0].result);
-                    if (lastResult && lastResult.type && lastResult.input) {
-                        userHistory = [lastResult]; // Только последний результат
+            if (userResult.length > 0) {
+                const user = userResult[0];
+                name = user.username || 'Дорогой пользователь';
+                
+                // Вычисляем возраст из birthdate
+                if (user.birthdate) {
+                    const birthDate = new Date(user.birthdate);
+                    const today = new Date();
+                    age = today.getFullYear() - birthDate.getFullYear();
+                    const monthDiff = today.getMonth() - birthDate.getMonth();
+                    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                        age--;
                     }
-                } catch (e) {
-                    console.log('Ошибка парсинга result:', e);
+                } else {
+                    age = null;
                 }
+                
+                // Преобразуем пол из БД (male/female) в русский
+                if (user.gender === 'male') {
+                    gender = 'мужской';
+                } else if (user.gender === 'female') {
+                    gender = 'женский';
+                } else {
+                    gender = 'не указан';
+                }
+                
+                // Получаем историю из result
+                if (user.result) {
+                    try {
+                        const lastResult = JSON.parse(user.result);
+                        if (lastResult && lastResult.type && lastResult.input) {
+                            userHistory = [lastResult];
+                        }
+                    } catch (e) {
+                        console.log('Ошибка парсинга result:', e);
+                    }
+                }
+            } else {
+                name = 'Дорогой пользователь';
+                age = null;
+                gender = 'не указан';
             }
         } catch (error) {
-            console.log('Ошибка получения последнего результата:', error);
+            console.log('Ошибка загрузки данных пользователя:', error);
+            name = 'Дорогой пользователь';
+            age = null;
+            gender = 'не указан';
         }
     } else {
         // Гость — берём из тела запроса (как раньше)
